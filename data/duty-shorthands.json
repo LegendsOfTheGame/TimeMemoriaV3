@@ -1,0 +1,2949 @@
+[
+ {
+  "name": "A Relic Reborn: The Hydra",
+  "type": "Trial",
+  "level": 50,
+  "aliases": [
+   "A Relic Reborn: the Hydra"
+  ]
+ },
+ {
+  "name": "AAC Cruiserweight M1",
+  "type": "raid",
+  "level": 100,
+  "aliases": [
+   "M5",
+   "M5N"
+  ]
+ },
+ {
+  "name": "AAC Cruiserweight M1 (Savage)",
+  "type": "raid",
+  "level": 100,
+  "aliases": [
+   "M5S"
+  ]
+ },
+ {
+  "name": "AAC Cruiserweight M2",
+  "type": "raid",
+  "level": 100,
+  "aliases": [
+   "M6",
+   "M6N"
+  ]
+ },
+ {
+  "name": "AAC Cruiserweight M2 (Savage)",
+  "type": "raid",
+  "level": 100,
+  "aliases": [
+   "M6S"
+  ]
+ },
+ {
+  "name": "AAC Cruiserweight M3",
+  "type": "raid",
+  "level": 100,
+  "aliases": [
+   "M7",
+   "M7N"
+  ]
+ },
+ {
+  "name": "AAC Cruiserweight M3 (Savage)",
+  "type": "raid",
+  "level": 100,
+  "aliases": [
+   "M7S"
+  ]
+ },
+ {
+  "name": "AAC Cruiserweight M4",
+  "type": "raid",
+  "level": 100,
+  "aliases": [
+   "M8",
+   "M8N"
+  ]
+ },
+ {
+  "name": "AAC Cruiserweight M4 (Savage)",
+  "type": "raid",
+  "level": 100,
+  "aliases": [
+   "M8S"
+  ]
+ },
+ {
+  "name": "AAC Heavyweight M1",
+  "type": "raid",
+  "level": 100,
+  "aliases": [
+   "M9",
+   "M9N"
+  ]
+ },
+ {
+  "name": "AAC Heavyweight M1 (Savage)",
+  "type": "raid",
+  "level": 100,
+  "aliases": [
+   "M9S"
+  ]
+ },
+ {
+  "name": "AAC Heavyweight M2",
+  "type": "raid",
+  "level": 100,
+  "aliases": [
+   "M10",
+   "M10N"
+  ]
+ },
+ {
+  "name": "AAC Heavyweight M2 (Savage)",
+  "type": "raid",
+  "level": 100,
+  "aliases": [
+   "M10S"
+  ]
+ },
+ {
+  "name": "AAC Heavyweight M3",
+  "type": "raid",
+  "level": 100,
+  "aliases": [
+   "M11",
+   "M11N"
+  ]
+ },
+ {
+  "name": "AAC Heavyweight M3 (Savage)",
+  "type": "raid",
+  "level": 100,
+  "aliases": [
+   "M11S"
+  ]
+ },
+ {
+  "name": "AAC Heavyweight M4",
+  "type": "raid",
+  "level": 100,
+  "aliases": [
+   "M12",
+   "M12N"
+  ]
+ },
+ {
+  "name": "AAC Heavyweight M4 (Savage)",
+  "type": "raid",
+  "level": 100,
+  "aliases": [
+   "M12S"
+  ]
+ },
+ {
+  "name": "AAC Light-heavyweight M1",
+  "type": "raid",
+  "level": 100,
+  "aliases": [
+   "M1",
+   "M1N"
+  ]
+ },
+ {
+  "name": "AAC Light-heavyweight M1 (Savage)",
+  "type": "raid",
+  "level": 100,
+  "aliases": [
+   "M1S",
+   "R1S"
+  ]
+ },
+ {
+  "name": "AAC Light-heavyweight M2",
+  "type": "raid",
+  "level": 100,
+  "aliases": [
+   "M2",
+   "M2N"
+  ]
+ },
+ {
+  "name": "AAC Light-heavyweight M2 (Savage)",
+  "type": "raid",
+  "level": 100,
+  "aliases": [
+   "M2S",
+   "R2S"
+  ]
+ },
+ {
+  "name": "AAC Light-heavyweight M3",
+  "type": "raid",
+  "level": 100,
+  "aliases": [
+   "M3",
+   "M3N"
+  ]
+ },
+ {
+  "name": "AAC Light-heavyweight M3 (Savage)",
+  "type": "raid",
+  "level": 100,
+  "aliases": [
+   "M3S",
+   "R3S"
+  ]
+ },
+ {
+  "name": "AAC Light-heavyweight M4",
+  "type": "raid",
+  "level": 100,
+  "aliases": [
+   "M4",
+   "M4N"
+  ]
+ },
+ {
+  "name": "AAC Light-heavyweight M4 (Savage)",
+  "type": "raid",
+  "level": 100,
+  "aliases": [
+   "M4S",
+   "R4S"
+  ]
+ },
+ {
+  "name": "Abyssos: The Eighth Circle",
+  "type": "raid",
+  "level": 90,
+  "aliases": [
+   "P8",
+   "P8N"
+  ]
+ },
+ {
+  "name": "Abyssos: The Eighth Circle (Savage)",
+  "type": "raid",
+  "level": 90,
+  "aliases": [
+   "P8S"
+  ]
+ },
+ {
+  "name": "Abyssos: The Fifth Circle",
+  "type": "raid",
+  "level": 90,
+  "aliases": [
+   "P5",
+   "P5N"
+  ]
+ },
+ {
+  "name": "Abyssos: The Fifth Circle (Savage)",
+  "type": "raid",
+  "level": 90,
+  "aliases": [
+   "P5S"
+  ]
+ },
+ {
+  "name": "Abyssos: The Seventh Circle",
+  "type": "raid",
+  "level": 90,
+  "aliases": [
+   "P7",
+   "P7N"
+  ]
+ },
+ {
+  "name": "Abyssos: The Seventh Circle (Savage)",
+  "type": "raid",
+  "level": 90,
+  "aliases": [
+   "P7S"
+  ]
+ },
+ {
+  "name": "Abyssos: The Sixth Circle",
+  "type": "raid",
+  "level": 90,
+  "aliases": [
+   "P6",
+   "P6N"
+  ]
+ },
+ {
+  "name": "Abyssos: The Sixth Circle (Savage)",
+  "type": "raid",
+  "level": 90,
+  "aliases": [
+   "P6S"
+  ]
+ },
+ {
+  "name": "Alexander - The Arm of the Father",
+  "type": "raid",
+  "level": 60,
+  "aliases": [
+   "A3",
+   "A3N",
+   "The Arm of the Father"
+  ]
+ },
+ {
+  "name": "Alexander - The Arm of the Son (Savage)",
+  "type": "raid",
+  "level": 60,
+  "aliases": [
+   "A7S",
+   "The Arm of the Son (Savage)"
+  ]
+ },
+ {
+  "name": "Alexander - The Breath of the Creator",
+  "type": "raid",
+  "level": 60,
+  "aliases": [
+   "A10",
+   "A10N",
+   "Alexander - The Fist of the Creator",
+   "The Breath of the Creator"
+  ]
+ },
+ {
+  "name": "Alexander - The Breath of the Creator (Savage)",
+  "type": "raid",
+  "level": 60,
+  "aliases": [
+   "Alexander - The Fist of the Creator (Savage)"
+  ]
+ },
+ {
+  "name": "Alexander - The Burden of the Father",
+  "type": "raid",
+  "level": 60,
+  "aliases": [
+   "A4",
+   "A4N",
+   "The Burden of the Father"
+  ]
+ },
+ {
+  "name": "Alexander - The Burden of the Father (Savage)",
+  "type": "raid",
+  "level": 60,
+  "aliases": [
+   "A4S",
+   "The Burden of the Father (Savage)"
+  ]
+ },
+ {
+  "name": "Alexander - The Burden of the Son (Savage)",
+  "type": "raid",
+  "level": 60,
+  "aliases": [
+   "A8S",
+   "The Burden of the Son (Savage)"
+  ]
+ },
+ {
+  "name": "Alexander - The Cuff of the Father",
+  "type": "raid",
+  "level": 60,
+  "aliases": [
+   "A2",
+   "A2N",
+   "The Cuff of the Father"
+  ]
+ },
+ {
+  "name": "Alexander - The Cuff of the Father (Savage)",
+  "type": "raid",
+  "level": 60,
+  "aliases": [
+   "A2S",
+   "The Cuff of the Father (Savage)"
+  ]
+ },
+ {
+  "name": "Alexander - The Cuff of the Son",
+  "type": "raid",
+  "level": 60,
+  "aliases": [
+   "A6",
+   "A6N"
+  ]
+ },
+ {
+  "name": "Alexander - The Cuff of the Son (Savage)",
+  "type": "raid",
+  "level": 60,
+  "aliases": [
+   "A6S",
+   "The Cuff of the Son (Savage)"
+  ]
+ },
+ {
+  "name": "Alexander - The Eyes of the Creator",
+  "type": "raid",
+  "level": 60,
+  "aliases": [
+   "A9",
+   "A9N",
+   "The Eyes of the Creator"
+  ]
+ },
+ {
+  "name": "Alexander - The Eyes of the Creator (Savage)",
+  "type": "raid",
+  "level": 60,
+  "aliases": [
+   "A9S",
+   "Eyes of the Creator",
+   "The Eyes of the Creator (Savage)"
+  ]
+ },
+ {
+  "name": "Alexander - The Fist of the Father",
+  "type": "raid",
+  "level": 60,
+  "aliases": [
+   "A1",
+   "A1N",
+   "The Fist of the Father"
+  ]
+ },
+ {
+  "name": "Alexander - The Fist of the Father (Savage)",
+  "type": "raid",
+  "level": 60,
+  "aliases": [
+   "A1S",
+   "The Fist of the Father (Savage)"
+  ]
+ },
+ {
+  "name": "Alexander - The Fist of the Son",
+  "type": "raid",
+  "level": 60,
+  "aliases": [
+   "A5",
+   "A5N",
+   "The Fist of the Son"
+  ]
+ },
+ {
+  "name": "Alexander - The Heart of the Creator",
+  "type": "raid",
+  "level": 60,
+  "aliases": [
+   "A11",
+   "A11N",
+   "The Heart of the Creator"
+  ]
+ },
+ {
+  "name": "Alexander - The Heart of the Creator (Savage)",
+  "type": "raid",
+  "level": 60,
+  "aliases": [
+   "A11S",
+   "The Heart of the Creator (Savage)"
+  ]
+ },
+ {
+  "name": "Alexander - The Soul of the Creator",
+  "type": "raid",
+  "level": 60,
+  "aliases": [
+   "A12",
+   "A12N",
+   "The Soul of the Creator"
+  ]
+ },
+ {
+  "name": "Alexander - The Soul of the Creator (Savage)",
+  "type": "raid",
+  "level": 60,
+  "aliases": [
+   "A12S",
+   "The Soul of the Creator (Savage)"
+  ]
+ },
+ {
+  "name": "Aloalo Island",
+  "type": "Variant Dungeon",
+  "level": 90,
+  "aliases": [
+   "Southern Seas"
+  ]
+ },
+ {
+  "name": "Alphascape V1.0",
+  "type": "raid",
+  "level": 70,
+  "aliases": [
+   "O9",
+   "O9N"
+  ]
+ },
+ {
+  "name": "Alphascape V1.0 (Savage)",
+  "type": "raid",
+  "level": 70,
+  "aliases": [
+   "O9S"
+  ]
+ },
+ {
+  "name": "Alphascape V2.0",
+  "type": "raid",
+  "level": 70,
+  "aliases": [
+   "O10",
+   "O10N"
+  ]
+ },
+ {
+  "name": "Alphascape V2.0 (Savage)",
+  "type": "raid",
+  "level": 70,
+  "aliases": [
+   "O10S"
+  ]
+ },
+ {
+  "name": "Alphascape V3.0",
+  "type": "raid",
+  "level": 70,
+  "aliases": [
+   "O11",
+   "O11N"
+  ]
+ },
+ {
+  "name": "Alphascape V4.0",
+  "type": "raid",
+  "level": 70,
+  "aliases": [
+   "O12",
+   "O12N"
+  ]
+ },
+ {
+  "name": "Alphascape V4.0 (Savage)",
+  "type": "raid",
+  "level": 70,
+  "aliases": [
+   "O12S"
+  ]
+ },
+ {
+  "name": "Amdapor Keep",
+  "type": "dungeon",
+  "level": 50,
+  "aliases": [
+   "Amdapor Keep Loot"
+  ]
+ },
+ {
+  "name": "Anabaseios: The Eleventh Circle",
+  "type": "raid",
+  "level": 90,
+  "aliases": [
+   "P11",
+   "P11N"
+  ]
+ },
+ {
+  "name": "Anabaseios: The Eleventh Circle (Savage)",
+  "type": "raid",
+  "level": 90,
+  "aliases": [
+   "P11S"
+  ]
+ },
+ {
+  "name": "Anabaseios: The Ninth Circle",
+  "type": "raid",
+  "level": 90,
+  "aliases": [
+   "P9",
+   "P9n"
+  ]
+ },
+ {
+  "name": "Anabaseios: The Ninth Circle (Savage)",
+  "type": "raid",
+  "level": 90,
+  "aliases": [
+   "P9S"
+  ]
+ },
+ {
+  "name": "Anabaseios: The Twelfth Circle (Savage)",
+  "type": "raid",
+  "level": 90,
+  "aliases": [
+   "P12S"
+  ]
+ },
+ {
+  "name": "Another Aloalo Island",
+  "type": "Criterion Dungeon",
+  "level": 90,
+  "aliases": [
+   "AAI"
+  ]
+ },
+ {
+  "name": "Another Aloalo Island (Savage)",
+  "type": "Criterion Dungeon",
+  "level": 90,
+  "aliases": [
+   "AAIS"
+  ]
+ },
+ {
+  "name": "Another Merchant's Tale",
+  "type": "Criterion Dungeon",
+  "level": 100,
+  "aliases": [
+   "AMT"
+  ]
+ },
+ {
+  "name": "Another Mount Rokkon",
+  "type": "Criterion Dungeon",
+  "level": 90,
+  "aliases": [
+   "AMR"
+  ]
+ },
+ {
+  "name": "Another Mount Rokkon (Savage)",
+  "type": "Criterion Dungeon",
+  "level": 90,
+  "aliases": [
+   "AMRS"
+  ]
+ },
+ {
+  "name": "Another Sil'dihn Subterrane",
+  "type": "Criterion Dungeon",
+  "level": 90,
+  "aliases": [
+   "ASS"
+  ]
+ },
+ {
+  "name": "Another Sil'dihn Subterrane (Savage)",
+  "type": "Criterion Dungeon",
+  "level": 90,
+  "aliases": [
+   "ASSS"
+  ]
+ },
+ {
+  "name": "Asphodelos: The First Circle (Savage)",
+  "type": "raid",
+  "level": 90,
+  "aliases": [
+   "P1S"
+  ]
+ },
+ {
+  "name": "Asphodelos: The Fourth Circle (Savage)",
+  "type": "raid",
+  "level": 90,
+  "aliases": [
+   "P4S"
+  ]
+ },
+ {
+  "name": "Asphodelos: The Second Circle (Savage)",
+  "type": "raid",
+  "level": 90,
+  "aliases": [
+   "P2S"
+  ]
+ },
+ {
+  "name": "Asphodelos: The Third Circle (Savage)",
+  "type": "raid",
+  "level": 90,
+  "aliases": [
+   "P3S"
+  ]
+ },
+ {
+  "name": "Battle in the Big Keep",
+  "type": "Trial",
+  "level": 50,
+  "aliases": [
+   "Battle on the Big Bridge (Hard)"
+  ]
+ },
+ {
+  "name": "Castrum Marinum (Extreme)",
+  "type": "Trial",
+  "level": 80,
+  "aliases": [
+   "Emerald ex",
+   "Emerald weapon ex"
+  ]
+ },
+ {
+  "name": "Cinder Drift (Extreme)",
+  "type": "Trial",
+  "level": 80,
+  "aliases": [
+   "Ruby ex",
+   "Ruby weapon ex"
+  ]
+ },
+ {
+  "name": "Containment Bay P1T6",
+  "type": "Trial",
+  "level": 60,
+  "aliases": [
+   "Containment Bay P1T6 (Hard)"
+  ]
+ },
+ {
+  "name": "Containment Bay P1T6 (Extreme)",
+  "type": "Trial",
+  "level": 60,
+  "aliases": [
+   "Sophia (Extreme)",
+   "Sophia ex",
+   "Sophia extreme"
+  ]
+ },
+ {
+  "name": "Containment Bay S1T7",
+  "type": "Trial",
+  "level": 60,
+  "aliases": [
+   "Containment Bay S1T7 (Hard)",
+   "Containment Bay S1T7 (Normal)",
+   "Containment Bay: S1T7 (Hard)"
+  ]
+ },
+ {
+  "name": "Containment Bay S1T7 (Extreme)",
+  "type": "Trial",
+  "level": 60,
+  "aliases": [
+   "Sephirot ex",
+   "Sephirot extreme"
+  ]
+ },
+ {
+  "name": "Containment Bay Z1T9",
+  "type": "Trial",
+  "level": 60,
+  "aliases": [
+   "Containment Bay Z1T9 (Hard)"
+  ]
+ },
+ {
+  "name": "Containment Bay Z1T9 (Extreme)",
+  "type": "Trial",
+  "level": 60,
+  "aliases": [
+   "Zurvan ex",
+   "Zurvan extreme"
+  ]
+ },
+ {
+  "name": "Dancing Mad (Ultimate)",
+  "type": "Ultimate Raid",
+  "level": 100,
+  "aliases": [
+   "DMU",
+   "UMAD"
+  ]
+ },
+ {
+  "name": "Deltascape V1.0",
+  "type": "raid",
+  "level": 70,
+  "aliases": [
+   "O1",
+   "O1N"
+  ]
+ },
+ {
+  "name": "Deltascape V1.0 (Savage)",
+  "type": "raid",
+  "level": 70,
+  "aliases": [
+   "O1S"
+  ]
+ },
+ {
+  "name": "Deltascape V2.0",
+  "type": "raid",
+  "level": 70,
+  "aliases": [
+   "O2",
+   "O2N"
+  ]
+ },
+ {
+  "name": "Deltascape V2.0 (Savage)",
+  "type": "raid",
+  "level": 70,
+  "aliases": [
+   "O2S"
+  ]
+ },
+ {
+  "name": "Deltascape V3.0",
+  "type": "raid",
+  "level": 70,
+  "aliases": [
+   "O3",
+   "O3N"
+  ]
+ },
+ {
+  "name": "Deltascape V3.0 (Savage)",
+  "type": "raid",
+  "level": 70,
+  "aliases": [
+   "O3S"
+  ]
+ },
+ {
+  "name": "Deltascape V4.0",
+  "type": "raid",
+  "level": 70,
+  "aliases": [
+   "O4",
+   "O4N"
+  ]
+ },
+ {
+  "name": "Deltascape V4.0 (Savage)",
+  "type": "raid",
+  "level": 70,
+  "aliases": [
+   "O4S"
+  ]
+ },
+ {
+  "name": "Delubrum Reginae",
+  "type": "BSF",
+  "level": 80,
+  "aliases": [
+   "DRN"
+  ]
+ },
+ {
+  "name": "Delubrum Reginae (Savage)",
+  "type": "BSF",
+  "level": 80,
+  "aliases": [
+   "DRS"
+  ]
+ },
+ {
+  "name": "Dragonsong's Reprise (Ultimate)",
+  "type": "Ultimate Raid",
+  "level": 90,
+  "aliases": [
+   "DRU",
+   "DSR",
+   "Dragonsong's Reprise"
+  ]
+ },
+ {
+  "name": "Eden's Gate: Descent",
+  "type": "raid",
+  "level": 80,
+  "aliases": [
+   "E2",
+   "E2N"
+  ]
+ },
+ {
+  "name": "Eden's Gate: Descent (Savage)",
+  "type": "raid",
+  "level": 80,
+  "aliases": [
+   "E2S"
+  ]
+ },
+ {
+  "name": "Eden's Gate: Inundation",
+  "type": "raid",
+  "level": 80,
+  "aliases": [
+   "E3",
+   "E3N"
+  ]
+ },
+ {
+  "name": "Eden's Gate: Inundation (Savage)",
+  "type": "raid",
+  "level": 80,
+  "aliases": [
+   "E3S"
+  ]
+ },
+ {
+  "name": "Eden's Gate: Resurrection",
+  "type": "raid",
+  "level": 80,
+  "aliases": [
+   "E1",
+   "E1N"
+  ]
+ },
+ {
+  "name": "Eden's Gate: Resurrection (Savage)",
+  "type": "raid",
+  "level": 80,
+  "aliases": [
+   "E1S"
+  ]
+ },
+ {
+  "name": "Eden's Gate: Sepulture",
+  "type": "raid",
+  "level": 80,
+  "aliases": [
+   "E4",
+   "E4N"
+  ]
+ },
+ {
+  "name": "Eden's Gate: Sepulture (Savage)",
+  "type": "raid",
+  "level": 80,
+  "aliases": [
+   "E4S"
+  ]
+ },
+ {
+  "name": "Eden's Promise: Anamorphosis",
+  "type": "raid",
+  "level": 80,
+  "aliases": [
+   "E11",
+   "E11N"
+  ]
+ },
+ {
+  "name": "Eden's Promise: Anamorphosis (Savage)",
+  "type": "raid",
+  "level": 80,
+  "aliases": [
+   "E11S"
+  ]
+ },
+ {
+  "name": "Eden's Promise: Eternity",
+  "type": "raid",
+  "level": 80,
+  "aliases": [
+   "E12",
+   "E12N"
+  ]
+ },
+ {
+  "name": "Eden's Promise: Eternity (Savage)",
+  "type": "raid",
+  "level": 80,
+  "aliases": [
+   "E12S"
+  ]
+ },
+ {
+  "name": "Eden's Promise: Litany",
+  "type": "raid",
+  "level": 80,
+  "aliases": [
+   "E10",
+   "E10N"
+  ]
+ },
+ {
+  "name": "Eden's Promise: Litany (Savage)",
+  "type": "raid",
+  "level": 80,
+  "aliases": [
+   "E10S"
+  ]
+ },
+ {
+  "name": "Eden's Promise: Umbra",
+  "type": "raid",
+  "level": 80,
+  "aliases": [
+   "E9",
+   "E9N"
+  ]
+ },
+ {
+  "name": "Eden's Promise: Umbra (Savage)",
+  "type": "raid",
+  "level": 80,
+  "aliases": [
+   "E9S"
+  ]
+ },
+ {
+  "name": "Eden's Verse: Fulmination",
+  "type": "raid",
+  "level": 80,
+  "aliases": [
+   "E5",
+   "E5N"
+  ]
+ },
+ {
+  "name": "Eden's Verse: Fulmination (Savage)",
+  "type": "raid",
+  "level": 80,
+  "aliases": [
+   "E5S"
+  ]
+ },
+ {
+  "name": "Eden's Verse: Furor",
+  "type": "raid",
+  "level": 80,
+  "aliases": [
+   "E6",
+   "E6N"
+  ]
+ },
+ {
+  "name": "Eden's Verse: Furor (Savage)",
+  "type": "raid",
+  "level": 80,
+  "aliases": [
+   "E6S"
+  ]
+ },
+ {
+  "name": "Eden's Verse: Iconoclasm",
+  "type": "raid",
+  "level": 80,
+  "aliases": [
+   "E7",
+   "E7N"
+  ]
+ },
+ {
+  "name": "Eden's Verse: Iconoclasm (Savage)",
+  "type": "raid",
+  "level": 80,
+  "aliases": [
+   "E7S"
+  ]
+ },
+ {
+  "name": "Eden's Verse: Refulgence",
+  "type": "raid",
+  "level": 80,
+  "aliases": [
+   "E8",
+   "E8N"
+  ]
+ },
+ {
+  "name": "Eden's Verse: Refulgence (Savage)",
+  "type": "raid",
+  "level": 80,
+  "aliases": [
+   "E8S"
+  ]
+ },
+ {
+  "name": "Emanation (Extreme)",
+  "type": "Trial",
+  "level": 70,
+  "aliases": [
+   "Lakshmi ex",
+   "Lakshmi extreme"
+  ]
+ },
+ {
+  "name": "Eureka Orthos (Floors 1-10)",
+  "type": "Deep Dungeon",
+  "level": 81,
+  "aliases": [
+   "Eureka Orthos (Floor 1)",
+   "Eureka Orthos (Floor 10)",
+   "Eureka Orthos (Floor 2)",
+   "Eureka Orthos (Floor 3)",
+   "Eureka Orthos (Floor 4)",
+   "Eureka Orthos (Floor 5)",
+   "Eureka Orthos (Floor 6)",
+   "Eureka Orthos (Floor 7)",
+   "Eureka Orthos (Floor 8)",
+   "Eureka Orthos (Floor 9)",
+   "Eureka Orthos/Floors 1-10"
+  ]
+ },
+ {
+  "name": "Eureka Orthos (Floors 11-20)",
+  "type": "Deep Dungeon",
+  "level": 86,
+  "aliases": [
+   "Eureka Orthos (Floor 11)",
+   "Eureka Orthos (Floor 12)",
+   "Eureka Orthos (Floor 13)",
+   "Eureka Orthos (Floor 14)",
+   "Eureka Orthos (Floor 15)",
+   "Eureka Orthos (Floor 16)",
+   "Eureka Orthos (Floor 17)",
+   "Eureka Orthos (Floor 18)",
+   "Eureka Orthos (Floor 19)",
+   "Eureka Orthos (Floor 20)",
+   "Eureka Orthos/Floors 11-20"
+  ]
+ },
+ {
+  "name": "Eureka Orthos (Floors 21-30)",
+  "type": "Deep Dungeon",
+  "level": 90,
+  "aliases": [
+   "Eureka Orthos (Floor 21)",
+   "Eureka Orthos (Floor 22)",
+   "Eureka Orthos (Floor 23)",
+   "Eureka Orthos (Floor 24)",
+   "Eureka Orthos (Floor 25)",
+   "Eureka Orthos (Floor 26)",
+   "Eureka Orthos (Floor 27)",
+   "Eureka Orthos (Floor 28)",
+   "Eureka Orthos (Floor 29)",
+   "Eureka Orthos (Floor 30)",
+   "Eureka Orthos/Floors 21-30"
+  ]
+ },
+ {
+  "name": "Eureka Orthos (Floors 31-40)",
+  "type": "Deep Dungeon",
+  "level": 90,
+  "aliases": [
+   "Eureka Orthos (Floor 31)",
+   "Eureka Orthos (Floor 32)",
+   "Eureka Orthos (Floor 33)",
+   "Eureka Orthos (Floor 34)",
+   "Eureka Orthos (Floor 35)",
+   "Eureka Orthos (Floor 36)",
+   "Eureka Orthos (Floor 37)",
+   "Eureka Orthos (Floor 38)",
+   "Eureka Orthos (Floor 39)",
+   "Eureka Orthos (Floor 40)",
+   "Eureka Orthos/Floors 31-40"
+  ]
+ },
+ {
+  "name": "Eureka Orthos (Floors 41-50)",
+  "type": "Deep Dungeon",
+  "level": 90,
+  "aliases": [
+   "Eureka Orthos (Floor 41)",
+   "Eureka Orthos (Floor 42)",
+   "Eureka Orthos (Floor 43)",
+   "Eureka Orthos (Floor 44)",
+   "Eureka Orthos (Floor 45)",
+   "Eureka Orthos (Floor 46)",
+   "Eureka Orthos (Floor 47)",
+   "Eureka Orthos (Floor 48)",
+   "Eureka Orthos (Floor 49)",
+   "Eureka Orthos (Floor 50)",
+   "Eureka Orthos/Floors 41-50"
+  ]
+ },
+ {
+  "name": "Eureka Orthos (Floors 51-60)",
+  "type": "Deep Dungeon",
+  "level": 90,
+  "aliases": [
+   "Eureka Orthos (Floor 51)",
+   "Eureka Orthos (Floor 52)",
+   "Eureka Orthos (Floor 53)",
+   "Eureka Orthos (Floor 54)",
+   "Eureka Orthos (Floor 55)",
+   "Eureka Orthos (Floor 56)",
+   "Eureka Orthos (Floor 57)",
+   "Eureka Orthos (Floor 58)",
+   "Eureka Orthos (Floor 59)",
+   "Eureka Orthos (Floor 60)",
+   "Eureka Orthos/Floors 51-60"
+  ]
+ },
+ {
+  "name": "Eureka Orthos (Floors 61-70)",
+  "type": "Deep Dungeon",
+  "level": 90,
+  "aliases": [
+   "Eureka Orthos (Floor 61)",
+   "Eureka Orthos (Floor 62)",
+   "Eureka Orthos (Floor 63)",
+   "Eureka Orthos (Floor 64)",
+   "Eureka Orthos (Floor 65)",
+   "Eureka Orthos (Floor 66)",
+   "Eureka Orthos (Floor 67)",
+   "Eureka Orthos (Floor 68)",
+   "Eureka Orthos (Floor 69)",
+   "Eureka Orthos (Floor 70)",
+   "Eureka Orthos/Floors 61-70"
+  ]
+ },
+ {
+  "name": "Eureka Orthos (Floors 71-80)",
+  "type": "Deep Dungeon",
+  "level": 90,
+  "aliases": [
+   "Eureka Orthos (Floor 71)",
+   "Eureka Orthos (Floor 72)",
+   "Eureka Orthos (Floor 73)",
+   "Eureka Orthos (Floor 74)",
+   "Eureka Orthos (Floor 75)",
+   "Eureka Orthos (Floor 76)",
+   "Eureka Orthos (Floor 77)",
+   "Eureka Orthos (Floor 78)",
+   "Eureka Orthos (Floor 79)",
+   "Eureka Orthos (Floor 80)",
+   "Eureka Orthos/Floors 71-80"
+  ]
+ },
+ {
+  "name": "Eureka Orthos (Floors 81-90)",
+  "type": "Deep Dungeon",
+  "level": 90,
+  "aliases": [
+   "Eureka Orthos (Floor 81)",
+   "Eureka Orthos (Floor 82)",
+   "Eureka Orthos (Floor 83)",
+   "Eureka Orthos (Floor 84)",
+   "Eureka Orthos (Floor 85)",
+   "Eureka Orthos (Floor 86)",
+   "Eureka Orthos (Floor 87)",
+   "Eureka Orthos (Floor 88)",
+   "Eureka Orthos (Floor 89)",
+   "Eureka Orthos (Floor 90)",
+   "Eureka Orthos/Floors 81-90"
+  ]
+ },
+ {
+  "name": "Eureka Orthos (Floors 91-100)",
+  "type": "Deep Dungeon",
+  "level": 90,
+  "aliases": [
+   "Eureka Orthos (Floor 91)",
+   "Eureka Orthos (Floor 92)",
+   "Eureka Orthos (Floor 93)",
+   "Eureka Orthos (Floor 94)",
+   "Eureka Orthos (Floor 95)",
+   "Eureka Orthos (Floor 96)",
+   "Eureka Orthos (Floor 97)",
+   "Eureka Orthos (Floor 98)",
+   "Eureka Orthos (Floor 99)",
+   "Eureka Orthos/Floors 91-100"
+  ]
+ },
+ {
+  "name": "Everkeep (Extreme)",
+  "type": "Trial",
+  "level": 100,
+  "aliases": [
+   "EX2",
+   "Zoraal ja ex"
+  ]
+ },
+ {
+  "name": "Futures Rewritten (Ultimate)",
+  "type": "Ultimate Raid",
+  "level": 100,
+  "aliases": [
+   "FRU"
+  ]
+ },
+ {
+  "name": "Hell on Rails (Extreme)",
+  "type": "Trial",
+  "level": 100,
+  "aliases": [
+   "Doom train EX",
+   "Doomtrain EX"
+  ]
+ },
+ {
+  "name": "Hells' Lid",
+  "type": "dungeon",
+  "level": 70,
+  "aliases": [
+   "Hell's Lid"
+  ]
+ },
+ {
+  "name": "Hero on the Half Shell",
+  "type": "Guildhest",
+  "level": 15,
+  "aliases": [
+   "Hero on the Halfshell"
+  ]
+ },
+ {
+  "name": "Jeuno: The First Walk",
+  "type": "raid",
+  "level": 100,
+  "aliases": [
+   "Jeuno the first walk",
+   "The First Walk"
+  ]
+ },
+ {
+  "name": "Memoria Misera (Extreme)",
+  "type": "Trial",
+  "level": 80,
+  "aliases": [
+   "Memora Misera (Extreme)",
+   "Varis ex"
+  ]
+ },
+ {
+  "name": "Mount Ordeals (Extreme)",
+  "type": "Trial",
+  "level": 90,
+  "aliases": [
+   "Rubicante ex"
+  ]
+ },
+ {
+  "name": "Mt. Gulg",
+  "type": "dungeon",
+  "level": 79,
+  "aliases": [
+   "Mount gulg",
+   "Mt gulg"
+  ]
+ },
+ {
+  "name": "Ocean Fishing",
+  "type": "Gathering Foray",
+  "level": 1,
+  "aliases": [
+   "Ocean fishing",
+   "Rothlyt Sound"
+  ]
+ },
+ {
+  "name": "Pilgrim's Traverse (Stones 1-10)",
+  "type": "Deep Dungeon",
+  "level": 91,
+  "aliases": [
+   "Pilgrim's Traverse (Stone 1)",
+   "Pilgrim's Traverse (Stone 10)",
+   "Pilgrim's Traverse (Stone 2)",
+   "Pilgrim's Traverse (Stone 3)",
+   "Pilgrim's Traverse (Stone 4)",
+   "Pilgrim's Traverse (Stone 5)",
+   "Pilgrim's Traverse (Stone 6)",
+   "Pilgrim's Traverse (Stone 7)",
+   "Pilgrim's Traverse (Stone 8)",
+   "Pilgrim's Traverse (Stone 9)"
+  ]
+ },
+ {
+  "name": "Pilgrim's Traverse (Stones 11-20)",
+  "type": "Deep Dungeon",
+  "level": 96,
+  "aliases": [
+   "Pilgrim's Traverse (Stone 11)",
+   "Pilgrim's Traverse (Stone 12)",
+   "Pilgrim's Traverse (Stone 13)",
+   "Pilgrim's Traverse (Stone 14)",
+   "Pilgrim's Traverse (Stone 15)",
+   "Pilgrim's Traverse (Stone 16)",
+   "Pilgrim's Traverse (Stone 17)",
+   "Pilgrim's Traverse (Stone 18)",
+   "Pilgrim's Traverse (Stone 19)",
+   "Pilgrim's Traverse (Stone 20)"
+  ]
+ },
+ {
+  "name": "Pilgrim's Traverse (Stones 21-30)",
+  "type": "Deep Dungeon",
+  "level": 100,
+  "aliases": [
+   "Pilgrim's Traverse (Stone 21)",
+   "Pilgrim's Traverse (Stone 22)",
+   "Pilgrim's Traverse (Stone 23)",
+   "Pilgrim's Traverse (Stone 24)",
+   "Pilgrim's Traverse (Stone 25)",
+   "Pilgrim's Traverse (Stone 26)",
+   "Pilgrim's Traverse (Stone 27)",
+   "Pilgrim's Traverse (Stone 28)",
+   "Pilgrim's Traverse (Stone 29)",
+   "Pilgrim's Traverse (Stone 30)"
+  ]
+ },
+ {
+  "name": "Pilgrim's Traverse (Stones 31-40)",
+  "type": "Deep Dungeon",
+  "level": 100,
+  "aliases": [
+   "Pilgrim's Traverse (Stone 31)",
+   "Pilgrim's Traverse (Stone 32)",
+   "Pilgrim's Traverse (Stone 33)",
+   "Pilgrim's Traverse (Stone 34)",
+   "Pilgrim's Traverse (Stone 35)",
+   "Pilgrim's Traverse (Stone 36)",
+   "Pilgrim's Traverse (Stone 37)",
+   "Pilgrim's Traverse (Stone 38)",
+   "Pilgrim's Traverse (Stone 39)",
+   "Pilgrim's Traverse (Stone 40)"
+  ]
+ },
+ {
+  "name": "Pilgrim's Traverse (Stones 41-50)",
+  "type": "Deep Dungeon",
+  "level": 100,
+  "aliases": [
+   "Pilgrim's Traverse (Stone 41)",
+   "Pilgrim's Traverse (Stone 42)",
+   "Pilgrim's Traverse (Stone 43)",
+   "Pilgrim's Traverse (Stone 44)",
+   "Pilgrim's Traverse (Stone 45)",
+   "Pilgrim's Traverse (Stone 46)",
+   "Pilgrim's Traverse (Stone 47)",
+   "Pilgrim's Traverse (Stone 48)",
+   "Pilgrim's Traverse (Stone 49)",
+   "Pilgrim's Traverse (Stone 50)"
+  ]
+ },
+ {
+  "name": "Pilgrim's Traverse (Stones 51-60)",
+  "type": "Deep Dungeon",
+  "level": 100,
+  "aliases": [
+   "Pilgrim's Traverse (Stone 51)",
+   "Pilgrim's Traverse (Stone 52)",
+   "Pilgrim's Traverse (Stone 53)",
+   "Pilgrim's Traverse (Stone 54)",
+   "Pilgrim's Traverse (Stone 55)",
+   "Pilgrim's Traverse (Stone 56)",
+   "Pilgrim's Traverse (Stone 57)",
+   "Pilgrim's Traverse (Stone 58)",
+   "Pilgrim's Traverse (Stone 59)",
+   "Pilgrim's Traverse (Stone 60)"
+  ]
+ },
+ {
+  "name": "Pilgrim's Traverse (Stones 61-70)",
+  "type": "Deep Dungeon",
+  "level": 100,
+  "aliases": [
+   "Pilgrim's Traverse (Stone 61)",
+   "Pilgrim's Traverse (Stone 62)",
+   "Pilgrim's Traverse (Stone 63)",
+   "Pilgrim's Traverse (Stone 64)",
+   "Pilgrim's Traverse (Stone 65)",
+   "Pilgrim's Traverse (Stone 66)",
+   "Pilgrim's Traverse (Stone 67)",
+   "Pilgrim's Traverse (Stone 68)",
+   "Pilgrim's Traverse (Stone 69)",
+   "Pilgrim's Traverse (Stone 70)"
+  ]
+ },
+ {
+  "name": "Pilgrim's Traverse (Stones 71-80)",
+  "type": "Deep Dungeon",
+  "level": 100,
+  "aliases": [
+   "Pilgrim's Traverse (Stone 71)",
+   "Pilgrim's Traverse (Stone 72)",
+   "Pilgrim's Traverse (Stone 73)",
+   "Pilgrim's Traverse (Stone 74)",
+   "Pilgrim's Traverse (Stone 75)",
+   "Pilgrim's Traverse (Stone 76)",
+   "Pilgrim's Traverse (Stone 77)",
+   "Pilgrim's Traverse (Stone 78)",
+   "Pilgrim's Traverse (Stone 79)",
+   "Pilgrim's Traverse (Stone 80)"
+  ]
+ },
+ {
+  "name": "Pilgrim's Traverse (Stones 81-90)",
+  "type": "Deep Dungeon",
+  "level": 100,
+  "aliases": [
+   "Pilgrim's Traverse (Stone 81)",
+   "Pilgrim's Traverse (Stone 82)",
+   "Pilgrim's Traverse (Stone 83)",
+   "Pilgrim's Traverse (Stone 84)",
+   "Pilgrim's Traverse (Stone 85)",
+   "Pilgrim's Traverse (Stone 86)",
+   "Pilgrim's Traverse (Stone 87)",
+   "Pilgrim's Traverse (Stone 88)",
+   "Pilgrim's Traverse (Stone 89)",
+   "Pilgrim's Traverse (Stone 90)"
+  ]
+ },
+ {
+  "name": "Pilgrim's Traverse (Stones 91-100)",
+  "type": "Deep Dungeon",
+  "level": 100,
+  "aliases": [
+   "Pilgrim's Traverse (Stone 100)",
+   "Pilgrim's Traverse (Stone 91)",
+   "Pilgrim's Traverse (Stone 92)",
+   "Pilgrim's Traverse (Stone 93)",
+   "Pilgrim's Traverse (Stone 94)",
+   "Pilgrim's Traverse (Stone 95)",
+   "Pilgrim's Traverse (Stone 96)",
+   "Pilgrim's Traverse (Stone 97)",
+   "Pilgrim's Traverse (Stone 98)",
+   "Pilgrim's Traverse (Stone 99)"
+  ]
+ },
+ {
+  "name": "Recollection (Extreme)",
+  "type": "Trial",
+  "level": 100,
+  "aliases": [
+   "EX4",
+   "Zelenia ex"
+  ]
+ },
+ {
+  "name": "Saint Mocianne's Arboretum",
+  "type": "dungeon",
+  "level": 60,
+  "aliases": [
+   "Saint Mocianne",
+   "Saint Mocianne Arboretum"
+  ]
+ },
+ {
+  "name": "San d'Oria: The Second Walk",
+  "type": "raid",
+  "level": 100,
+  "aliases": [
+   "The Second Walk"
+  ]
+ },
+ {
+  "name": "Sastasha",
+  "type": "dungeon",
+  "level": 15,
+  "aliases": [
+   "Sastasha Seagrot"
+  ]
+ },
+ {
+  "name": "Sastasha (Hard)",
+  "type": "dungeon",
+  "level": 50,
+  "aliases": [
+   "Sastasha Seagrot (Hard)"
+  ]
+ },
+ {
+  "name": "Seal Rock (Seize)",
+  "type": "PvP",
+  "level": 30,
+  "aliases": [
+   "Seal Rock",
+   "Seize"
+  ]
+ },
+ {
+  "name": "Shadow and Claw",
+  "type": "Guildhest",
+  "level": 35,
+  "aliases": [
+   "Shadow and claw"
+  ]
+ },
+ {
+  "name": "Sigmascape V1.0",
+  "type": "raid",
+  "level": 70,
+  "aliases": [
+   "O5",
+   "O5N"
+  ]
+ },
+ {
+  "name": "Sigmascape V1.0 (Savage)",
+  "type": "raid",
+  "level": 70,
+  "aliases": [
+   "O5S"
+  ]
+ },
+ {
+  "name": "Sigmascape V2.0",
+  "type": "raid",
+  "level": 70,
+  "aliases": [
+   "O6",
+   "O6N"
+  ]
+ },
+ {
+  "name": "Sigmascape V2.0 (Savage)",
+  "type": "raid",
+  "level": 70,
+  "aliases": [
+   "O6S"
+  ]
+ },
+ {
+  "name": "Sigmascape V3.0",
+  "type": "raid",
+  "level": 70,
+  "aliases": [
+   "O7",
+   "O7N"
+  ]
+ },
+ {
+  "name": "Sigmascape V3.0 (Savage)",
+  "type": "raid",
+  "level": 70,
+  "aliases": [
+   "O7S"
+  ]
+ },
+ {
+  "name": "Sigmascape V4.0",
+  "type": "raid",
+  "level": 70,
+  "aliases": [
+   "O8",
+   "O8N"
+  ]
+ },
+ {
+  "name": "Sigmascape V4.0 (Savage)",
+  "type": "raid",
+  "level": 70,
+  "aliases": [
+   "O8S"
+  ]
+ },
+ {
+  "name": "Storm's Crown (Extreme)",
+  "type": "Trial",
+  "level": 90,
+  "aliases": [
+   "Barbariccia ex"
+  ]
+ },
+ {
+  "name": "Syrcus Tower",
+  "type": "raid",
+  "level": 50,
+  "aliases": [
+   "Emperor Xande"
+  ]
+ },
+ {
+  "name": "The Abyssal Fracture",
+  "type": "Trial",
+  "level": 90,
+  "aliases": [
+   "Abyssal Fracture"
+  ]
+ },
+ {
+  "name": "The Abyssal Fracture (Extreme)",
+  "type": "Trial",
+  "level": 90,
+  "aliases": [
+   "Abyssal Fracture (Extreme)",
+   "Zeromus ex"
+  ]
+ },
+ {
+  "name": "The Aery",
+  "type": "dungeon",
+  "level": 55,
+  "aliases": [
+   "Aery"
+  ]
+ },
+ {
+  "name": "The Aetherfont",
+  "type": "dungeon",
+  "level": 90,
+  "aliases": [
+   "Isle of Haam"
+  ]
+ },
+ {
+  "name": "The Aetherochemical Research Facility",
+  "type": "dungeon",
+  "level": 60,
+  "aliases": [
+   "ARF",
+   "Aetherochemical Research Facility"
+  ]
+ },
+ {
+  "name": "The Aitiascope",
+  "type": "dungeon",
+  "level": 89,
+  "aliases": [
+   "Aitiascope"
+  ]
+ },
+ {
+  "name": "The Akh Afah Amphitheatre (Extreme)",
+  "type": "Trial",
+  "level": 50,
+  "aliases": [
+   "Akh Afah Amphitheatre (Extreme)",
+   "Shiva (Extreme)",
+   "Shiva ex",
+   "Shiva extreme"
+  ]
+ },
+ {
+  "name": "The Akh Afah Amphitheatre (Hard)",
+  "type": "Trial",
+  "level": 50,
+  "aliases": [
+   "Akh Afah Amphitheatre (Hard)",
+   "Shiva (Hard)"
+  ]
+ },
+ {
+  "name": "The Antitower",
+  "type": "dungeon",
+  "level": 60,
+  "aliases": [
+   "Antitower"
+  ]
+ },
+ {
+  "name": "The Aquapolis",
+  "type": "Treasure Dungeon",
+  "level": 60,
+  "aliases": [
+   "Aquapolis"
+  ]
+ },
+ {
+  "name": "The Aurum Vale",
+  "type": "dungeon",
+  "level": 47,
+  "aliases": [
+   "Aurum Vale"
+  ]
+ },
+ {
+  "name": "The Binding Coil of Bahamut - Turn 1",
+  "type": "raid",
+  "level": 50,
+  "aliases": [
+   "Binding Coil of Bahamut - Turn 1",
+   "T1",
+   "The Binding Coil of Bahamut Turn 1",
+   "The Binding Coil of Bahamut Turn 1 Loot",
+   "Turn 1"
+  ]
+ },
+ {
+  "name": "The Binding Coil of Bahamut - Turn 2",
+  "type": "raid",
+  "level": 50,
+  "aliases": [
+   "T2",
+   "The Binding Coil of Bahamut Turn 2",
+   "Turn 2"
+  ]
+ },
+ {
+  "name": "The Binding Coil of Bahamut - Turn 3",
+  "type": "raid",
+  "level": 50,
+  "aliases": [
+   "T3",
+   "The Binding Coil of Bahamut Turn 3",
+   "Turn 3"
+  ]
+ },
+ {
+  "name": "The Binding Coil of Bahamut - Turn 4",
+  "type": "raid",
+  "level": 50,
+  "aliases": [
+   "T4",
+   "The Binding Coil of Bahamut Turn 4",
+   "Turn 4"
+  ]
+ },
+ {
+  "name": "The Binding Coil of Bahamut - Turn 5",
+  "type": "raid",
+  "level": 50,
+  "aliases": [
+   "T5",
+   "The Binding Coil of Bahamut Turn 5",
+   "Turn 5"
+  ]
+ },
+ {
+  "name": "The Borderland Ruins (Secure)",
+  "type": "PvP",
+  "level": 30,
+  "aliases": [
+   "Borderland Ruins",
+   "Borderland Ruins (Secure)",
+   "Borderlands (Secure)",
+   "Carteneau Flats: Borderland Ruins",
+   "Secure"
+  ]
+ },
+ {
+  "name": "The Bowl of Embers",
+  "type": "Trial",
+  "level": 20,
+  "aliases": [
+   "Bowl of Embers"
+  ]
+ },
+ {
+  "name": "The Bowl of Embers (Extreme)",
+  "type": "Trial",
+  "level": 50,
+  "aliases": [
+   "Bowl of Embers (Extreme)",
+   "Ifrit (Extreme)",
+   "Ifrit ex",
+   "Ifrit extreme"
+  ]
+ },
+ {
+  "name": "The Bowl of Embers (Hard)",
+  "type": "Trial",
+  "level": 50,
+  "aliases": [
+   "Bowl of Embers (Hard)"
+  ]
+ },
+ {
+  "name": "The Bozjan Southern Front",
+  "type": "Field Operation",
+  "level": 71,
+  "aliases": [
+   "Bozjan Southern Front",
+   "Bsf",
+   "Critical Engagement",
+   "Critical Engagements",
+   "Critical engagements",
+   "Mettle",
+   "Skirmishes",
+   "Solo Engagements"
+  ]
+ },
+ {
+  "name": "The Chrysalis",
+  "type": "Trial",
+  "level": 50,
+  "aliases": [
+   "Chrysalis"
+  ]
+ },
+ {
+  "name": "The Cloud Deck (Extreme)",
+  "type": "Trial",
+  "level": 80,
+  "aliases": [
+   "Diamond ex",
+   "Diamond weapon ex"
+  ]
+ },
+ {
+  "name": "The Cloud of Darkness (Chaotic)",
+  "type": "Chaotic Alliance Raid",
+  "level": 100,
+  "aliases": [
+   "Codcar"
+  ]
+ },
+ {
+  "name": "The Copied Factory",
+  "type": "raid",
+  "level": 80,
+  "aliases": [
+   "Copied Factory"
+  ]
+ },
+ {
+  "name": "The Crown of the Immaculate",
+  "type": "Trial",
+  "level": 79,
+  "aliases": [
+   "Crown of the Immaculate"
+  ]
+ },
+ {
+  "name": "The Crown of the Immaculate (Extreme)",
+  "type": "Trial",
+  "level": 80,
+  "aliases": [
+   "Crown of the Immaculate (Extreme)",
+   "Innocence ex",
+   "Innocence extreme"
+  ]
+ },
+ {
+  "name": "The Dancing Plague",
+  "type": "Trial",
+  "level": 73,
+  "aliases": [
+   "Dancing Plague"
+  ]
+ },
+ {
+  "name": "The Dancing Plague (Extreme)",
+  "type": "Trial",
+  "level": 80,
+  "aliases": [
+   "Dancing Plague (Extreme)",
+   "Titania ex",
+   "Titania extreme"
+  ]
+ },
+ {
+  "name": "The Dead Ends",
+  "type": "dungeon",
+  "level": 90,
+  "aliases": [
+   "Dead Ends"
+  ]
+ },
+ {
+  "name": "The Diadem",
+  "type": "Gathering Foray",
+  "level": 10,
+  "aliases": [
+   "Diadem"
+  ]
+ },
+ {
+  "name": "The Dragon's Neck",
+  "type": "Trial",
+  "level": 50,
+  "aliases": [
+   "Dragon's Neck"
+  ]
+ },
+ {
+  "name": "The Drowned City of Skalla",
+  "type": "dungeon",
+  "level": 70,
+  "aliases": [
+   "Drowned City of Skalla",
+   "Skalla"
+  ]
+ },
+ {
+  "name": "The Dungeons of Lyhe Ghiah",
+  "type": "Treasure Dungeon",
+  "level": 80,
+  "aliases": [
+   "Dungeons of Lyhe Ghiah"
+  ]
+ },
+ {
+  "name": "The Dusk Vigil",
+  "type": "dungeon",
+  "level": 51,
+  "aliases": [
+   "Dusk Vigil",
+   "The Dark Vigil"
+  ]
+ },
+ {
+  "name": "The Dying Gasp",
+  "type": "Trial",
+  "level": 80,
+  "aliases": [
+   "Dying Grasp"
+  ]
+ },
+ {
+  "name": "The Epic of Alexander (Ultimate)",
+  "type": "Ultimate Raid",
+  "level": 80,
+  "aliases": [
+   "BJCC",
+   "Epic of Alexander (Ultimate)",
+   "TEA",
+   "The Epic of Alexander"
+  ]
+ },
+ {
+  "name": "The Excitatron 6000",
+  "type": "Treasure Dungeon",
+  "level": 90,
+  "aliases": [
+   "Excitatron 6000"
+  ]
+ },
+ {
+  "name": "The Fields of Glory (Shatter)",
+  "type": "PvP",
+  "level": 30,
+  "aliases": [
+   "Field of Glory (Shatter)",
+   "Fields of Glory",
+   "The Fields of Glory"
+  ]
+ },
+ {
+  "name": "The Final Coil of Bahamut - Turn 1",
+  "type": "raid",
+  "level": 50,
+  "aliases": [
+   "T10",
+   "The Final Coil of Bahamut Turn 1",
+   "Turn 10"
+  ]
+ },
+ {
+  "name": "The Final Coil of Bahamut - Turn 2",
+  "type": "raid",
+  "level": 50,
+  "aliases": [
+   "T11",
+   "The Final Coil of Bahamut Turn 2",
+   "Turn 11"
+  ]
+ },
+ {
+  "name": "The Final Coil of Bahamut - Turn 3",
+  "type": "raid",
+  "level": 50,
+  "aliases": [
+   "T12",
+   "The Final Coil of Bahamut Turn 3",
+   "Turn 12"
+  ]
+ },
+ {
+  "name": "The Final Coil of Bahamut - Turn 4",
+  "type": "raid",
+  "level": 50,
+  "aliases": [
+   "T13",
+   "The Final Coil of Bahamut Turn 4",
+   "Turn 13"
+  ]
+ },
+ {
+  "name": "The Final Steps of Faith",
+  "type": "Trial",
+  "level": 60,
+  "aliases": [
+   "Final Steps of Faith"
+  ]
+ },
+ {
+  "name": "The Final Verse (Quantum)",
+  "type": "Deep Dungeon",
+  "level": 100,
+  "aliases": [
+   "Q15",
+   "Q40",
+   "Quantum"
+  ]
+ },
+ {
+  "name": "The Forbidden Land, Eureka Anemos",
+  "type": "Field Operation",
+  "level": 70,
+  "aliases": [
+   "Eureka Anemos",
+   "The Forbidden Land Eureka Anemos"
+  ]
+ },
+ {
+  "name": "The Forbidden Land, Eureka Hydatos",
+  "type": "Field Operation",
+  "level": 70,
+  "aliases": [
+   "Eureka Hydatos",
+   "Hydatos",
+   "Hydratos",
+   "Sprite island",
+   "The Forbidden Land Eureka Hydatos"
+  ]
+ },
+ {
+  "name": "The Forbidden Land, Eureka Pyros",
+  "type": "Field Operation",
+  "level": 70,
+  "aliases": [
+   "Eureka Pyros",
+   "Pyros",
+   "The Forbidden Land Eureka Pyros"
+  ]
+ },
+ {
+  "name": "The Ghimlyt Dark",
+  "type": "dungeon",
+  "level": 70,
+  "aliases": [
+   "Ghimlyt Dark"
+  ]
+ },
+ {
+  "name": "The Grand Cosmos",
+  "type": "dungeon",
+  "level": 80,
+  "aliases": [
+   "Grand Cosmos"
+  ]
+ },
+ {
+  "name": "The Great Gubal Library",
+  "type": "dungeon",
+  "level": 59,
+  "aliases": [
+   "Great gubal library"
+  ]
+ },
+ {
+  "name": "The Great Hunt",
+  "type": "Trial",
+  "level": 70,
+  "aliases": [
+   "Great Hunt"
+  ]
+ },
+ {
+  "name": "The Great Hunt (Extreme)",
+  "type": "Trial",
+  "level": 70,
+  "aliases": [
+   "Great Hunt (Extreme)",
+   "Rathalos ex",
+   "Rathalos extreme"
+  ]
+ },
+ {
+  "name": "The Haunted Manor",
+  "type": "Seasonal Event Instance",
+  "level": 1,
+  "aliases": [
+   "The Haunted Manor (Duty)"
+  ]
+ },
+ {
+  "name": "The Heroes' Gauntlet",
+  "type": "dungeon",
+  "level": 80,
+  "aliases": [
+   "Heroes' Gauntlet"
+  ]
+ },
+ {
+  "name": "The Hidden Canals of Uznair",
+  "type": "Treasure Dungeon",
+  "level": 70,
+  "aliases": [
+   "Hidden Canals of Uznair"
+  ]
+ },
+ {
+  "name": "The Howling Eye (Extreme)",
+  "type": "Trial",
+  "level": 50,
+  "aliases": [
+   "Garuda (Extreme)",
+   "Garuda ex",
+   "Garuda extreme",
+   "Howling Eye (Extreme)"
+  ]
+ },
+ {
+  "name": "The Jade Stoa",
+  "type": "Trial",
+  "level": 70,
+  "aliases": [
+   "Jade Stoa"
+  ]
+ },
+ {
+  "name": "The Jade Stoa (Extreme)",
+  "type": "Trial",
+  "level": 70,
+  "aliases": [
+   "Byakko ex",
+   "Byakko extreme",
+   "Jade Stoa (Extreme)"
+  ]
+ },
+ {
+  "name": "The Keeper of the Lake",
+  "type": "dungeon",
+  "level": 50,
+  "aliases": [
+   "Keeper of the Lake"
+  ]
+ },
+ {
+  "name": "The Labyrinth of the Ancients",
+  "type": "raid",
+  "level": 50,
+  "aliases": [
+   "Labyrinth of The Ancients",
+   "Lota"
+  ]
+ },
+ {
+  "name": "The Limitless Blue (Extreme)",
+  "type": "Trial",
+  "level": 60,
+  "aliases": [
+   "Bismarck ex",
+   "Bismarck extreme"
+  ]
+ },
+ {
+  "name": "The Lost Canals of Uznair",
+  "type": "Treasure Dungeon",
+  "level": 70,
+  "aliases": [
+   "Lost Canals of Uznair"
+  ]
+ },
+ {
+  "name": "The Lost City of Amdapor",
+  "type": "dungeon",
+  "level": 50,
+  "aliases": [
+   "Amdapor Township"
+  ]
+ },
+ {
+  "name": "The Meso Terminal",
+  "type": "dungeon",
+  "level": 100,
+  "aliases": [
+   "Hooded Headsman"
+  ]
+ },
+ {
+  "name": "The Minstrel's Ballad: Endsinger's Aria",
+  "type": "Trial",
+  "level": 90,
+  "aliases": [
+   "Endsinger ex",
+   "The Final Day (Extreme)",
+   "The Minstrel's Ballad: The Endsinger's Aria"
+  ]
+ },
+ {
+  "name": "The Minstrel's Ballad: Hades's Elegy",
+  "type": "Trial",
+  "level": 80,
+  "aliases": [
+   "Hades ex",
+   "Hades extreme",
+   "Minstrel's Ballad: Hades's Elegy",
+   "The Dying Gasp (Extreme)"
+  ]
+ },
+ {
+  "name": "The Minstrel's Ballad: Hydaelyn's Call",
+  "type": "Trial",
+  "level": 90,
+  "aliases": [
+   "Hydaelyn ex",
+   "The Mothercrystal (Extreme)"
+  ]
+ },
+ {
+  "name": "The Minstrel's Ballad: Necron's Embrace",
+  "type": "Trial",
+  "level": 100,
+  "aliases": [
+   "Necron ex"
+  ]
+ },
+ {
+  "name": "The Minstrel's Ballad: Nidhogg's Rage",
+  "type": "Trial",
+  "level": 60,
+  "aliases": [
+   "Minstrel's Ballad: Nidhogg's Rage",
+   "Nidhogg ex",
+   "Nidhogg extreme",
+   "The Final Steps of Faith (Extreme)"
+  ]
+ },
+ {
+  "name": "The Minstrel's Ballad: Shinryu's Domain",
+  "type": "Trial",
+  "level": 70,
+  "aliases": [
+   "Minstrel's Ballad: Shinryu's Domain",
+   "Shinryu (Extreme)",
+   "Shinryu ex",
+   "Shinryu extreme",
+   "Shinryu's Domain",
+   "The Royal Menagerie (Extreme)"
+  ]
+ },
+ {
+  "name": "The Minstrel's Ballad: Sphene's Burden",
+  "type": "Trial",
+  "level": 100,
+  "aliases": [
+   "EX3",
+   "Sphene ex"
+  ]
+ },
+ {
+  "name": "The Minstrel's Ballad: Thordan's Reign",
+  "type": "Trial",
+  "level": 60,
+  "aliases": [
+   "Minstrel's Ballad: Thordan's Reign",
+   "The Singularity Reactor (Extreme)",
+   "Thordan ex",
+   "Thordan extreme"
+  ]
+ },
+ {
+  "name": "The Minstrel's Ballad: Tsukuyomi's Pain",
+  "type": "Trial",
+  "level": 70,
+  "aliases": [
+   "Castrum Fluminis (Extreme)",
+   "Minstrel's Ballad: Tsukuyomi's Pain",
+   "Tsukuyomi ex",
+   "Tsukuyomi extreme",
+   "Tsukuyomi's Pain"
+  ]
+ },
+ {
+  "name": "The Minstrel's Ballad: Ultima's Bane",
+  "type": "Trial",
+  "level": 50,
+  "aliases": [
+   "Minstrel's Ballad: Ultima's Bane",
+   "The Porta Decumana (Extreme)",
+   "Ultima ex",
+   "Ultima extreme",
+   "Ultima's Bane"
+  ]
+ },
+ {
+  "name": "The Minstrel's Ballad: Zodiark's Fall",
+  "type": "Trial",
+  "level": 90,
+  "aliases": [
+   "The Dark Inside (Extreme)",
+   "Zodiark ex"
+  ]
+ },
+ {
+  "name": "The Navel (Extreme)",
+  "type": "Trial",
+  "level": 50,
+  "aliases": [
+   "Titan (Extreme)",
+   "Titan ex",
+   "Titan extreme"
+  ]
+ },
+ {
+  "name": "The Navel (Hard)",
+  "type": "Trial",
+  "level": 50,
+  "aliases": [
+   "The Naval (Hard)"
+  ]
+ },
+ {
+  "name": "The Occult Crescent: North Horn",
+  "type": "Field Operation",
+  "level": 100,
+  "aliases": [
+   "North Horn",
+   "Occult Crescent: North Horn"
+  ]
+ },
+ {
+  "name": "The Occult Crescent: North Horn - The Forked Tower: Magic (Extreme)",
+  "type": "Field Operation",
+  "level": 100,
+  "aliases": [
+   "Ftm ex",
+   "Ftmex",
+   "The Forked Tower: Magic (Extreme)"
+  ]
+ },
+ {
+  "name": "The Occult Crescent: South Horn",
+  "type": "Field Operation",
+  "level": 100,
+  "aliases": [
+   "Occult Crescent: South Horn",
+   "Occult crescent south horn",
+   "South Horn",
+   "South horn"
+  ]
+ },
+ {
+  "name": "The Omega Protocol (Ultimate)",
+  "type": "Ultimate Raid",
+  "level": 90,
+  "aliases": [
+   "TOP"
+  ]
+ },
+ {
+  "name": "The Orbonne Monastery",
+  "type": "raid",
+  "level": 70,
+  "aliases": [
+   "Orbonne Monastery"
+  ]
+ },
+ {
+  "name": "The Pool of Tribute",
+  "type": "Trial",
+  "level": 63,
+  "aliases": [
+   "Pool of Tribute"
+  ]
+ },
+ {
+  "name": "The Pool of Tribute (Extreme)",
+  "type": "Trial",
+  "level": 70,
+  "aliases": [
+   "Susano ex",
+   "Susano extreme"
+  ]
+ },
+ {
+  "name": "The Porta Decumana",
+  "type": "Trial",
+  "level": 50,
+  "aliases": [
+   "Porta Decumana"
+  ]
+ },
+ {
+  "name": "The Puppets' Bunker",
+  "type": "raid",
+  "level": 80,
+  "aliases": [
+   "Puppets' Bunker"
+  ]
+ },
+ {
+  "name": "The Pâtisserie",
+  "type": "Seasonal Event Instance",
+  "level": 1,
+  "aliases": [
+   "The Patisserie"
+  ]
+ },
+ {
+  "name": "The Qitana Ravel",
+  "type": "dungeon",
+  "level": 75,
+  "aliases": [
+   "Qitana Ravel"
+  ]
+ },
+ {
+  "name": "The Red Sands",
+  "type": "PvP",
+  "level": 30,
+  "aliases": [
+   "Red Sands"
+  ]
+ },
+ {
+  "name": "The Ridorana Lighthouse",
+  "type": "raid",
+  "level": 70,
+  "aliases": [
+   "Ridorana Cataract",
+   "Ridorana Lighthouse"
+  ]
+ },
+ {
+  "name": "The Royal City of Rabanastre",
+  "type": "raid",
+  "level": 70,
+  "aliases": [
+   "Rabanastre",
+   "Return to Ivalice: the Royal City of Rabanastre",
+   "Royal City of Rabanastre"
+  ]
+ },
+ {
+  "name": "The Royal Menagerie",
+  "type": "Trial",
+  "level": 70,
+  "aliases": [
+   "Menagerie",
+   "Royal Menagerie"
+  ]
+ },
+ {
+  "name": "The Seat of Sacrifice",
+  "type": "Trial",
+  "level": 80,
+  "aliases": [
+   "Seat of Sacrifice"
+  ]
+ },
+ {
+  "name": "The Seat of Sacrifice (Extreme)",
+  "type": "Trial",
+  "level": 80,
+  "aliases": [
+   "Seat of Sacrifice (Extreme)",
+   "Sos ex",
+   "Sosex"
+  ]
+ },
+ {
+  "name": "The Second Coil of Bahamut (Savage) - Turn 1",
+  "type": "raid",
+  "level": 50,
+  "aliases": [
+   "T6S",
+   "The Second Coil of Bahamut (Savage) Turn 1",
+   "The Second Coil of Bahamut - Turn 1 (Savage)"
+  ]
+ },
+ {
+  "name": "The Second Coil of Bahamut (Savage) - Turn 2",
+  "type": "raid",
+  "level": 50,
+  "aliases": [
+   "T7S",
+   "The Second Coil of Bahamut (Savage) Turn 2",
+   "The Second Coil of Bahamut - Turn 2 (Savage)"
+  ]
+ },
+ {
+  "name": "The Second Coil of Bahamut (Savage) - Turn 3",
+  "type": "raid",
+  "level": 50,
+  "aliases": [
+   "T8S",
+   "The Second Coil of Bahamut (Savage) Turn 3",
+   "The Second Coil of Bahamut - Turn 3 (Savage)"
+  ]
+ },
+ {
+  "name": "The Second Coil of Bahamut (Savage) - Turn 4",
+  "type": "raid",
+  "level": 50,
+  "aliases": [
+   "T9S",
+   "The Second Coil of Bahamut (Savage) Turn 4",
+   "The Second Coil of Bahamut - Turn 4 (Savage)"
+  ]
+ },
+ {
+  "name": "The Second Coil of Bahamut - Turn 1",
+  "type": "raid",
+  "level": 50,
+  "aliases": [
+   "T6",
+   "The Second Coil of Bahamut Turn 1",
+   "The Second Coil of Bahamut Turn 6",
+   "Turn 6"
+  ]
+ },
+ {
+  "name": "The Second Coil of Bahamut - Turn 2",
+  "type": "raid",
+  "level": 50,
+  "aliases": [
+   "T7",
+   "The Second Coil of Bahamut Turn 2",
+   "Turn 7"
+  ]
+ },
+ {
+  "name": "The Second Coil of Bahamut - Turn 3",
+  "type": "raid",
+  "level": 50,
+  "aliases": [
+   "T8",
+   "The Second Coil of Bahamut Turn 3",
+   "Turn 8"
+  ]
+ },
+ {
+  "name": "The Second Coil of Bahamut - Turn 4",
+  "type": "raid",
+  "level": 50,
+  "aliases": [
+   "T9",
+   "The Second Coil of Bahamut Turn 4",
+   "Turn 9"
+  ]
+ },
+ {
+  "name": "The Shifting Altars of Uznair",
+  "type": "Treasure Dungeon",
+  "level": 70,
+  "aliases": [
+   "Shifting Altars of Uznair"
+  ]
+ },
+ {
+  "name": "The Shifting Oubliettes of Lyhe Ghiah",
+  "type": "Treasure Dungeon",
+  "level": 80,
+  "aliases": [
+   "Shifting Oubliettes of Lyhe Ghiah"
+  ]
+ },
+ {
+  "name": "The Stigma Dreamscape",
+  "type": "dungeon",
+  "level": 90,
+  "aliases": [
+   "Stigma Dreamscape"
+  ]
+ },
+ {
+  "name": "The Stone Vigil",
+  "type": "dungeon",
+  "level": 41,
+  "aliases": [
+   "Stone Vigil"
+  ]
+ },
+ {
+  "name": "The Stone Vigil (Hard)",
+  "type": "dungeon",
+  "level": 50,
+  "aliases": [
+   "Stone Vigil (Hard)"
+  ]
+ },
+ {
+  "name": "The Strayborough Deadwalk",
+  "type": "dungeon",
+  "level": 100,
+  "aliases": [
+   "Strayborough Deadwalk"
+  ]
+ },
+ {
+  "name": "The Striking Tree (Extreme)",
+  "type": "Trial",
+  "level": 50,
+  "aliases": [
+   "Ramuh (Extreme)",
+   "Ramuh ex",
+   "Ramuh extreme",
+   "Striking Tree (Extreme)"
+  ]
+ },
+ {
+  "name": "The Sunken Temple of Qarn",
+  "type": "dungeon",
+  "level": 35,
+  "aliases": [
+   "Sunken Temple of Qarn"
+  ]
+ },
+ {
+  "name": "The Swallow's Compass",
+  "type": "dungeon",
+  "level": 70,
+  "aliases": [
+   "Swallow's Compass"
+  ]
+ },
+ {
+  "name": "The Tam-Tara Deepcroft",
+  "type": "dungeon",
+  "level": 16,
+  "aliases": [
+   "Tam-Tara Deepcroft",
+   "The Tam–Tara Deepcroft"
+  ]
+ },
+ {
+  "name": "The Tam-Tara Deepcroft (Hard)",
+  "type": "dungeon",
+  "level": 50,
+  "aliases": [
+   "Tam-Tara Deepcroft (Hard)"
+  ]
+ },
+ {
+  "name": "The Temple of the Fist",
+  "type": "dungeon",
+  "level": 70,
+  "aliases": [
+   "Temple of the Fist"
+  ]
+ },
+ {
+  "name": "The Thousand Maws of Toto-Rak",
+  "type": "dungeon",
+  "level": 24,
+  "aliases": [
+   "The Thousand Maws of Toto–Rak",
+   "Thousand Maws of Toto-Rak",
+   "Toto-Rak"
+  ]
+ },
+ {
+  "name": "The Tower at Paradigm's Breach",
+  "type": "raid",
+  "level": 80,
+  "aliases": [
+   "Tower at Paradigm's Breach"
+  ]
+ },
+ {
+  "name": "The Tower of Babil",
+  "type": "dungeon",
+  "level": 83,
+  "aliases": [
+   "Tower of Babil"
+  ]
+ },
+ {
+  "name": "The Tower of Zot",
+  "type": "dungeon",
+  "level": 81,
+  "aliases": [
+   "Tower of Zot"
+  ]
+ },
+ {
+  "name": "The Unending Coil of Bahamut (Ultimate)",
+  "type": "Ultimate Raid",
+  "level": 70,
+  "aliases": [
+   "The Unending Coil of Bahamut",
+   "UCoB",
+   "Unending Coil of Bahamut",
+   "Unending Coil of Bahamut (Ultimate)"
+  ]
+ },
+ {
+  "name": "The Unmaking (Extreme)",
+  "type": "Trial",
+  "level": 100,
+  "aliases": [
+   "Enuo EX"
+  ]
+ },
+ {
+  "name": "The Void Ark",
+  "type": "raid",
+  "level": 60,
+  "aliases": [
+   "Void Ark"
+  ]
+ },
+ {
+  "name": "The Voidcast Dais",
+  "type": "Trial",
+  "level": 90,
+  "aliases": [
+   "Voidcast Dais"
+  ]
+ },
+ {
+  "name": "The Voidcast Dais (Extreme)",
+  "type": "Trial",
+  "level": 90,
+  "aliases": [
+   "Golbez ex"
+  ]
+ },
+ {
+  "name": "The Wanderer's Palace",
+  "type": "dungeon",
+  "level": 50,
+  "aliases": [
+   "Wanderer's Palace"
+  ]
+ },
+ {
+  "name": "The Wanderer's Palace (Hard)",
+  "type": "dungeon",
+  "level": 50,
+  "aliases": [
+   "Wanderer's Palace (Hard)",
+   "Wanderer’s Palace (Hard)"
+  ]
+ },
+ {
+  "name": "The Weapon's Refrain (Ultimate)",
+  "type": "Ultimate Raid",
+  "level": 70,
+  "aliases": [
+   "TWR",
+   "The Minstrel's Ballad: The Weapon's Refrain (Ultimate)",
+   "The weapon's refrain",
+   "UWU",
+   "UwU",
+   "Weapon's refrain"
+  ]
+ },
+ {
+  "name": "The Weeping City of Mhach",
+  "type": "raid",
+  "level": 60,
+  "aliases": [
+   "Weeping City of Mhach",
+   "Yafaem Saltmoor"
+  ]
+ },
+ {
+  "name": "The Whorleater (Extreme)",
+  "type": "Trial",
+  "level": 50,
+  "aliases": [
+   "Leviathan (Extreme)",
+   "Leviathan ex",
+   "Leviathan extreme",
+   "Lord of the Whorl (Extreme)",
+   "Whorleater (Extreme)"
+  ]
+ },
+ {
+  "name": "The Whorleater (Hard)",
+  "type": "trial",
+  "level": 50,
+  "aliases": [
+   "Lord of the Whorl (Hard)"
+  ]
+ },
+ {
+  "name": "The World of Darkness",
+  "type": "raid",
+  "level": 50,
+  "aliases": [
+   "WoD",
+   "World of Darkness"
+  ]
+ },
+ {
+  "name": "The Wreath of Snakes",
+  "type": "Trial",
+  "level": 70,
+  "aliases": [
+   "Wreath of Snakes"
+  ]
+ },
+ {
+  "name": "The Wreath of Snakes (Extreme)",
+  "type": "Trial",
+  "level": 70,
+  "aliases": [
+   "Seiryu ex",
+   "Seiryu extreme",
+   "Wreath of Snakes (Extreme)"
+  ]
+ },
+ {
+  "name": "Thok ast Thok (Extreme)",
+  "type": "Trial",
+  "level": 60,
+  "aliases": [
+   "Ravana ex",
+   "Ravana extreme"
+  ]
+ },
+ {
+  "name": "Thornmarch (Extreme)",
+  "type": "Trial",
+  "level": 50,
+  "aliases": [
+   "King mog ex",
+   "King mog extreme",
+   "Moggle ex",
+   "Moggle extreme"
+  ]
+ },
+ {
+  "name": "Thornmarch (Hard)",
+  "type": "Trial",
+  "level": 50,
+  "aliases": [
+   "Thornmarch"
+  ]
+ },
+ {
+  "name": "Urth's Fount",
+  "type": "Trial",
+  "level": 50,
+  "aliases": [
+   "Urth's Found"
+  ]
+ },
+ {
+  "name": "Windurst: The Third Walk",
+  "type": "raid",
+  "level": 100,
+  "aliases": [
+   "Windurst"
+  ]
+ },
+ {
+  "name": "Worqor Chirteh (Triumph)",
+  "type": "PvP",
+  "level": 30,
+  "aliases": [
+   "Worqor Chirteh"
+  ]
+ },
+ {
+  "name": "Worqor Lar Dor",
+  "type": "Trial",
+  "level": 93,
+  "aliases": [
+   "Worqor Lar Dar"
+  ]
+ },
+ {
+  "name": "Worqor Lar Dor (Extreme)",
+  "type": "Trial",
+  "level": 100,
+  "aliases": [
+   "EX1",
+   "Valigarmanda ex"
+  ]
+ },
+ {
+  "name": "Yuweyawata Field Station",
+  "type": "dungeon",
+  "level": 100,
+  "aliases": [
+   "YFS"
+  ]
+ }
+]

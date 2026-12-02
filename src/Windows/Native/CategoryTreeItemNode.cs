@@ -46,8 +46,11 @@ public class CategoryTreeItemNode : TreeListItemNode<QuestData>, ITreeListItemNo
     // the synthetic bundles — Oldest unfinished, Job Quests — where a reader is not
     // wondering about a missing figure in the first place. It just added a column of
     // marks down a panel whose other rows all carry real numbers.
+    // Cut down, not rounded, the way the Overview tab does it. P0 rounded
+    // 1715/2200 to 78% while the Overview and the TMv4 preview said 77%, and it
+    // could show 100% with quests still left.
     PercentNode.String = itemData.Total > 0
-      ? $"{itemData.NumComplete / itemData.Total:P0}"
+      ? $"{(int)(itemData.NumComplete * 100f / itemData.Total)}%"
       : "";
   }
 

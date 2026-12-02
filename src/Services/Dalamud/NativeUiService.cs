@@ -38,6 +38,9 @@ public interface INativeUiService : IAsyncDisposable
 #if DEBUG
   /// <summary>Debug builds only: the window of heading fonts, for choosing one by eye.</summary>
   void ToggleFontTest();
+
+  /// <summary>Debug builds only: the TMv4 layout preview (/tm v4).</summary>
+  void ToggleV4Preview();
 #endif
 }
 
@@ -61,7 +64,7 @@ public class NativeUiService(ILogger _logger, IClassJobProgressService _classJob
   ILedgerExportService _ledgerExport, IAchievementService _achievements, IAlliedSocietyService _societies,
   IFoodService _food, IQuestMapService _questMap, IFramework _framework, IFeatureService _features,
   ILanguageService _language, FoodWindow _foodWindow, IQuestJournalService _journal,
-  IGearRewardService _gearRewards)
+  IGearRewardService _gearRewards, IDalamudPluginInterface _pluginInterface)
   : INativeUiService
 {
   private MainAddon? _window;
@@ -81,6 +84,28 @@ public class NativeUiService(ILogger _logger, IClassJobProgressService _classJob
     };
 
     _fontTest.Toggle();
+  }
+
+  private Tmv4PreviewAddon? _v4Preview;
+
+  public void ToggleV4Preview()
+  {
+    _v4Preview ??= new Tmv4PreviewAddon
+    {
+      InternalName = "TimeMemoriaV4Preview",
+      // Subtitle set, or KamiToolKit adds its default — the plugin name, a second time.
+      Title = "Tales of Milestones",
+      Subtitle = "TMv4 preview",
+      Size = new Vector2(1000.0f, 640.0f),
+      DataService = _dataService,
+      PatchService = _questPatch,
+      MapService = _questMap,
+      Achievements = _achievements,
+      Duties = DutyShorthands.Load(_logger,
+        Path.Combine(_pluginInterface.AssemblyLocation.Directory!.FullName, "data"))
+    };
+
+    _v4Preview.Toggle();
   }
 #endif
 
@@ -326,6 +351,12 @@ public class NativeUiService(ILogger _logger, IClassJobProgressService _classJob
     {
       await _fontTest.DisposeAsync();
       _fontTest = null;
+    }
+
+    if (_v4Preview is not null)
+    {
+      await _v4Preview.DisposeAsync();
+      _v4Preview = null;
     }
 #endif
 

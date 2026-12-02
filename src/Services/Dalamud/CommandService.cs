@@ -209,6 +209,11 @@ public class CommandService(ILogger _logger, IDataService _dataService, IWindowS
         if (args.Length > 1 && args[1] == "next") _logger.Chat(Windows.Native.NativeTheme.NextHeadingStyle());
         else _nativeUi.ToggleFontTest();
         break;
+
+      // Debug builds only: the TMv4 layout preview, to see it in game. Never shipped.
+      case "v4":
+        _nativeUi.ToggleV4Preview();
+        break;
 #endif
 
       case "reset":
