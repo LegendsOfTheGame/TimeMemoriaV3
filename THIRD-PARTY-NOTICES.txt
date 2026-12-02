@@ -1,9 +1,10 @@
 Tales of Milestones (InternalName TimeMemoriaV3)
 Third-party software notices
 
-The release zip contains the third-party libraries and data below. Each one is under the
-MIT License. The MIT License requires that its copyright notice and permission
-notice go with every copy, so they are given here.
+The release zip contains the third-party libraries and data below. Each one in
+the first part is under the MIT License. The MIT License requires that its
+copyright notice and permission notice go with every copy, so they are given
+here. The part after the MIT License text lists other sources.
 
 Dalamud and FFXIVClientStructs are not in this list. The plugin uses them, but
 Dalamud supplies them at runtime and the release zip does not contain a copy.
@@ -63,3 +64,25 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+
+Other sources
+=============
+
+
+FFXIV Wiki (consolegameswiki)
+=============================
+
+Files: data/duty-shorthands.json (duty shorthands, such as TEA, A8S and DRS)
+Source: https://ffxiv.consolegameswiki.com/
+The shorthands come from the redirect page titles on the FFXIV Wiki. The
+duty type and level come from the duty pages on the same wiki. The file
+contains names and numbers only. It contains no article text.
+Licence: the wiki's General disclaimer gives its content under the GNU Free
+Documentation License (GFDL), https://www.gnu.org/copyleft/fdl.html
+(see https://ffxiv.consolegameswiki.com/wiki/FFXIV_Wiki:General_disclaimer,
+read 2 December 2026). The duty names are from Final Fantasy XIV. Final
+Fantasy XIV and its names are trademarks or registered trademarks of Square
+Enix Holdings Co., Ltd.
+tools/Build-DutyShorthands.py makes the file.
+Thanks to the editors of the FFXIV Wiki.
