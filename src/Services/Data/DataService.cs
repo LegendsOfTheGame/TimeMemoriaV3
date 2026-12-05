@@ -189,7 +189,7 @@ public class DataService(ILogger _logger, Configuration _configuration, IDataMan
   // ones someone remembered to list. That also fixes 71002 (Keyward Bound),
   // which nobody had added and which showed as an outstanding quest for
   // content that does not exist yet. See festival-gate-design.md.
-  private readonly List<uint> _retiredQuests = [
+  private readonly HashSet<uint> _retiredQuests = [
     65603, 65616, 65692, 65695, 65732, 65734, 65841, 65860, 65863, 65871, 65910,
     65918, 65934, 65940, 66000, 66023, 66033, 66034, 66288, 66351, 66352, 66356,
     66383, 66390, 66407, 66413, 66417, 66432, 66461, 66462, 66490, 66507, 66510,
@@ -530,6 +530,35 @@ public class DataService(ILogger _logger, Configuration _configuration, IDataMan
   }
 
   /// <summary>
+  /// Plain loops in place of <c>set.Any(ids.Contains)</c>. That form makes a
+  /// delegate on each call, and the recount walk calls it for every quest.
+  /// </summary>
+  private static bool SharesAnyId(List<uint> ids, ICollection<uint> set)
+  {
+    foreach (uint id in ids)
+      if (set.Contains(id)) return true;
+
+    return false;
+  }
+
+  /// <summary>
+  /// The quest belongs to a group of which only one can be done, and the
+  /// player completed a different one of the group.
+  /// </summary>
+  private bool IsLockedOutByExclusive(Types.Quest quest)
+  {
+    foreach (List<uint> exclusive in _exlusiveQuests)
+    {
+      if (!SharesAnyId(quest.Ids, exclusive)) continue;
+
+      foreach (uint id in exclusive)
+        if (!quest.Ids.Contains(id) && QuestManager.IsQuestComplete(id)) return true;
+    }
+
+    return false;
+  }
+
+  /// <summary>
   /// The leve is in the player's held leves right now — the same list the
   /// journal's Levequests tab shows.
   /// </summary>
@@ -583,6 +612,23 @@ public class DataService(ILogger _logger, Configuration _configuration, IDataMan
 
     _lastQuestUpdate = DateTime.UtcNow;
 
+#if DEBUG
+    // Phase timing for the recount spikes (5 Dec 2026). GC counts are included
+    // because a collection during the walk is charged to whichever phase it hits.
+    long phase = Stopwatch.GetTimestamp();
+    int gc0 = GC.CollectionCount(0), gc1 = GC.CollectionCount(1), gc2 = GC.CollectionCount(2);
+    long allocated = GC.GetAllocatedBytesForCurrentThread();
+    StringBuilder timings = new("[Recount]");
+    void Mark(string name)
+    {
+      long now = Stopwatch.GetTimestamp();
+      timings.Append(CultureInfo.InvariantCulture, $" {name} {(now - phase) * 1000.0 / Stopwatch.Frequency:F2} ms |");
+      phase = now;
+    }
+#else
+    static void Mark(string name) { }
+#endif
+
     _expansionTally.Clear();
     _categoryTally.Clear();
     _categoryNames.Clear();
@@ -590,6 +636,7 @@ public class DataService(ILogger _logger, Configuration _configuration, IDataMan
     // Fetched once per refresh rather than per quest -- GetActive() walks a
     // native array and the sheet, and the tree can hold thousands of quests.
     HashSet<uint> activeFestivalIds = [.. _festivals.GetActive().Select((f) => f.Id)];
+    Mark("festivals");
 
     // Once per refresh, not per category: empty means "none" as well as "not
     // yet known", so inside the recursion these re-ran and logged on every
@@ -602,10 +649,22 @@ public class DataService(ILogger _logger, Configuration _configuration, IDataMan
       if (_startClass.Count == 0) DetermineStartClass();
     }
 
+    Mark("start");
     UpdateQuestData(QuestData, activeFestivalIds);
+    Mark("walk");
     RebuildExpansionProgress();
+    Mark("expansions");
     RebuildCategoryProgress();
+    Mark("categories");
     RebuildOldestIncomplete();
+    Mark("oldest");
+
+#if DEBUG
+    timings.Append(CultureInfo.InvariantCulture,
+      $" alloc {(GC.GetAllocatedBytesForCurrentThread() - allocated) / 1024} KB" +
+      $" | GC {GC.CollectionCount(0) - gc0}/{GC.CollectionCount(1) - gc1}/{GC.CollectionCount(2) - gc2}");
+    _logger.Debug(timings.ToString());
+#endif
   }
 
   private static readonly TimeSpan QuestUpdateInterval = TimeSpan.FromSeconds(5.0);
@@ -940,8 +999,15 @@ public class DataService(ILogger _logger, Configuration _configuration, IDataMan
     else
     {
       questData.Hide = true;
-      foreach (Types.Quest? quest in questData.Quests.ToList())
+
+      // Backwards, so a quest can be removed without copying the list. The
+      // walk runs every five seconds over about 5,300 quests. The old version
+      // copied every list and made LINQ delegates for each quest, about 5 MB a
+      // walk, and that often started a garbage collection in the same frame.
+      for (int i = questData.Quests.Count - 1; i >= 0; i--)
       {
+        Types.Quest quest = questData.Quests[i];
+
         if (!_startArea.IsNullOrEmpty() && !quest.Start.IsNullOrEmpty() && !quest.Start.Contains(_startArea))
         {
           if (IsQuestComplete(quest))
@@ -949,7 +1015,7 @@ public class DataService(ILogger _logger, Configuration _configuration, IDataMan
             _logger.Error($"Quest {quest.Title} {string.Join(" ", quest.Ids)} is restricted but completed");
           }
 
-          questData.Quests.Remove(quest);
+          questData.Quests.RemoveAt(i);
           continue;
         }
 
@@ -960,31 +1026,27 @@ public class DataService(ILogger _logger, Configuration _configuration, IDataMan
             _logger.Error($"Quest {quest.Title} {string.Join(" ", quest.Ids)} is restricted but completed");
           }
 
-          questData.Quests.Remove(quest);
+          questData.Quests.RemoveAt(i);
           continue;
         }
 
-        if (_startClass.Any(quest.Ids.Contains))
+        if (SharesAnyId(quest.Ids, _startClass))
         {
-          questData.Quests.Remove(quest);
+          questData.Quests.RemoveAt(i);
           continue;
         }
 
-        foreach (List<uint> exclusive in _exlusiveQuests)
+        // A removed quest must not reach the counts below. The old code left
+        // the exclusive loop with break and then counted the quest anyway.
+        if (IsLockedOutByExclusive(quest))
         {
-          if (!exclusive.Any(quest.Ids.Contains)) continue;
-
-          bool shouldRemove = exclusive.Any((id) => QuestManager.IsQuestComplete(id) && !quest.Ids.Contains(id));
-          if (shouldRemove)
-          {
-            questData.Quests.Remove(quest);
-            break;
-          }
+          questData.Quests.RemoveAt(i);
+          continue;
         }
 
-        if (_retiredQuests.Any(quest.Ids.Contains) && !IsQuestComplete(quest))
+        if (SharesAnyId(quest.Ids, _retiredQuests) && !IsQuestComplete(quest))
         {
-          questData.Quests.Remove(quest);
+          questData.Quests.RemoveAt(i);
           continue;
         }
 
@@ -997,10 +1059,12 @@ public class DataService(ILogger _logger, Configuration _configuration, IDataMan
         SeasonalAvailability availability = ClassifySeasonalAvailability(
           quest.FestivalId, activeFestivalIds.Contains(quest.FestivalId), _festivals.WasEverActive(quest.FestivalId));
 
+        // continue, not break: break stopped the count for the rest of this
+        // category, so its totals read low until every such quest was gone.
         if (availability == SeasonalAvailability.NotYetAvailable)
         {
-          questData.Quests.Remove(quest);
-          break;
+          questData.Quests.RemoveAt(i);
+          continue;
         }
 
         bool complete = IsQuestComplete(quest);

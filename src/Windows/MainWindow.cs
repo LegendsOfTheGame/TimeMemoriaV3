@@ -1,6 +1,6 @@
 namespace TimeMemoria.Windows;
 
-public partial class MainWindow(Configuration _configuration, IDataService _dataService, IClassJobProgressService _classJobProgress, ILedgerExportService _ledgerExport, INewsService _newsService, ITocService _tocService, IPacingService _pacing, IPlayerState _playerState, IFestivalService _festivals, IPlaytimeService _playtime, IQuestJournalService _journal, IQuestSnapshotService _snapshot, INativeUiService _nativeUi, IQuestPatchService _questPatch, IQuestMapService _questMap, IAchievementService _achievements, IFeatureService _features, ILanguageService _language) : Window("Tales of Milestones##TimeMemoriaMainWindow")
+public partial class MainWindow(Configuration _configuration, IDataService _dataService, IClassJobProgressService _classJobProgress, ILedgerExportService _ledgerExport, INewsService _newsService, ITocService _tocService, IPacingService _pacing, IPlayerState _playerState, IFestivalService _festivals, IPlaytimeService _playtime, IQuestJournalService _journal, IQuestSnapshotService _snapshot, INativeUiService _nativeUi, IQuestPatchService _questPatch, IQuestMapService _questMap, IAchievementService _achievements, IFeatureService _features, ILanguageService _language, ILogger _logger) : Window("Tales of Milestones##TimeMemoriaMainWindow")
 {
   private static readonly Vector4 HeaderColour = new(0.5f, 0.8f, 1.0f, 1.0f);
 
@@ -53,9 +53,49 @@ public partial class MainWindow(Configuration _configuration, IDataService _data
 
   public override void Draw()
   {
+#if DEBUG
+    _frameTimer ??= new FrameTimer("classic", _logger);
+    long updateStart = Stopwatch.GetTimestamp();
+#endif
     _dataService.UpdateQuestData();
+#if DEBUG
+    _frameTimer.Add("update", updateStart);
+    _timedTab = "";
+    long buildStart = Stopwatch.GetTimestamp();
+#endif
 
-    Flags = ImGuiWindowFlags.NoScrollbar | ImGuiWindowFlags.NoScrollWithMouse;
+    DrawWindow();
+
+#if DEBUG
+    _frameTimer.Add("build", buildStart);
+    _frameTimer.EndFrame(_timedTab);
+#endif
+  }
+
+#if DEBUG
+  private FrameTimer? _frameTimer;
+
+  public override void OnClose()
+  {
+    _frameTimer?.Flush();
+    base.OnClose();
+  }
+
+  /// <summary>The tab that drew this frame. Each tab branch sets it.</summary>
+  private string _timedTab = "";
+#endif
+
+  [Conditional("DEBUG")]
+  private void TimedTab(string tab)
+  {
+#if DEBUG
+    _timedTab = tab;
+#endif
+  }
+
+  private void DrawWindow()
+  {
+    Flags =ImGuiWindowFlags.NoScrollbar | ImGuiWindowFlags.NoScrollWithMouse;
     // Matches the native window's default. The native one borrows its size from
     // here, so starting them the same means a first run looks right either way
     // rather than the native window clamping up from a smaller classic default.
@@ -73,31 +113,31 @@ public partial class MainWindow(Configuration _configuration, IDataService _data
       if (!tabBar.Success) return;
 
       using (ImRaii.TabItemDisposable tabItem = ImRaii.TabItem("Overview"))
-        if (tabItem.Success) DrawOverviewTab();
+        if (tabItem.Success) { TimedTab("Overview"); DrawOverviewTab(); }
 
       using (ImRaii.TabItemDisposable tabItem = ImRaii.TabItem("Quests"))
-        if (tabItem.Success) DrawQuestsTab();
+        if (tabItem.Success) { TimedTab("Quests"); DrawQuestsTab(); }
 
       using (ImRaii.TabItemDisposable tabItem = ImRaii.TabItem("News"))
-        if (tabItem.Success) DrawNewsTab();
+        if (tabItem.Success) { TimedTab("News"); DrawNewsTab(); }
 
       using (ImRaii.TabItemDisposable tabItem = ImRaii.TabItem("What's New"))
-        if (tabItem.Success) DrawWhatsNewTab();
+        if (tabItem.Success) { TimedTab("WhatsNew"); DrawWhatsNewTab(); }
 
       using (ImRaii.TabItemDisposable tabItem = ImRaii.TabItem("Progression"))
-        if (tabItem.Success) DrawProgressionTab();
+        if (tabItem.Success) { TimedTab("Progression"); DrawProgressionTab(); }
 
       ImGuiTabItemFlags settingsFlags = _selectSettingsTab ? ImGuiTabItemFlags.SetSelected : ImGuiTabItemFlags.None;
       _selectSettingsTab = false;
 
       using (ImRaii.TabItemDisposable tabItem = ImRaii.TabItem("Settings", settingsFlags))
-        if (tabItem.Success) DrawSettingsTab();
+        if (tabItem.Success) { TimedTab("Settings"); DrawSettingsTab(); }
 
       using (ImRaii.TabItemDisposable tabItem = ImRaii.TabItem("Help"))
-        if (tabItem.Success) DrawHelpTab();
+        if (tabItem.Success) { TimedTab("Help"); DrawHelpTab(); }
 
       using (ImRaii.TabItemDisposable tabItem = ImRaii.TabItem("Credits"))
-        if (tabItem.Success) DrawCreditsTab();
+        if (tabItem.Success) { TimedTab("Credits"); DrawCreditsTab(); }
     }
   }
 

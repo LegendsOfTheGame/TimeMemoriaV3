@@ -72,6 +72,21 @@ public class PacingService(ILogger _logger, IFramework _framework, IClientState 
   private int? _settlingTotal;
   private DateTime _settlingSince = DateTime.UtcNow;
 
+  /// <summary>
+  /// How often the settle takes a fresh sample. It used to take one on every
+  /// frame: 117 full recounts in 4 s, about 0.8 s of game-thread time per
+  /// login (measured 5 Dec 2026). At 1 s it takes about 5. The anchor can come
+  /// up to 1 s later. It cannot come earlier, because the total only climbs
+  /// during loading, so no change can hide between two samples.
+  /// </summary>
+  private static readonly TimeSpan SettleSampleInterval = TimeSpan.FromSeconds(1);
+
+  /// <summary>
+  /// Separate from DataService's own throttle clock. A forced recount resets
+  /// that clock, so it cannot also time these samples.
+  /// </summary>
+  private DateTime _lastSettleSample = DateTime.MinValue;
+
   public Task StartAsync(CancellationToken cancellationToken)
   {
     _framework.Update += OnFrameworkUpdate;
@@ -117,10 +132,17 @@ public class PacingService(ILogger _logger, IFramework _framework, IClientState 
     }
 
     if (_anchorDueAt is null) return;
-    if (!_clientState.IsLoggedIn || DateTime.UtcNow < _anchorDueAt.Value) return;
+    DateTime now = DateTime.UtcNow;
+    if (!_clientState.IsLoggedIn || now < _anchorDueAt.Value) return;
 
-    // Forced: this runs once and sets the baseline every later figure is
-    // measured against, so a throttled skip here would anchor on a stale total.
+    // Everything below runs only on a frame that takes a fresh sample. Between
+    // samples the cached total always equals _settlingTotal, so a check on
+    // those frames would pass the settle on a figure up to one interval old.
+    if (now - _lastSettleSample < SettleSampleInterval) return;
+    _lastSettleSample = now;
+
+    // Forced: this sets the baseline every later figure is measured against,
+    // so a throttled skip here would anchor on a stale total.
     _dataService.UpdateQuestData(true);
 
     int total = TotalComplete;
@@ -131,11 +153,11 @@ public class PacingService(ILogger _logger, IFramework _framework, IClientState 
     if (_settlingTotal != total)
     {
       _settlingTotal = total;
-      _settlingSince = DateTime.UtcNow;
+      _settlingSince = now;
       return;
     }
 
-    if (DateTime.UtcNow - _settlingSince < SettleWindow) return;
+    if (now - _settlingSince < SettleWindow) return;
 
     _sessionBaseline = total;
     _countingSince = DateTime.Now;
@@ -268,6 +290,7 @@ public class PacingService(ILogger _logger, IFramework _framework, IClientState 
     // previous character's total and settles instantly on a wrong figure.
     _settlingTotal = null;
     _settlingSince = DateTime.UtcNow;
+    _lastSettleSample = DateTime.MinValue;
 
     _logger.Debug("[Pacing] Session baseline cleared.");
   }

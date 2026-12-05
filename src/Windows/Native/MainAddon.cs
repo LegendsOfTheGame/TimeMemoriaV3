@@ -244,8 +244,31 @@ public unsafe class MainAddon : NativeAddon
   /// </summary>
   protected override void OnUpdate(AtkUnitBase* addon)
   {
+#if DEBUG
+    _frameTimer ??= new FrameTimer("native", Logger);
+    long updateStart = Stopwatch.GetTimestamp();
+#endif
     DataService.UpdateQuestData();
+#if DEBUG
+    _frameTimer.Add("update", updateStart);
+    long buildStart = Stopwatch.GetTimestamp();
+#endif
 
+    RefreshOncePerSecond();
+
+#if DEBUG
+    _frameTimer.Add("build", buildStart);
+    // "QuestsPanelNode" → "Quests", so the names match the classic window's tabs.
+    _frameTimer.EndFrame(_active?.GetType().Name.Replace("PanelNode", "") ?? "");
+#endif
+  }
+
+#if DEBUG
+  private FrameTimer? _frameTimer;
+#endif
+
+  private void RefreshOncePerSecond()
+  {
     // Once per clock second, not once per frame. A panel rebuilds every row it
     // shows, and the Bonuses tab measured 1.7 ms a frame doing it (13 Nov 2026)
     // for figures that change no faster than a seconds display. Keyed to the
@@ -263,6 +286,9 @@ public unsafe class MainAddon : NativeAddon
 
   protected override void OnFinalize(AtkUnitBase* addon)
   {
+#if DEBUG
+    _frameTimer?.Flush();
+#endif
     _panels.Clear();
     _active = null;
     _swapButton = null;
