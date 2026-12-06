@@ -16,8 +16,12 @@ namespace TimeMemoria.Services;
 /// True when the bonus is active but changes nothing with the gear worn now.
 /// Only Sanction can be so: it improves only gear with a Sanction effect.
 /// </param>
+/// <param name="Calculated">
+/// True when the game does not show the bonus and TM calculates it. Only the
+/// Armoury Bonus is so (<see cref="ActiveBonusService.ArmouryBonusId"/>); Param is its percent.
+/// </param>
 public record ActiveBonus(uint StatusId, string Name, string Description, bool FreeCompany, ushort Param,
-  bool NoEffect = false);
+  bool NoEffect = false, bool Calculated = false);
 
 /// <summary>One piece of gear that Sanction improves, from the item sheet.</summary>
 /// <param name="Name">The item name.</param>
@@ -112,6 +116,9 @@ public unsafe class ActiveBonusService(IDataManager _dataManager) : IActiveBonus
     StatusManager* statuses = player->GetStatusManager();
     if (statuses is null) return bonuses;
 
+    // The Armoury Bonus first: it is not a status, so it has no place in the status order.
+    if (Armoury() is { } armoury) bonuses.Add(armoury);
+
     var sheet = _dataManager.GetExcelSheet<StatusRow>();
 
     for (int i = 0; i < StatusSlots; i++)
@@ -133,6 +140,53 @@ public unsafe class ActiveBonusService(IDataManager _dataManager) : IActiveBonus
     }
 
     return bonuses;
+  }
+
+  /// <summary>A row id for the Armoury Bonus that no Status row uses.</summary>
+  public const uint ArmouryBonusId = uint.MaxValue;
+
+  /// <summary>ClassJobCategory rows: Disciples of War, Disciples of Magic.</summary>
+  private const uint DiscipleOfWar = 30;
+  private const uint DiscipleOfMagic = 31;
+
+  /// <summary>
+  /// The Armoury Bonus, calculated. The game does not show it: MemoriaProbe
+  /// "armoury" (6 Dec 2026) found no sign in the EXP bar text, the HUD arrays
+  /// or the _Exp window between MCH 100 and SCH 44. So TM uses the rule on the
+  /// FFXIV Wiki "Experience" page (read 6 Dec 2026): a combat class below the
+  /// highest combat level gets +100% EXP up to the level cap minus 11, and
+  /// +50% from the cap minus 10. Enemies and FATEs only. The rule is not
+  /// confirmed in game.
+  ///
+  /// The real level, from ClassJobLevels: PlayerState.CurrentLevel is the
+  /// synced level (Eureka read 70 on a level 100 job).
+  /// </summary>
+  private ActiveBonus? Armoury()
+  {
+    var state = FFXIVClientStructs.FFXIV.Client.Game.UI.PlayerState.Instance();
+    if (state is null || !state->IsLoaded) return null;
+
+    var jobs = _dataManager.GetExcelSheet<Lumina.Excel.Sheets.ClassJob>();
+    if (!jobs.TryGetRow(state->CurrentClassJobId, out var job)) return null;
+    if (job.ClassJobCategory.RowId is not (DiscipleOfWar or DiscipleOfMagic) || job.ExpArrayIndex < 0) return null;
+
+    int level = state->ClassJobLevels[job.ExpArrayIndex];
+    int highest = 0;
+    foreach (var other in jobs)
+    {
+      if (other.ClassJobCategory.RowId is not (DiscipleOfWar or DiscipleOfMagic) || other.ExpArrayIndex < 0) continue;
+      highest = Math.Max(highest, (int)state->ClassJobLevels[other.ExpArrayIndex]);
+    }
+
+    int cap = state->MaxLevel;
+    if (level <= 0 || level >= highest || level >= cap) return null;
+
+    ushort percent = level >= cap - 10 ? (ushort)50 : (ushort)100;
+    string description =
+      $"EXP from defeating enemies and from FATEs is increased by {percent}%. "
+      + $"This job is level {level}, and your highest combat class or job is level {highest}.";
+
+    return new ActiveBonus(ArmouryBonusId, "Armoury Bonus", description, false, percent, Calculated: true);
   }
 
   /// <summary>Sanction. It improves only gear that has a Sanction effect.</summary>

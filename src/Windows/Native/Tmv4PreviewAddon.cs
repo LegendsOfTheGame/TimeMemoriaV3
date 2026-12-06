@@ -609,6 +609,7 @@ public unsafe class Tmv4PreviewAddon : NativeAddon
     // bonus it is (seen in game, 6 Dec 2026: the name showed twice).
     _bigCount!.String = bonus.FreeCompany
       ? bonus.Param > 0 ? $"Free company action, {bonus.Param}%" : "Free company action"
+      : bonus.Calculated ? $"+{bonus.Param}% EXP, calculated by the plugin"
       : bonus.NoEffect ? "Active, but no effect with your gear"
       : "Active now";
     _summary!.String = "";
@@ -629,7 +630,12 @@ public unsafe class Tmv4PreviewAddon : NativeAddon
       if (own != 0) gearName = $"{gear.First((g) => g.GrandCompany == own).GrandCompanyName} gear";
     }
 
-    string text = !sanction ? bonus.Description
+    // The Armoury Bonus: the game does not show it, so the pane says where the value comes from.
+    string text = bonus.Calculated
+      ? $"{bonus.Description}\n\nThe game does not show this bonus. The plugin calculates it from your class and job levels, "
+        + "with the rule on the FFXIV Wiki page \"Experience\": a combat class or job below your highest combat level "
+        + "gets +100% EXP up to 11 levels below the level cap, and +50% from 10 levels below the cap."
+      : !sanction ? bonus.Description
       : bonus.NoEffect
         ? $"{bonus.Description}\n\nSanction improves only the {gearName} below. "
           + "The item details of each piece list the Sanction effect. "
@@ -794,7 +800,7 @@ public unsafe class Tmv4PreviewAddon : NativeAddon
     }
 
     if (_bonusOf.TryGetValue(row, out ActiveBonus? bonus))
-      return bonus is { FreeCompany: true, Param: > 0 } ? ("", $"{bonus.Param}%") : null;
+      return bonus is { FreeCompany: true, Param: > 0 } or { Calculated: true } ? ("", $"{bonus.Param}%") : null;
 
     if (!_kinds.TryGetValue(row, out RowKind kind)) return null;
 
