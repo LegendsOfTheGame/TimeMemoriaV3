@@ -11,22 +11,6 @@ Dalamud supplies them at runtime and the release zip does not contain a copy.
 The code that this plugin derives from QuestTracker is listed in NOTICE.
 
 
-KamiToolKit
-===========
-
-Files: KamiToolKit.dll, Assets/*.png
-Source: https://github.com/MidoriKami/KamiToolKit
-Copyright (c) 2024 MidoriKami
-
-
-KamiToolKit.Components
-======================
-
-Files: KamiToolKit.Components.dll
-Source: https://github.com/MidoriKami/KamiToolKit.Components
-Copyright (c) 2026 MidoriKami
-
-
 Hunty (data)
 ============
 
@@ -68,6 +52,19 @@ SOFTWARE.
 
 Other sources
 =============
+
+
+KamiToolKit
+===========
+
+Files: KamiToolKit.dll, Assets/*.png
+Source: https://github.com/MidoriKami/KamiToolKit
+Copyright (c) MidoriKami
+Licence: GNU Affero General Public License version 3 (AGPL-3.0),
+https://www.gnu.org/licenses/agpl-3.0.html. This plugin is under the same
+licence. KamiToolKit was under the MIT License before it changed to AGPL-3.0.
+KamiToolKit.Components was merged into KamiToolKit, so it is no longer a
+separate file.
 
 
 FFXIV Wiki (consolegameswiki)

@@ -1,6 +1,4 @@
 using FFXIVClientStructs.FFXIV.Component.GUI;
-using KamiToolKit.BaseTypes;
-using KamiToolKit.Nodes;
 
 namespace TimeMemoria.Windows.Native;
 
@@ -279,8 +277,8 @@ public unsafe class CompanionAddon : NativeAddon
     if (used != _lastRowCount || _relayout)
     {
       _lastRowCount = used;
-      if (_relayout) _scroll?.ContentNode.RecalculateLayout();
-      _scroll?.RecalculateSizes();
+      if (_relayout) _scroll?.ContentNode.UpdateLayout();
+      _scroll?.UpdateLayout();
     }
   }
 

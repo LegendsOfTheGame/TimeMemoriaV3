@@ -1,5 +1,3 @@
-using KamiToolKit.Components.ListItemNodes;
-using KamiToolKit.Nodes;
 
 namespace TimeMemoria.Windows.Native;
 
@@ -34,8 +32,8 @@ public abstract class TextLinesPanelNode : TabPanelNode
     _list = new ListNode<string, StringListItemNode>
     {
       IsVisible = true,
-      ShowNoResultsPlaceholder = false,
-      OptionsList = []
+      ShowPlaceholderString = false,
+      Options = []
     };
 
     _list.AttachNode(this);
@@ -56,7 +54,7 @@ public abstract class TextLinesPanelNode : TabPanelNode
     // constructor does, so the first build waits until the panel is shown.
     if (_built) return;
 
-    _list.OptionsList = BuildLines();
+    _list.Options = BuildLines();
     _built = true;
   }
 

@@ -1,4 +1,4 @@
-using KamiToolKit.Nodes;
+using KamiToolKit.UI.Nodes.Parts;
 
 namespace TimeMemoria.Windows.Native;
 
@@ -33,7 +33,7 @@ internal static class TitleBarButton
     Vector2 closePosition = new(windowWidth - FallbackClosePosition.X, FallbackClosePosition.Y);
     float closeHeight = FallbackCloseHeight;
 
-    if (windowNode is KamiToolKit.Nodes.WindowNode window)
+    if (windowNode is WindowNode window)
     {
       closePosition = new Vector2(window.CloseButtonNode.X, window.CloseButtonNode.Y);
       closeHeight = window.CloseButtonNode.Height;

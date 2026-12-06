@@ -1,7 +1,5 @@
 #if DEBUG
 using FFXIVClientStructs.FFXIV.Component.GUI;
-using KamiToolKit.BaseTypes;
-using KamiToolKit.Nodes;
 
 namespace TimeMemoria.Windows.Native;
 

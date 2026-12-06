@@ -1,5 +1,4 @@
 using FFXIVClientStructs.FFXIV.Component.GUI;
-using KamiToolKit.Nodes;
 
 namespace TimeMemoria.Windows.Native;
 
@@ -197,8 +196,8 @@ public class BonusesPanelNode : TabPanelNode
     if (used != _lastRowCount || _relayout)
     {
       _lastRowCount = used;
-      _scroll.ContentNode.RecalculateLayout();
-      _scroll.RecalculateSizes();
+      _scroll.ContentNode.UpdateLayout();
+      _scroll.UpdateLayout();
     }
   }
 

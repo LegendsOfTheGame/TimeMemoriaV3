@@ -77,8 +77,10 @@
     <Content Remove="tools/**" />
   </ItemGroup>
 
-  <!-- Native FFXIV UI. Consumed as a submodule because it is not published as a
-       package. After cloning, initialise submodules before building.
+  <!-- Native FFXIV UI. Consumed as a submodule, pinned to the commit DailyDuty
+       builds against. After cloning, initialise submodules before building.
+       KamiToolKit.Components was merged into KamiToolKit upstream (df5f2d9),
+       so it is no longer a separate reference.
 
        No Private="True" here. Set explicitly, it made MSBuild copy every
        Dalamud dependency KamiToolKit touches (Dalamud.Common, Iced, Reloaded,
@@ -86,7 +88,5 @@
        already loads those; VanillaPlus and DailyDuty reference KTK the same
        way. Found 27 Oct 2026. -->
   <ItemGroup>
-    <ProjectReference Include="lib/KamiToolKit/KamiToolKit.csproj" />
-    <ProjectReference Include="lib/KamiToolKit.Components/KamiToolKit.Components.csproj" />
-  </ItemGroup>
+    <ProjectReference Include="lib/KamiToolKit/KamiToolKit.csproj" />  </ItemGroup>
 </Project>

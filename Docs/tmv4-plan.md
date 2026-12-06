@@ -74,6 +74,7 @@ Each line is a decision that a source says Haven made.
 | 6 Dec 2026 | No question to PAC about native-only windows. Haven's reason: all of MidoriKami's plugins are native-only. The PR description says in one sentence that TMv4 uses KamiToolKit native windows only. | Haven's answer to Q7, 6 Dec 2026 ("No need to ask, all of Kami's plugins are native only") |
 | 6 Dec 2026 | Haven can test in game on every day except scheduled maintenance days. | Haven's answer to Q8, 6 Dec 2026 |
 | 6 Dec 2026 | The new v4 GitHub repo is named `TalesOfMilestones` (LegendsOfTheGame/TalesOfMilestones). InternalName stays `TimeMemoriaV3`. | Haven's answer to Q9, 6 Dec 2026 |
+| 6 Dec 2026 | Until the move, TMv4 work lives on the `tmv4` branch of TimeMemoriaV3, in the git worktree `D:\Github\TimeMemoriaV3-tmv4`. V3 fixes come in by `git merge main`. At the move, the branch goes to TalesOfMilestones with its full history. | Haven's answer to Q11, 6 Dec 2026 ("(a) tmv4 branch") |
 | 6 Dec 2026 | TMv4 ships as `4.0.0.15` on Dalamud API 15. It does not wait for API 16. The API 16 rebuild (P16) comes after it, when Dalamud releases API 16. | Haven's answer to Q10, 6 Dec 2026 ("Yes, 4.0.0.15") |
 
 These are **preferences or proposals, not decisions**:
@@ -102,7 +103,7 @@ Status values: **done**, **in progress**, **not started**, **probe needed**
 | R1 | Remove Classic. Delete the ImGui windows, `WindowSystem`, `/tm classic`, `/tm native` and the `UseNativeUi` setting. Native becomes the only window. | not started | `tmv4-drops-imgui-classic.md` | M | R2 complete |
 | R2 | Native homes for every Classic-only feature. See section 4. | not started | `tmv4-drops-imgui-classic.md` | XL (sum of section 4) | KTK decision (R4) |
 | R3 | Pacing session survives a plugin update or reload. Keep the open session per character on disk. Model: Merged's `RestedStore.cs`. First check how V3 keeps its session now. | not started | `tmv4-session-survives-reload.md` | M | none |
-| R4 | Decide the KamiToolKit pin. V3 pins `b4b7cab` (31 Oct 2026). DailyDuty pins `2643a06` (30 Nov 2026). The gap is 51 commits with breaking changes: Components merged into KTK, namespaces moved, layout engine rework, async addon disposal. It also adds automatic controller navigation and `NativeUiBuilder`. | not started | `tmv4-dailyduty-61-interface-review.md`, `kamitoolkit-node-pitfalls.md` | L | Haven's decision (Q4) |
+| R4 | Decide the KamiToolKit pin. V3 pins `b4b7cab` (31 Oct 2026). DailyDuty pins `2643a06` (30 Nov 2026). The gap is 51 commits with breaking changes: Components merged into KTK, namespaces moved, layout engine rework, async addon disposal. It also adds automatic controller navigation and `NativeUiBuilder`. | done 6 Dec 2026: on branch `tmv4`, KTK moved to `f623eac` (the pin of DailyDuty 6.1.0.11, API 15), `lib/KamiToolKit.Components` removed. Builds `-c Debug`. Every native window tested in game by Haven, and a hot reload disposed cleanly. Controller navigation not tested (no controller). | `tmv4-dailyduty-61-interface-review.md`, `kamitoolkit-node-pitfalls.md` | L | Haven's decision (Q4) |
 | R5 | Help text, README and AI-DECLARATION describe a native-only plugin. Remove every mention of Classic. | not started | `tmv4-drops-imgui-classic.md`, Loose Ends | S | R1 |
 | R6 | Migration for current users. `UseNativeUi` is `false` by default in V3 (`src/Configuration.cs:118`), so most users open Classic today. TMv4 opens Native for everyone. Window size settings that Native copies from Classic (`NativeWindowWidth` / `NativeWindowHeight`) need a native control, because KTK windows have no resize handle. | not started | `tmv4-drops-imgui-classic.md`, code | M | R1 |
 
@@ -317,6 +318,10 @@ Ask one at a time, in this order.
 - **Q10. Version number.** ANSWERED 6 Dec 2026: `4.0.0.15` on API 15.
   4.0.0.15 on API 15, or wait for 4.0.0.16 on
   API 16 (the 4.0 sheet assumed `.16`).
+- **Q11. Where TMv4 work lives until the move.** ANSWERED 6 Dec 2026:
+  the `tmv4` branch of TimeMemoriaV3, in its own git worktree
+  (`D:\Github\TimeMemoriaV3-tmv4`). The other option was the
+  TalesOfMilestones repo now, with V3 fixes ported by hand.
 
 ---
 

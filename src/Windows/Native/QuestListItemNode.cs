@@ -1,6 +1,4 @@
 using FFXIVClientStructs.FFXIV.Component.GUI;
-using KamiToolKit.Interfaces;
-using KamiToolKit.Nodes;
 
 namespace TimeMemoria.Windows.Native;
 
@@ -12,8 +10,13 @@ namespace TimeMemoria.Windows.Native;
 /// only has to describe a single row and fill it from a quest. Rows are reused
 /// as the list scrolls, which is why <see cref="SetNodeData"/> must set every
 /// field on every call rather than assuming an empty starting state.
+///
+/// Controller navigation comes from KamiToolKit's automatic navigation layout
+/// (6164e6c). That commit removed <c>ListItemWithFocusNav</c>, the base class
+/// this row used before, and KTK's own list items now derive from
+/// <see cref="ListItemNode{T}"/> as this one does.
 /// </summary>
-public class QuestListItemNode : ListItemWithFocusNav<Types.Quest>, IListItemNode
+public class QuestListItemNode : ListItemNode<Types.Quest>, IListItemNode
 {
   public static float ItemHeight => 38.0f;
 

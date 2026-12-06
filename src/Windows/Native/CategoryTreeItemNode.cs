@@ -1,6 +1,4 @@
 using FFXIVClientStructs.FFXIV.Component.GUI;
-using KamiToolKit.Interfaces;
-using KamiToolKit.Nodes;
 
 namespace TimeMemoria.Windows.Native;
 
@@ -11,7 +9,7 @@ namespace TimeMemoria.Windows.Native;
 /// The left panel navigates; it does not list quests. Selecting one of these
 /// fills the panel on the right, which is the same split the ImGui window uses.
 /// </summary>
-public class CategoryTreeItemNode : TreeListItemNode<QuestData>, ITreeListItemNode
+public class CategoryTreeItemNode : TreeListItemNode<QuestData>, IListItemNode
 {
   public static float ItemHeight => 24.0f;
 

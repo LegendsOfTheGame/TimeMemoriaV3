@@ -1,5 +1,4 @@
 using FFXIVClientStructs.FFXIV.Component.GUI;
-using KamiToolKit.Nodes;
 
 namespace TimeMemoria.Windows.Native;
 
@@ -400,8 +399,8 @@ public class SettingsPanelNode : TabPanelNode
 
     if (relayout)
     {
-      _scroll.ContentNode.RecalculateLayout();
-      _scroll.RecalculateSizes();
+      _scroll.ContentNode.UpdateLayout();
+      _scroll.UpdateLayout();
     }
 
     string expected = DisplayOptions[Math.Clamp(Config.DisplayOption, 0, DisplayOptions.Length - 1)];
@@ -437,7 +436,7 @@ public class SettingsPanelNode : TabPanelNode
 
     // The content never changes height at run time, so one measure per resize
     // is enough to set the scroll range.
-    _scroll.RecalculateSizes();
+    _scroll.UpdateLayout();
   }
 
   private static void Sync(CheckboxNode node, bool value)
@@ -452,7 +451,7 @@ public class SettingsPanelNode : TabPanelNode
       Size = new Vector2(360.0f, RowHeight),
       String = label,
       IsVisible = true,
-      OnClick = onClick
+      OnChecked = onClick
     };
 
     _scroll.ContentNode.AddNode(node);

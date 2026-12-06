@@ -1,6 +1,4 @@
 using FFXIVClientStructs.FFXIV.Component.GUI;
-using KamiToolKit.Classes;
-using KamiToolKit.Nodes;
 
 namespace TimeMemoria.Windows.Native;
 

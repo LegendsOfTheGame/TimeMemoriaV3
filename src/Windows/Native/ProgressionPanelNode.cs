@@ -1,5 +1,4 @@
 using FFXIVClientStructs.FFXIV.Component.GUI;
-using KamiToolKit.Nodes;
 
 namespace TimeMemoria.Windows.Native;
 
@@ -212,8 +211,8 @@ public class ProgressionPanelNode : TabPanelNode
       // Layout first. RecalculateSizes measures the content before it lays it
       // out, so without this the scroll range still counts the hidden rows and
       // the list scrolls past its end.
-      _scroll.ContentNode.RecalculateLayout();
-      _scroll.RecalculateSizes();
+      _scroll.ContentNode.UpdateLayout();
+      _scroll.UpdateLayout();
     }
   }
 

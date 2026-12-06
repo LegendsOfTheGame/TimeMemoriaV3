@@ -1,5 +1,4 @@
 using FFXIVClientStructs.FFXIV.Component.GUI;
-using KamiToolKit.Nodes;
 
 namespace TimeMemoria.Windows.Native;
 
@@ -128,8 +127,8 @@ public class OverviewPanelNode : TabPanelNode
     if (used != _lastRowCount || _relayout)
     {
       _lastRowCount = used;
-      _scroll.ContentNode.RecalculateLayout();
-      _scroll.RecalculateSizes();
+      _scroll.ContentNode.UpdateLayout();
+      _scroll.UpdateLayout();
     }
   }
 
@@ -172,7 +171,7 @@ public class OverviewPanelNode : TabPanelNode
 
     _scroll.Size = new Vector2(Width, Height);
     _scroll.Position = new Vector2(0.0f, 0.0f);
-    _scroll.RecalculateSizes();
+    _scroll.UpdateLayout();
   }
 
   private static TextNode MakeText(float width, AlignmentType alignment) => new()

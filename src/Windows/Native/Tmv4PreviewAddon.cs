@@ -1,8 +1,5 @@
 #if DEBUG
 using FFXIVClientStructs.FFXIV.Component.GUI;
-using KamiToolKit.BaseTypes;
-using KamiToolKit.Classes;
-using KamiToolKit.Nodes;
 using Lumina.Text.ReadOnly;
 
 namespace TimeMemoria.Windows.Native;
@@ -117,7 +114,7 @@ public unsafe class Tmv4PreviewAddon : NativeAddon
       NoResultsString = "Nothing to show yet.",
       IsVisible = true,
       Sections = BuildSections(),
-      OnItemSelected = OnRowSelected
+      OnOptionSelected = OnRowSelected
     };
     AddNode(_tree);
 
@@ -167,8 +164,8 @@ public unsafe class Tmv4PreviewAddon : NativeAddon
     {
       Size = new Vector2(rightWidth, BarHeight),
       IsVisible = true,
-      ShowNoResultsPlaceholder = false,
-      OptionsList = []
+      ShowPlaceholderString = false,
+      Options = []
     };
     AddNode(_list);
 
@@ -360,7 +357,7 @@ public unsafe class Tmv4PreviewAddon : NativeAddon
     {
       _heading.String = "Select a row on the left.";
       _bigCount.String = _summary.String = _listHeading.String = "";
-      _list.OptionsList = [];
+      _list.Options = [];
       return;
     }
 
@@ -399,7 +396,7 @@ public unsafe class Tmv4PreviewAddon : NativeAddon
       ? "Nothing left. Every quest here is done."
       : missing.Count > MissingShown ? $"Still to do — first {MissingShown} of {missing.Count}" : $"Still to do — {missing.Count}";
 
-    _list.OptionsList = [.. missing.Take(MissingShown)];
+    _list.Options = [.. missing.Take(MissingShown)];
     _list.ResetScroll();
   }
 
@@ -473,7 +470,7 @@ public unsafe class Tmv4PreviewAddon : NativeAddon
 
     PlaceList(y);
     _list!.IsVisible = true;
-    _list.OptionsList = quests;
+    _list.Options = quests;
     _list.ResetScroll();
   }
 
@@ -486,7 +483,7 @@ public unsafe class Tmv4PreviewAddon : NativeAddon
     float y = PlaceSummary(withTabs: false);
     _filterTabs!.IsVisible = false;
     _list!.IsVisible = false;
-    _list.OptionsList = [];
+    _list.Options = [];
 
     if (kind == RowKind.HuntGroups)
     {

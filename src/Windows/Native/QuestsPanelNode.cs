@@ -1,7 +1,4 @@
 using FFXIVClientStructs.FFXIV.Component.GUI;
-using KamiToolKit.Classes;
-using KamiToolKit.Enums;
-using KamiToolKit.Nodes;
 using Lumina.Text.ReadOnly;
 
 namespace TimeMemoria.Windows.Native;
@@ -126,15 +123,15 @@ public class QuestsPanelNode : TabPanelNode
       NoResultsString = "Nothing matches.",
       IsVisible = true,
       Sections = [],
-      OnItemSelected = OnSectionSelected
+      OnOptionSelected = OnSectionSelected
     };
     _tree.AttachNode(this);
 
     _list = new ListNode<Types.Quest, QuestListItemNode>
     {
       IsVisible = true,
-      ShowNoResultsPlaceholder = false,
-      OptionsList = []
+      ShowPlaceholderString = false,
+      Options = []
     };
     _list.AttachNode(this);
   }
@@ -261,12 +258,12 @@ public class QuestsPanelNode : TabPanelNode
       _heading.String = "Select a section on the left.";
     }
 
-    // Set before OptionsList, which is what actually decides the placeholder's
+    // Set before Options, which is what actually decides the placeholder's
     // visibility off the values in place at the moment it is assigned.
-    _list.ShowNoResultsPlaceholder = showEmptyMessage;
+    _list.ShowPlaceholderString = showEmptyMessage;
     if (showEmptyMessage) _list.NoResultsTextNode.String = _emptyMessage!;
 
-    _list.OptionsList = quests;
+    _list.Options = quests;
     _list.ResetScroll();
   }
 
