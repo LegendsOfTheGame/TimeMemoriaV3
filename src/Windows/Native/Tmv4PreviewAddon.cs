@@ -49,6 +49,10 @@ public unsafe class Tmv4PreviewAddon : NativeAddon
   // For the Active Bonuses group (P17).
   public required IFoodService Food { get; init; }
   public required IActiveBonusService Bonuses { get; init; }
+  public required IRestedService Rested { get; init; }
+
+  /// <summary>The rows at the top of Active Bonuses that always show: Food and Rested EXP.</summary>
+  private const int FixedBonusRows = 2;
 
   /// <summary>The plugin's data folder. The What's New row reads release-notes from it.</summary>
   public required string DataDirectory { get; init; }
@@ -173,6 +177,7 @@ public unsafe class Tmv4PreviewAddon : NativeAddon
     QuestListItemNode.PatchService = PatchService;
     QuestListItemNode.MapService = MapService;
     CategoryTreeItemNode.IsDimmed = (row) => _notCounted.Contains(row);
+    CategoryTreeItemNode.FiguresOf = FiguresOf;
 
     const float wikiWidth = 80.0f;
 
@@ -478,9 +483,9 @@ public unsafe class Tmv4PreviewAddon : NativeAddon
     Add(achievements, new QuestData { Title = "A and S rank hunt groups", NumComplete = finished, Total = groups }, RowKind.HuntGroups);
 
     // No total: these counts have no fixed end, so the row shows no percentage.
-    Add(achievements, new QuestData { Title = Tally("Gathered collectables", Achievements.Gathered) }, RowKind.Gathered);
-    Add(achievements, new QuestData { Title = Tally("Crafted collectables", Achievements.Crafted) }, RowKind.Crafted);
-    Add(achievements, new QuestData { Title = Tally("Duties completed", Achievements.Duties) }, RowKind.Duties);
+    Add(achievements, new QuestData { Title = "Gathered collectables", EnglishTitle = "Gathered collectables" }, RowKind.Gathered);
+    Add(achievements, new QuestData { Title = "Crafted collectables", EnglishTitle = "Crafted collectables" }, RowKind.Crafted);
+    Add(achievements, new QuestData { Title = "Duties completed", EnglishTitle = "Duties completed" }, RowKind.Duties);
     sections.Add(achievements);
 
     // Every bonus active on the player now (P17). Food first, always: its row
@@ -488,6 +493,9 @@ public unsafe class Tmv4PreviewAddon : NativeAddon
     // player is not fed. The other rows follow the status bar.
     _bonusSection = new TreeListSection<QuestData> { Header = "Active Bonuses" };
     AddPanel(_bonusSection, "Food", new BonusesPanelNode { Food = Food, IsVisible = false });
+    // Rested EXP is a pool, not a status, so its row shows always, also at 0 (Haven, 6 Dec 2026).
+    AddPanel(_bonusSection, "Rested EXP", new RestedPanelNode { Rested = Rested, IsVisible = false });
+    _restedRow = _bonusSection.Entries[^1];
     FillBonusRows(Bonuses.Read());
     sections.Add(_bonusSection);
 
@@ -540,16 +548,16 @@ public unsafe class Tmv4PreviewAddon : NativeAddon
   {
     // Param is in the key: a free company action that changes rank changes its row.
     string key = string.Join(",", bonuses.Select((b) => $"{b.StatusId}:{b.Param}:{b.NoEffect}"));
-    if (_bonusSection is null || (key == _bonusKey && _bonusSection.Entries.Count > 1)) return false;
+    if (_bonusSection is null || (key == _bonusKey && _bonusSection.Entries.Count > FixedBonusRows)) return false;
     _bonusKey = key;
 
-    // Keep the Food row, which is first.
-    foreach (QuestData old in _bonusSection.Entries.Skip(1))
+    // Keep the Food and Rested EXP rows, which are first.
+    foreach (QuestData old in _bonusSection.Entries.Skip(FixedBonusRows))
     {
       _kinds.Remove(old);
       _bonusOf.Remove(old);
     }
-    _bonusSection.Entries.RemoveRange(1, _bonusSection.Entries.Count - 1);
+    _bonusSection.Entries.RemoveRange(FixedBonusRows, _bonusSection.Entries.Count - FixedBonusRows);
 
     if (bonuses.Count == 0)
     {
@@ -561,10 +569,10 @@ public unsafe class Tmv4PreviewAddon : NativeAddon
     {
       if (!_bonusRows.TryGetValue(bonus.StatusId, out QuestData? row))
         _bonusRows[bonus.StatusId] = row = new QuestData();
-
+      // The free company percent goes in the percent column (FiguresOf), as the game's own action list shows it.
       // The free company percent in the row, as the game's own action list shows it.
       // "(no effect)": active, but nothing worn uses it (Sanction; Haven, 6 Dec 2026).
-      row.Title = bonus.FreeCompany && bonus.Param > 0 ? $"{bonus.Name}   {bonus.Param}%"
+      row.Title = bonus.FreeCompany ? bonus.Name
         : bonus.NoEffect ? $"{bonus.Name}   (no effect)"
         : bonus.Name;
       row.EnglishTitle = bonus.Name;
@@ -766,8 +774,41 @@ public unsafe class Tmv4PreviewAddon : NativeAddon
     });
   }
 
-  private static string Tally(string name, AchievementReading? reading)
-    => reading is null ? $"{name}   (not read yet)" : $"{name}   {reading.Value}";
+  /// <summary>The Rested EXP row, which shows the pool as a percentage of a full bar.</summary>
+  private QuestData? _restedRow;
+
+  /// <summary>
+  /// The count and percentage columns of rows that have no quest total. The
+  /// tallies go in the count column, so they line up with "13/16" (Haven,
+  /// 6 Dec 2026). Rested EXP goes in the percentage column, cut to one
+  /// decimal, as the other percentages are cut, not rounded.
+  /// </summary>
+  private (string Count, string Percent)? FiguresOf(QuestData row)
+  {
+    if (ReferenceEquals(row, _restedRow))
+    {
+      RestedReading? rested = Rested.Read();
+      if (rested is null) return ("", "");
+      double percent = Math.Floor(rested.Units / RestedService.UnitsPerFullBar * 1000) / 10;
+      return ("", $"{percent:0.0}%");
+    }
+
+    if (_bonusOf.TryGetValue(row, out ActiveBonus? bonus))
+      return bonus is { FreeCompany: true, Param: > 0 } ? ("", $"{bonus.Param}%") : null;
+
+    if (!_kinds.TryGetValue(row, out RowKind kind)) return null;
+
+    AchievementReading? reading = kind switch
+    {
+      RowKind.Gathered => Achievements.Gathered,
+      RowKind.Crafted => Achievements.Crafted,
+      RowKind.Duties => Achievements.Duties,
+      _ => null
+    };
+
+    if (kind is not (RowKind.Gathered or RowKind.Crafted or RowKind.Duties)) return null;
+    return (reading is null ? "not read" : reading.Value.ToString(), "");
+  }
 
   private void Add(TreeListSection<QuestData> section, QuestData node, RowKind kind)
   {
@@ -1127,6 +1168,7 @@ public unsafe class Tmv4PreviewAddon : NativeAddon
     }
 
     _list?.Update();
+    _tree?.Update();
     if (_overview is { IsVisible: true }) _overview.Refresh();
     _shownPanel?.Refresh();
   }
@@ -1144,6 +1186,8 @@ public unsafe class Tmv4PreviewAddon : NativeAddon
     _bonusRows.Clear();
     _bonusOf.Clear();
     _bonusKey = "";
+    _restedRow = null;
+    CategoryTreeItemNode.FiguresOf = null;
     _bonusText = null;
     _gearList = null;
     _gearTabs = null;

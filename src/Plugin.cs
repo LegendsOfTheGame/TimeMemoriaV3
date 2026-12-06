@@ -71,6 +71,7 @@ public sealed class Plugin : IAsyncDalamudPlugin
         collection.AddSingleton<IAchievementService, AchievementService>();
         collection.AddSingleton<IFoodService, FoodService>();
         collection.AddSingleton<IActiveBonusService, ActiveBonusService>();
+        collection.AddSingleton<IRestedService, RestedService>();
         collection.AddSingleton<IGearRewardService, GearRewardService>();
         collection.AddSingleton<IAlliedSocietyService, AlliedSocietyService>();
         collection.AddSingleton<ICosmicToolProgressService, CosmicToolProgressService>();
@@ -102,6 +103,7 @@ public sealed class Plugin : IAsyncDalamudPlugin
         collection.AddHostedService(sp => sp.GetRequiredService<ICosmicToolProgressService>());
         collection.AddHostedService(sp => sp.GetRequiredService<IHuntingLogService>());
         collection.AddHostedService(sp => sp.GetRequiredService<IFestivalService>());
+        collection.AddHostedService(sp => sp.GetRequiredService<IRestedService>());
         collection.AddHostedService(sp => sp.GetRequiredService<IWindowService>());
         // After WindowService, so it stops first and removes its windows
         // before WindowService clears the rest.

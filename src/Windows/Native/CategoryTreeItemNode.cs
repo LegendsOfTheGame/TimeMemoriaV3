@@ -21,13 +21,31 @@ public class CategoryTreeItemNode : TreeListItemNode<QuestData>, IListItemNode
   /// </summary>
   public static Func<QuestData, bool>? IsDimmed { get; set; }
 
+  /// <summary>
+  /// A count and a percentage for a row that has no quest total, such as the
+  /// collectables tallies ("366", no percentage) or Rested EXP (no count,
+  /// "23.4%"). Either part can be empty. Read again on each tree update, so
+  /// the figures follow the game. Static for the same reason as <see cref="IsDimmed"/>.
+  /// </summary>
+  public static Func<QuestData, (string Count, string Percent)?>? FiguresOf { get; set; }
+
   private TextNode NameNode { get; }
+
+  /// <summary>
+  /// The count and the percentage are two right-aligned columns, so counts
+  /// line up on their last digit down the whole tree: "366" under the "16" of
+  /// "13/16" (Haven, 6 Dec 2026).
+  /// </summary>
+  private TextNode CountNode { get; }
   private TextNode PercentNode { get; }
 
   public CategoryTreeItemNode()
   {
     NameNode = new TextNode { TextFlags = TextFlags.Ellipsis, FontSize = 12 };
     NameNode.AttachNode(this);
+
+    CountNode = new TextNode { TextFlags = TextFlags.Ellipsis, FontSize = 12, AlignmentType = AlignmentType.Right };
+    CountNode.AttachNode(this);
 
     PercentNode = new TextNode
     {
@@ -38,6 +56,15 @@ public class CategoryTreeItemNode : TreeListItemNode<QuestData>, IListItemNode
     PercentNode.AttachNode(this);
   }
 
+  /// <summary>Called by the tree once a second: figures such as Rested EXP change while the row is on screen.</summary>
+  public override void Update()
+  {
+    if (ItemData is not { } row || FiguresOf?.Invoke(row) is not { } figures) return;
+    if (CountNode.String.ToString() != figures.Count) CountNode.String = figures.Count;
+    if (PercentNode.String.ToString() != figures.Percent) PercentNode.String = figures.Percent;
+    SizeName();
+  }
+
   protected override void SetNodeData(QuestData itemData)
   {
     NameNode.String = itemData.Title;
@@ -45,8 +72,16 @@ public class CategoryTreeItemNode : TreeListItemNode<QuestData>, IListItemNode
     // A finished section used to turn green, which said it in colour alone; the
     // percentage beside it already reads 100%. Both use the theme's text colour,
     // set here so a theme change reaches pooled rows.
-    NameNode.TextColor = PercentNode.TextColor =
+    NameNode.TextColor = CountNode.TextColor = PercentNode.TextColor =
       IsDimmed?.Invoke(itemData) == true ? NativeTheme.Dimmed : NativeTheme.Text;
+
+    if (FiguresOf?.Invoke(itemData) is { } figures)
+    {
+      CountNode.String = figures.Count;
+      PercentNode.String = figures.Percent;
+      SizeName();
+      return;
+    }
 
     // Blank rather than an em dash where there is no percentage to show. The dash
     // was meant to read as "not applicable", but the only rows without a total are
@@ -57,22 +92,48 @@ public class CategoryTreeItemNode : TreeListItemNode<QuestData>, IListItemNode
     // 1715/2200 to 78% while the Overview and the TMv4 preview said 77%, and it
     // could show 100% with quests still left.
     // Count before percent, as the Overview tab shows them (TMv4 parity, 6 Dec 2026).
-    PercentNode.String = itemData.Total > 0
-      ? $"{(int)itemData.NumComplete}/{(int)itemData.Total}   {(int)(itemData.NumComplete * 100f / itemData.Total)}%"
-      : "";
+    bool total = itemData.Total > 0;
+    CountNode.String = total ? $"{(int)itemData.NumComplete}/{(int)itemData.Total}" : "";
+    PercentNode.String = total ? $"{(int)(itemData.NumComplete * 100f / itemData.Total)}%" : "";
+    SizeName();
+  }
+
+  private const float CountWidth = 76.0f;
+  private const float PercentWidth = 52.0f;
+  private const float ColumnGap = 8.0f;
+
+  /// <summary>
+  /// The name ends where the first figure starts. A row with no count gives its
+  /// name the count column too: "The Heat of Battle III" was cut off when the
+  /// columns were split (seen in game, 6 Dec 2026).
+  /// </summary>
+  private void SizeName()
+  {
+    float percentLeft = Width - PercentWidth - 4.0f;
+    float countLeft = percentLeft - ColumnGap - CountWidth;
+
+    float end = !CountNode.String.IsEmpty ? countLeft
+      : !PercentNode.String.IsEmpty ? percentLeft - ColumnGap
+      : Width - 4.0f;
+
+    NameNode.Size = new Vector2(Math.Max(1.0f, end - 14.0f), Height);
   }
 
   protected override void OnSizeChanged()
   {
     base.OnSizeChanged();
 
-    // Wide enough for "1628/2106   77%".
-    const float percentWidth = 120.0f;
+    // Wide enough for "1628/2106" and for "100%" or "23.4%".
+    float percentLeft = Width - PercentWidth - 4.0f;
+    float countLeft = percentLeft - ColumnGap - CountWidth;
 
-    NameNode.Size = new Vector2(Width - percentWidth - 14.0f, Height);
+    SizeName();
     NameNode.Position = new Vector2(10.0f, 0.0f);
 
-    PercentNode.Size = new Vector2(percentWidth, Height);
-    PercentNode.Position = new Vector2(Width - percentWidth - 4.0f, 0.0f);
+    CountNode.Size = new Vector2(CountWidth, Height);
+    CountNode.Position = new Vector2(countLeft, 0.0f);
+
+    PercentNode.Size = new Vector2(PercentWidth, Height);
+    PercentNode.Position = new Vector2(percentLeft, 0.0f);
   }
 }
