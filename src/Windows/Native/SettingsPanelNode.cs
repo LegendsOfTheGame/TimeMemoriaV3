@@ -18,6 +18,9 @@ public class SettingsPanelNode : TabPanelNode
   private static readonly string[] DisplayOptions = ["Show All", "Show Complete", "Show Incomplete"];
 
   public required Configuration Config { get; init; }
+
+  /// <summary>Hides Free Trial Mode once the character has started Endwalker.</summary>
+  public required ITocService Toc { get; init; }
   public required IDataService DataService { get; init; }
 
   /// <summary>For the Journal section. Assigned before Features in the initializer, and used only from Refresh and clicks.</summary>
@@ -44,7 +47,7 @@ public class SettingsPanelNode : TabPanelNode
   private readonly IFeatureService _features = null!;
   private readonly List<(Feature Feature, CheckboxNode Box, TextButtonNode Open)> _featureRows = [];
 
-  private readonly ScrollingNode<VerticalListNode> _scroll;
+  private readonly ScrollingNode<StableVerticalListNode> _scroll;
   private readonly StringDropDownNode _display;
   private readonly StringDropDownNode _language;
   private readonly CheckboxNode _showCount;
@@ -58,8 +61,7 @@ public class SettingsPanelNode : TabPanelNode
   private readonly CheckboxNode _spoiler;
   private readonly CheckboxNode _freeTrial;
   private readonly CheckboxNode _useNative;
-  private TextNode _resizeHint = null!;
-  private TextButtonNode _kofi = null!;
+  private TextNode _resizeHint = null!;  private TextButtonNode _kofi = null!;
 
   private const string KofiUrl = "https://ko-fi.com/legendsofthegame";
 
@@ -110,7 +112,7 @@ public class SettingsPanelNode : TabPanelNode
 
     // The list outgrew the window once the Ko-fi button joined it. ContentNode
     // properties are set before Size, as ScrollingNode requires.
-    _scroll = new ScrollingNode<VerticalListNode> { IsVisible = true, AutoHideScrollBar = true };
+    _scroll = new ScrollingNode<StableVerticalListNode> { IsVisible = true, AutoHideScrollBar = true };
     _scroll.ContentNode.ItemSpacing = 6.0f;
     _scroll.ContentNode.FitContents = true;
     _scroll.AttachNode(this);
@@ -192,11 +194,11 @@ public class SettingsPanelNode : TabPanelNode
       {
         Size = new Vector2(220.0f, RowHeight),
         String = $"Open {feature.DisplayName}",
-        IsVisible = feature.IsEnabled && feature.CommandArgument is not null,
         OnClick = feature.Open
       };
 
       _scroll.ContentNode.AddNode(open);
+      _scroll.ContentNode.SetHidden(open, !(feature.IsEnabled && feature.CommandArgument is not null));
       _featureRows.Add((feature, box, open));
     }
   }
@@ -246,7 +248,10 @@ public class SettingsPanelNode : TabPanelNode
     _rebaselineInput = new TextInputNode
     {
       Size = new Vector2(130.0f, RowHeight),
-      MaxCharacters = 10,
+      // No MaxCharacters. With a limit, the game draws a "0/10" count over the
+      // date, and ShowLimitText = false did not stop it (seen in game, 6 Dec
+      // 2026). RebaselineTarget rejects any text that is not a YYYY-MM-DD date.
+      ShowLimitText = false,
       PlaceholderString = "YYYY-MM-DD",
       String = _rebaselineDate,
       IsVisible = true,
@@ -345,8 +350,11 @@ public class SettingsPanelNode : TabPanelNode
     // This window has no resize handle -- the toolkit does not provide one --
     // so the only way to change its size is to size the classic window and come
     // back. Said here because there is nothing on screen to suggest it.
+    // Sized, so the list leaves a row for it. Without a size it had no height,
+    // and the Ko-fi button drew over it (seen in game, 6 Dec 2026).
     _resizeHint = new TextNode
     {
+      Size = new Vector2(600.0f, 18.0f),
       FontSize = 11,
       TextColor = NativeTheme.Text,
       String = "If this window is the wrong size, resize the classic window and reopen this one.",
@@ -386,15 +394,19 @@ public class SettingsPanelNode : TabPanelNode
     // A feature switched on or off in either window shows or hides its Open
     // button here; the list then closes the gap and the scroll range follows.
     bool relayout = false;
+
+    // Free Trial Mode is hidden once the character has started Endwalker: a
+    // free trial account cannot get there (Haven, 6 Dec 2026).
+    relayout |= _scroll.ContentNode.SetHidden(_freeTrial, Toc.HasPassedFreeTrial);
+
     foreach ((Feature feature, CheckboxNode box, TextButtonNode open) in _featureRows)
     {
       Sync(box, feature.IsEnabled);
 
+      // Recorded in the list, not read back from the game's Visible flag:
+      // see StableVerticalListNode.
       bool showOpen = feature.IsEnabled && feature.CommandArgument is not null;
-      if (open.IsVisible == showOpen) continue;
-
-      open.IsVisible = showOpen;
-      relayout = true;
+      relayout |= _scroll.ContentNode.SetHidden(open, !showOpen);
     }
 
     if (relayout)
@@ -431,11 +443,15 @@ public class SettingsPanelNode : TabPanelNode
       box.Size = new Vector2(Width - 24.0f, RowHeight);
 
     _resizeHint.Size = new Vector2(Width - 24.0f, 18.0f);
-    _journalStatus.Size = new Vector2(Width - 24.0f, 36.0f);
+    // Three lines: in the TMv4 preview's narrower pane the text wraps to three
+    // lines, and two lines of height let it draw over the date box.
+    _journalStatus.Size = new Vector2(Width - 24.0f, 54.0f);
     _rebaselineInfo.Size = new Vector2(Width - 24.0f, 18.0f);
 
-    // The content never changes height at run time, so one measure per resize
-    // is enough to set the scroll range.
+    // The list first, then the scroll range. Without the list pass, rows kept
+    // the places they had before the resize, and the Journal heading drew over
+    // the Open button above it (seen in the TMv4 preview, 6 Dec 2026).
+    _scroll.ContentNode.UpdateLayout();
     _scroll.UpdateLayout();
   }
 

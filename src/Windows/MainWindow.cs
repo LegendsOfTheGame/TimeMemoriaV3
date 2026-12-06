@@ -1770,6 +1770,10 @@ public partial class MainWindow(Configuration _configuration, IDataService _data
 
     ImGui.Spacing();
 
+    // Not shown once the character has started Endwalker: a free trial account
+    // cannot get there (Haven, 6 Dec 2026).
+    if (_tocService.HasPassedFreeTrial) return;
+
     bool freeTrialMode = _configuration.FreeTrialMode;
     if (ImGui.Checkbox("Free Trial Mode (restrict to Shadowbringers and earlier)", ref freeTrialMode))
     {

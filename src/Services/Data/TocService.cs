@@ -34,6 +34,13 @@ public interface ITocService : IHostedService
   UnlockState GetUnlockState(uint expansionId);
   bool IsTrialAccount { get; }
 
+  /// <summary>
+  /// True when the account owns Endwalker or later, or the character has
+  /// started Endwalker. A free trial account can do neither, so Free Trial
+  /// Mode has no use and Settings hides it.
+  /// </summary>
+  bool HasPassedFreeTrial { get; }
+
   /// <summary>Main Scenario position as a patch number rather than a quest count.</summary>
   MsqPatchProgress GetMsqPatchProgress();
 }
@@ -130,11 +137,34 @@ public class TocService(ILogger _logger, Configuration _configuration, IDalamudP
 
   public Task StopAsync(CancellationToken cancellationToken) => _logger.ServiceLifecycle();
 
+  /// <summary>
+  /// The account owns Endwalker or later, or the character has started
+  /// Endwalker. A free trial account can do neither. The ownership read is
+  /// MaxExpansion: on a paid account it reads 5 (Dawntrail), checked with
+  /// MemoriaProbe "/probe trial" on 6 Dec 2026. The quest check stays for an
+  /// account that owns only up to Shadowbringers without being a free trial.
+  /// </summary>
+  public bool HasPassedFreeTrial => OwnsPastFreeTrial || IsReached(LastFreeTrialExpansion + 1);
+
+  private unsafe bool OwnsPastFreeTrial
+  {
+    get
+    {
+      FFXIVClientStructs.FFXIV.Client.Game.UI.PlayerState* state =
+        FFXIVClientStructs.FFXIV.Client.Game.UI.PlayerState.Instance();
+      return state != null && state->IsLoaded && state->MaxExpansion > LastFreeTrialExpansion;
+    }
+  }
+
   public UnlockState GetUnlockState(uint expansionId)
   {
     // The trial lock is about what the account owns, so spoiler mode cannot
     // reveal it — there is nothing there to reveal.
-    if (_configuration.FreeTrialMode && expansionId > LastFreeTrialExpansion)
+    //
+    // Ignored once the character has started Endwalker. Settings hides the
+    // switch then, so a mode left on would hide content with no way to undo it
+    // (Haven, 6 Dec 2026).
+    if (_configuration.FreeTrialMode && expansionId > LastFreeTrialExpansion && !HasPassedFreeTrial)
       return UnlockState.FreeTrialLocked;
 
     if (IsReached(expansionId)) return UnlockState.Unlocked;

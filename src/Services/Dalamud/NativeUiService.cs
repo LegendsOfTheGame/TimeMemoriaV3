@@ -64,7 +64,7 @@ public class NativeUiService(ILogger _logger, IClassJobProgressService _classJob
   ILedgerExportService _ledgerExport, IAchievementService _achievements, IAlliedSocietyService _societies,
   IFoodService _food, IQuestMapService _questMap, IFramework _framework, IFeatureService _features,
   ILanguageService _language, FoodWindow _foodWindow, IQuestJournalService _journal,
-  IGearRewardService _gearRewards, IDalamudPluginInterface _pluginInterface)
+  IGearRewardService _gearRewards, IDalamudPluginInterface _pluginInterface, ITocService _toc)
   : INativeUiService
 {
   private MainAddon? _window;
@@ -109,6 +109,12 @@ public class NativeUiService(ILogger _logger, IClassJobProgressService _classJob
       Snapshot = _snapshot,
       PlayerState = _playerState,
       Logger = _logger,
+      ProgressService = _classJobProgress,
+      LedgerExport = _ledgerExport,
+      Config = _configuration,
+      Journal = _journal,
+      Features = _features,
+      Toc = _toc,
       DataDirectory = Path.Combine(_pluginInterface.AssemblyLocation.Directory!.FullName, "data"),
       OnSwapRequested = () =>
       {
@@ -165,6 +171,7 @@ public class NativeUiService(ILogger _logger, IClassJobProgressService _classJob
       Food = _food,
       Achievements = _achievements,
       Features = _features,
+      Toc = _toc,
       Journal = _journal,
       Config = _configuration,
       Logger = _logger,

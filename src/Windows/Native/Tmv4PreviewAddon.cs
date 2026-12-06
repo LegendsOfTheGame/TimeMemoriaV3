@@ -38,6 +38,14 @@ public unsafe class Tmv4PreviewAddon : NativeAddon
   public required IPlayerState PlayerState { get; init; }
   public required ILogger Logger { get; init; }
 
+  // For the Progression and Settings rows.
+  public required IClassJobProgressService ProgressService { get; init; }
+  public required ILedgerExportService LedgerExport { get; init; }
+  public required Configuration Config { get; init; }
+  public required IQuestJournalService Journal { get; init; }
+  public required IFeatureService Features { get; init; }
+  public required ITocService Toc { get; init; }
+
   /// <summary>The plugin's data folder. The What's New row reads release-notes from it.</summary>
   public required string DataDirectory { get; init; }
 
@@ -367,6 +375,33 @@ public unsafe class Tmv4PreviewAddon : NativeAddon
     AddPanel(updates, "What's New", new ReleaseNotesPanelNode { DataDirectory = DataDirectory, IsVisible = false });
     sections.Add(updates);
 
+    // Class and job levels, and the ledger export. Its own group: it is about
+    // the character, not about quests or the plugin.
+    TreeListSection<QuestData> character = new() { Header = "Character" };
+    AddPanel(character, "Progression", new ProgressionPanelNode
+    {
+      ProgressService = ProgressService,
+      LedgerExport = LedgerExport,
+      Achievements = Achievements,
+      IsVisible = false
+    });
+    sections.Add(character);
+
+    // The plugin itself, last: these rows are read once, not every session.
+    TreeListSection<QuestData> plugin = new() { Header = "Plugin" };
+    AddPanel(plugin, "Settings", new SettingsPanelNode
+    {
+      Config = Config,
+      Toc = Toc,
+      DataService = DataService,
+      Journal = Journal,
+      Features = Features,
+      IsVisible = false
+    });
+    AddPanel(plugin, "Help", new HelpPanelNode { IsVisible = false });
+    AddPanel(plugin, "Credits", new CreditsPanelNode { IsVisible = false });
+    sections.Add(plugin);
+
     return sections;
   }
 
@@ -675,8 +710,7 @@ public unsafe class Tmv4PreviewAddon : NativeAddon
     panel.IsVisible = true;
     panel.OnShown();
     panel.Refresh();
-    _shownPanel = panel;
-  }
+    _shownPanel = panel;  }
 
   /// <summary>0 all, 1 done, 2 not done. The search, when there is one, applies too.</summary>
   private void Collect(QuestData node, List<Types.Quest> into, int filter)

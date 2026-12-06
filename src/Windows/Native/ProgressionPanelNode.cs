@@ -257,8 +257,12 @@ public class ProgressionPanelNode : TabPanelNode
     const float buttonWidth = 150.0f;
     const float gap = 6.0f;
 
-    // Buttons along the bottom, table above them.
-    float buttonsY = Height - buttonHeight;
+    // Buttons along the bottom in two rows, table above them. One row of five
+    // went past the edge of the TMv4 preview's right pane (seen in game,
+    // 6 Dec 2026; Haven: "It should be 2 rows"). Top row: the three Ledger
+    // buttons. Bottom row: the two read buttons, which have the longest labels.
+    float buttonsY = Height - 2 * buttonHeight - gap;
+    float lowerY = buttonsY + buttonHeight + gap;
 
     _copyLedger.Size = new Vector2(buttonWidth, buttonHeight);
     _copyLedger.Position = new Vector2(0.0f, buttonsY);
@@ -269,13 +273,12 @@ public class ProgressionPanelNode : TabPanelNode
     _copyEverything.Size = new Vector2(buttonWidth, buttonHeight);
     _copyEverything.Position = new Vector2(2 * (buttonWidth + gap), buttonsY);
 
-    // The two longest labels, and the last in the row, so they can be wider.
     const float readWidth = 190.0f;
     _readCounts.Size = new Vector2(readWidth, buttonHeight);
-    _readCounts.Position = new Vector2(3 * (buttonWidth + gap), buttonsY);
+    _readCounts.Position = new Vector2(0.0f, lowerY);
 
     _readAndCopy.Size = new Vector2(220.0f, buttonHeight);
-    _readAndCopy.Position = new Vector2(3 * (buttonWidth + gap) + readWidth + gap, buttonsY);
+    _readAndCopy.Position = new Vector2(readWidth + gap, lowerY);
 
     _copyFeedback.Size = new Vector2(Width, 18.0f);
     _copyFeedback.Position = new Vector2(0.0f, buttonsY - 20.0f);
