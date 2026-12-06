@@ -76,6 +76,8 @@ Each line is a decision that a source says Haven made.
 | 6 Dec 2026 | The new v4 GitHub repo is named `TalesOfMilestones` (LegendsOfTheGame/TalesOfMilestones). InternalName stays `TimeMemoriaV3`. | Haven's answer to Q9, 6 Dec 2026 |
 | 6 Dec 2026 | Until the move, TMv4 work lives on the `tmv4` branch of TimeMemoriaV3, in the git worktree `D:\Github\TimeMemoriaV3-tmv4`. V3 fixes come in by `git merge main`. At the move, the branch goes to TalesOfMilestones with its full history. | Haven's answer to Q11, 6 Dec 2026 ("(a) tmv4 branch") |
 | 6 Dec 2026 | TMv4 ships as `4.0.0.15` on Dalamud API 15. It does not wait for API 16. The API 16 rebuild (P16) comes after it, when Dalamud releases API 16. | Haven's answer to Q10, 6 Dec 2026 ("Yes, 4.0.0.15") |
+| 6 Dec 2026 | P1 must show at least what the `/tm` Overview tab shows: the full table on the first screen, counts in the list rows, Achievements Overall, dimmed "not counted" rows, and the gear button. | Haven's side-by-side screenshot, 6 Dec 2026 ("there is a lot missing from v4") |
+| 6 Dec 2026 | Active bonuses get their own list (P17), with every bonus the player has active, for example the FC bonus, Road to 90, and crafting and gathering bonuses. Added to the release scope. | Message from Haven, 6 Dec 2026 |
 
 These are **preferences or proposals, not decisions**:
 
@@ -118,6 +120,7 @@ P1 to P7, P9, P15 and P16 were proposals only.
 and P10 to P13. P3, P4, P7, P9, P14, P15 and P16 move to a 4.x update after
 the release. P4 (custom design) is confirmed for after the release (Q5). P16 (API 16)
 is confirmed for after the release (Q10): TMv4 ships as `4.0.0.15`.
+P18 (feature setup wizard) was added to the release on 6 December 2026 (Haven).
 
 | # | Feature | Status | Source | Size | Depends on |
 |---|---|---|---|---|---|
@@ -125,7 +128,7 @@ is confirmed for after the release (Q10): TMv4 ships as `4.0.0.15`.
 | P2 | Duty shorthand search (TEA → The Epic of Alexander (Ultimate)), with a Wiki button on the duty row. 313 duties, 756 shorthands, `data/duty-shorthands.json`. Credit added to THIRD-PARTY-NOTICES (GFDL). | done in the Debug preview; ships to users only with P1 | commits d1fd2e6, f93be0a | S | P1 |
 | P3 | Settings as a separate window in DailyDuty's shape: shared settings left, feature settings right, a heading and a rule for each section, long lists behind a button. | not started | `tmv4-dailyduty-61-interface-review.md` | M | P1 |
 | P4 | Custom visual design (Artisan 5.0 idea): cards, section headings, one accent colour, accent presets. Colour must never carry good/bad meaning. No toasts, no time-remaining estimates. **Conflict to resolve:** the 26 Oct direction says "never force a theme", and native windows take the player's game theme. | not started | session "Artisan design review", `native-ui-follows-game-theme.md` | L | Q5, R4 |
-| P5 | "What's new" panel that lists the TMv4 changes. | not started | session "Artisan design review" | S | P1 |
+| P5 | "What's new" panel that lists the TMv4 changes. | in progress 6 Dec 2026: the "What's New" row in `/tm v4` shows the `release-notes/*.md` files (shipped in `data/release-notes`), 3 versions per page, newest first (`ReleaseNotesPanelNode.cs`). The game's new quests moved to the "Newest Quests" row. Not committed. | session "Artisan design review"; Haven, 6 Dec 2026 | S | P1 |
 | P6 | Native text colours from `UIColor` rows, readable on all 8 game themes. Text in row 1; role shown in words or with the game's glyph icons, not by colour alone (AODA / WCAG 2.0 AA). | not started | `native-ui-follows-game-theme.md` | M | none |
 | P7 | Item-gated quests show their real gate ("Needs 10 HQ Bacon Bread") in place of "Lv 1". The required items are in the Quest sheet. | not started | session "New dd interface" (1 Dec 2026) | M | P1 |
 | P8 | Stellar missions export: `stellar` block (done + gold `WKSMissionUnit` row ids, fmt 3 runs) in the main export. | in progress: `src/Services/Data/StellarMissionService.cs` and edits to 4 files are uncommitted in the working tree on 5 Dec 2026. Not tested in game. | `stellar-missions-tmv4-plan.md`, `stellar-mission-reads.md` | M | none. Lunar reader first. |
@@ -137,6 +140,8 @@ is confirmed for after the release (Q10): TMv4 ships as `4.0.0.15`.
 | P14 | Shop unlocks: which shops the character has unlocked and what they can buy. Reference: Lalachievements Shops page (not read yet). | **probe needed**. One unlock (gemstone trader) already proved unreadable. | `tmv4-shop-unlocks-idea.md`, `gemstone-trader-unlock-unreadable.md` | XL, unknown | probe |
 | P15 | 4.0 production sheet cards: Ocean Fishing from `IKD*` sheets, quest deep links from the wiki corpus, story-patch numbers. The sheet's claim: "Nothing the plugin shows is guessed at." | not started. Ocean Fishing: **probe needed** (current voyage slot). | `Docs/4.0-checklist.md`, `ocean-fishing-derivation.md`, `ffxiv-wiki-corpus.md` | L each | probes |
 | P16 | Dalamud API 16 (`Dalamud.NET.Sdk` 16, KTK on API 16, replace `SeString` in `Logger.Chat`). Version becomes 4.x.x.16. | blocked: NuGet has `Dalamud.NET.Sdk` 15.0.0 as the newest on 5 Dec 2026. | Loose Ends `d17-api16`, `Docs/4.0-checklist.md` | M | Dalamud release |
+| P17 | Active bonuses list: a group of its own in the main window, one row for each bonus the player has active now (food, FC actions, Road to 90, crafting and gathering bonuses, and others). Presence and the game's own name and text only. No countdown (Prime Directive). | probe done 6 Dec 2026 (`/probe bonuses`): bonuses are player statuses. FC actions have `IsFcBuff`; Road to 90 is Status 1411. Use `IsFcBuff` plus a fixed id list (`active-bonus-reads.md`). Armoury bonus: **probe needed** (not a status). | Message from Haven, 6 Dec 2026 | M | P1 list |
+| P18 | Feature setup wizard and a "Specialities" group. The player selects the optional features that they want: `/hunt`, `/bmap`, `/tmwiki` and others. The wizard shows on the first load and can be opened at any time. Model: the Allagan Tools configuration wizard (pages in a list on the left, a "show this wizard when new features are released" checkbox, Close and Continue). The enabled features show as rows in a "Specialities" group in the left list. `/hunt` and `/bmap` are already `Feature` classes (off by default, switched in Settings). `/tmwiki` is a core command now and must become a `Feature`. | in the release (Haven, 6 Dec 2026); not started | Message from Haven, 6 Dec 2026 | M | P1 list |
 
 ### 3.3 After TMv4
 

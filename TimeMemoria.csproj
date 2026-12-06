@@ -52,6 +52,9 @@
     <None Include="data/hunting-log.json" CopyToOutputDirectory="PreserveNewest" />
     <!-- Duty shorthands (TEA, A8S, DRS), from the wiki's redirects. tools/Build-DutyShorthands.py. -->
     <None Include="data/duty-shorthands.json" CopyToOutputDirectory="PreserveNewest" />
+    <!-- The release notes, for the What's New panel. The same files feed the
+         installer changelog (tools/Build-RepoJson.py), so they are written once. -->
+    <None Include="release-notes/*.md" Link="data/release-notes/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <!-- MIT requires its notice with every copy, and the zip is the copy. -->
     <None Include="THIRD-PARTY-NOTICES.txt" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>

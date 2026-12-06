@@ -101,6 +101,20 @@ public class NativeUiService(ILogger _logger, IClassJobProgressService _classJob
       PatchService = _questPatch,
       MapService = _questMap,
       Achievements = _achievements,
+      Playtime = _playtime,
+      Pacing = _pacing,
+      Festivals = _festivals,
+      News = _news,
+      Language = _language,
+      Snapshot = _snapshot,
+      PlayerState = _playerState,
+      Logger = _logger,
+      DataDirectory = Path.Combine(_pluginInterface.AssemblyLocation.Directory!.FullName, "data"),
+      OnSwapRequested = () =>
+      {
+        _v4Preview?.Close();
+        _companion?.Open();
+      },
       Duties = DutyShorthands.Load(_logger,
         Path.Combine(_pluginInterface.AssemblyLocation.Directory!.FullName, "data"))
     };

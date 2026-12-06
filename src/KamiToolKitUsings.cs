@@ -15,3 +15,4 @@ global using KamiToolKit.UI.Nodes.Components;
 global using KamiToolKit.UI.Nodes.Layout;
 global using KamiToolKit.UI.Nodes.Simplified;
 global using KamiToolKit.UI;
+global using KamiToolKit.Core.Layout;

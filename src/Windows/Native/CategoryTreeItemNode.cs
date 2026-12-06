@@ -13,6 +13,14 @@ public class CategoryTreeItemNode : TreeListItemNode<QuestData>, IListItemNode
 {
   public static float ItemHeight => 24.0f;
 
+  /// <summary>
+  /// Rows to draw in the theme's dimmed colour, such as categories left out of
+  /// the totals. Static because the tree builds rows through a parameterless
+  /// constructor. The row keeps its words ("not counted"), so the dimming is
+  /// never the only sign.
+  /// </summary>
+  public static Func<QuestData, bool>? IsDimmed { get; set; }
+
   private TextNode NameNode { get; }
   private TextNode PercentNode { get; }
 
@@ -37,7 +45,8 @@ public class CategoryTreeItemNode : TreeListItemNode<QuestData>, IListItemNode
     // A finished section used to turn green, which said it in colour alone; the
     // percentage beside it already reads 100%. Both use the theme's text colour,
     // set here so a theme change reaches pooled rows.
-    NameNode.TextColor = PercentNode.TextColor = NativeTheme.Text;
+    NameNode.TextColor = PercentNode.TextColor =
+      IsDimmed?.Invoke(itemData) == true ? NativeTheme.Dimmed : NativeTheme.Text;
 
     // Blank rather than an em dash where there is no percentage to show. The dash
     // was meant to read as "not applicable", but the only rows without a total are
@@ -47,8 +56,9 @@ public class CategoryTreeItemNode : TreeListItemNode<QuestData>, IListItemNode
     // Cut down, not rounded, the way the Overview tab does it. P0 rounded
     // 1715/2200 to 78% while the Overview and the TMv4 preview said 77%, and it
     // could show 100% with quests still left.
+    // Count before percent, as the Overview tab shows them (TMv4 parity, 6 Dec 2026).
     PercentNode.String = itemData.Total > 0
-      ? $"{(int)(itemData.NumComplete * 100f / itemData.Total)}%"
+      ? $"{(int)itemData.NumComplete}/{(int)itemData.Total}   {(int)(itemData.NumComplete * 100f / itemData.Total)}%"
       : "";
   }
 
@@ -56,7 +66,8 @@ public class CategoryTreeItemNode : TreeListItemNode<QuestData>, IListItemNode
   {
     base.OnSizeChanged();
 
-    const float percentWidth = 48.0f;
+    // Wide enough for "1628/2106   77%".
+    const float percentWidth = 120.0f;
 
     NameNode.Size = new Vector2(Width - percentWidth - 14.0f, Height);
     NameNode.Position = new Vector2(10.0f, 0.0f);

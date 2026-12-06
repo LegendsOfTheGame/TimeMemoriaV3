@@ -55,6 +55,9 @@ public abstract class TextLinesPanelNode : TabPanelNode
     if (_built) return;
 
     _list.Options = BuildLines();
+    // New lines start at the top. A page turn on What's New would otherwise
+    // keep the scroll position of the page before it.
+    _list.ResetScroll();
     _built = true;
   }
 

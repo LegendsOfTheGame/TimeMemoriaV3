@@ -12,6 +12,29 @@ namespace TimeMemoria.Windows.Native;
 /// </summary>
 public class NewsPanelNode : TabPanelNode
 {
+  /// <summary>
+  /// The three parts of this panel. /tm shows all three in one scroll. The TMv4
+  /// preview shows each part as its own row in the left list (Haven, 6 Dec 2026).
+  /// </summary>
+  [Flags]
+  public enum NewsParts
+  {
+    News = 1,
+    ActiveEvents = 2,
+    WhatsNew = 4,
+    All = News | ActiveEvents | WhatsNew
+  }
+
+  /// <summary>The parts to draw. All by default, which is the /tm News tab.</summary>
+  public NewsParts Parts { get; init; } = NewsParts.All;
+
+  /// <summary>
+  /// A part shown alone gets no heading of its own. The window already shows
+  /// the row name above the panel. The News part keeps its headings, because it
+  /// has five sections.
+  /// </summary>
+  private bool Alone => Parts is NewsParts.ActiveEvents or NewsParts.WhatsNew;
+
   private const float RowHeight = 20.0f;
   private const float LabelWidth = 190.0f;
   private const float ValueWidth = 260.0f;
@@ -139,6 +162,16 @@ public class NewsPanelNode : TabPanelNode
     _headingDrawn = false;
     _relayout = false;
 
+    if (Parts.HasFlag(NewsParts.News)) DrawNews(ref row, newsData);
+    if (Parts.HasFlag(NewsParts.ActiveEvents)) DrawEvents(ref row, newsData);
+    if (Parts.HasFlag(NewsParts.WhatsNew)) DrawWhatsNew(ref row);
+
+    HideUnusedRows(row);
+  }
+
+  /// <summary>Character, Playtime, Pacing, Story Remaining and Maintenance.</summary>
+  private void DrawNews(ref int row, NewsEvent? newsData)
+  {
     SetHeading(ref row, "Character");
 
     if (PlayerState.IsLoaded)
@@ -283,7 +316,11 @@ public class NewsPanelNode : TabPanelNode
       }
     }
 
-    SetHeading(ref row, "Active Events");
+  }
+
+  private void DrawEvents(ref int row, NewsEvent? newsData)
+  {
+    if (!Alone) SetHeading(ref row, "Active Events");
 
     if (newsData is null)
     {
@@ -339,7 +376,11 @@ public class NewsPanelNode : TabPanelNode
     // renders directly beneath this panel, and the two reading as one thing is
     // the whole point. Only this row's position becomes variable — every fixed
     // row above Active Events keeps the stable position that ordering bought.
-    SetHeading(ref row, "What's New");
+  }
+
+  private void DrawWhatsNew(ref int row)
+  {
+    if (!Alone) SetHeading(ref row, "What's New");
 
     List<NewQuest> additions = FilterAvailable(Snapshot.Additions);
 
@@ -377,6 +418,10 @@ public class NewsPanelNode : TabPanelNode
 
     if (additions.Count > MaxQuestsListed)
       SetWide(ref row, $"  …and {additions.Count - MaxQuestsListed} more, not listed here.");
+  }
+
+  private void HideUnusedRows(int row)
+  {
 
     // The container has to go, not just its text. FitContents measures visible
     // children, so a container left visible around two hidden labels still
