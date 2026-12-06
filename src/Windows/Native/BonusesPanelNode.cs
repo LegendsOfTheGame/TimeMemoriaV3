@@ -324,6 +324,21 @@ public class BonusesPanelNode : TabPanelNode
 
     _scroll.Size = new Vector2(Width, Height);
     _scroll.Position = new Vector2(0.0f, 0.0f);
+
+    // The stats column takes the width that is left, so the Eat button and the
+    // location stay inside a narrow panel (the TMv4 preview's right pane is
+    // about 640 px; the columns were made for /tm at 900). Long stats end in
+    // an ellipsis there.
+    float stats = Math.Max(120.0f, Width - NameWidth - EatWidth - LocationWidth - 16.0f);
+    foreach ((HorizontalListNode container, _, TextNode value) in _rows)
+    {
+      value.Width = Math.Min(StatsWidth, stats);
+      container.Width = NameWidth + value.Width + EatWidth + LocationWidth;
+      container.UpdateLayout();
+    }
+
+    _scroll.ContentNode.UpdateLayout();
+    _scroll.UpdateLayout();
   }
 
   private static TextNode MakeText(float width, AlignmentType alignment) => new()

@@ -46,6 +46,10 @@ public unsafe class Tmv4PreviewAddon : NativeAddon
   public required IFeatureService Features { get; init; }
   public required ITocService Toc { get; init; }
 
+  // For the Active Bonuses group (P17).
+  public required IFoodService Food { get; init; }
+  public required IActiveBonusService Bonuses { get; init; }
+
   /// <summary>The plugin's data folder. The What's New row reads release-notes from it.</summary>
   public required string DataDirectory { get; init; }
 
@@ -61,7 +65,63 @@ public unsafe class Tmv4PreviewAddon : NativeAddon
   private readonly string[] _dutyNames = new string[DutyRows];
 
   /// <summary>What a left-hand row stands for. Quest rows carry their quests in the node itself.</summary>
-  private enum RowKind { Quests, AchievementTotal, HuntGroups, Gathered, Crafted, Duties, Panel }
+  private enum RowKind { Quests, AchievementTotal, HuntGroups, Gathered, Crafted, Duties, Panel, Bonus }
+
+  /// <summary>Every group in the left list. Kept, so the Active Bonuses group can change and the tree be rebuilt.</summary>
+  private List<TreeListSection<QuestData>> _sections = [];
+
+  /// <summary>The Active Bonuses group. Its first row is Food; the rows after it follow the player's statuses.</summary>
+  private TreeListSection<QuestData>? _bonusSection;
+
+  /// <summary>
+  /// One row per bonus, kept by status id. The same row object comes back
+  /// while the bonus stays active, so the tree keeps it selected.
+  /// </summary>
+  private readonly Dictionary<uint, QuestData> _bonusRows = [];
+
+  /// <summary>What each bonus row shows. A row without an entry is the "none active" row.</summary>
+  private readonly Dictionary<QuestData, ActiveBonus> _bonusOf = [];
+
+  /// <summary>The row shown when no bonus other than food is active.</summary>
+  private readonly QuestData _noBonusRow = new() { Title = "No other bonus active", EnglishTitle = "No other bonus active" };
+
+  /// <summary>The status ids last shown, so the tree is rebuilt only when they change.</summary>
+  private string _bonusKey = "";
+
+  /// <summary>A bonus's description. Wraps, because the game's descriptions are sentences.</summary>
+  private TextNode? _bonusText;
+
+  /// <summary>
+  /// The Sanction pane's list of the gear that Sanction improves. Built like
+  /// the game's Grand Company Delivery Missions list (Haven, 6 Dec 2026): one
+  /// tab per Grand Company, a column header row, then one row per item.
+  /// </summary>
+  private ListNode<SanctionGear, SanctionGearItemNode>? _gearList;
+
+  /// <summary>One tab per Grand Company, in GrandCompany sheet order.</summary>
+  private TabBarNode? _gearTabs;
+
+  /// <summary>The column headers above the gear list: Item, Level, Item Level, Classes.</summary>
+  private readonly List<TextNode> _gearHeaders = [];
+
+  /// <summary>
+  /// The Grand Company tab shown (GrandCompany sheet row, 1 to 3). Zero until
+  /// the pane first opens; then it starts on the player's own Grand Company.
+  /// </summary>
+  private uint _gearCompany;
+
+  /// <summary>"Show owned items": the list keeps only the pieces the player has.</summary>
+  private CheckboxNode? _ownedBox;
+  private bool _ownedOnly;
+
+  /// <summary>The class or job the gear list was last filtered for.</summary>
+  private string _gearJob = "";
+
+  /// <summary>The Sanction status.</summary>
+  private const uint SanctionStatus = 245;
+
+  /// <summary>Height of the description above the gear list on the Sanction pane.</summary>
+  private const float SanctionTextHeight = 96.0f;
 
   private readonly Dictionary<QuestData, RowKind> _kinds = [];
 
@@ -158,12 +218,17 @@ public unsafe class Tmv4PreviewAddon : NativeAddon
     NodeBase leftSection = split.Nodes[0];
     _pane = split.Nodes[1];
 
+    _sections = BuildSections();
+
     _tree = new NestableTreeListNode<QuestData, CategoryTreeItemNode>
     {
       Size = leftSection.Size,
       NoResultsString = "Nothing to show yet.",
       IsVisible = true,
-      Sections = BuildSections(),
+      // The tree is rebuilt when the Active Bonuses group changes. That must
+      // not move the list back to the top under the player's mouse.
+      AutoResetScroll = false,
+      Sections = _sections,
       OnOptionSelected = OnRowSelected
     };
     _tree.AttachNode(leftSection);
@@ -246,6 +311,60 @@ public unsafe class Tmv4PreviewAddon : NativeAddon
 
       _dutyRows.Add((text, wiki));
     }
+
+    _bonusText = Text(Vector2.Zero, new Vector2(rightWidth - 40.0f, 220.0f), "",
+      FontType.Axis, NativeTheme.BodyFontSize, AlignmentType.Top);
+    _bonusText.TextFlags = TextFlags.WordWrap | TextFlags.MultiLine;
+    _bonusText.IsVisible = false;
+
+    // One tab per Grand Company, named from the sheet, as the delivery window
+    // has one tab per delivery type.
+    List<TabBarEntry> companyTabs = [];
+    foreach ((uint id, string name) in Bonuses.SanctionGearList()
+               .Select((g) => (g.GrandCompany, g.GrandCompanyName)).Distinct().OrderBy((c) => c.GrandCompany))
+    {
+      uint company = id;
+      companyTabs.Add(new TabBarEntry { Label = name, OnClick = () => { _gearCompany = company; ShowDetail(); } });
+    }
+
+    _gearTabs = new TabBarNode
+    {
+      Size = new Vector2(rightWidth, BarHeight),
+      IsVisible = false,
+      InitialEntries = companyTabs
+    };
+    _gearTabs.AttachNode(_pane);
+
+    foreach ((string label, AlignmentType align) in new[]
+             {
+               ("Item", AlignmentType.Left), ("Level", AlignmentType.Center),
+               ("Item Level", AlignmentType.Center), ("Classes", AlignmentType.Left)
+             })
+    {
+      TextNode header = Text(Vector2.Zero, new Vector2(80.0f, 20.0f), label, FontType.Axis, NativeTheme.BodyFontSize, align);
+      header.TextColor = NativeTheme.Dimmed;
+      header.IsVisible = false;
+      _gearHeaders.Add(header);
+    }
+
+    _ownedBox = new CheckboxNode
+    {
+      Size = new Vector2(220.0f, 22.0f),
+      String = "Show owned items",
+      TextTooltip = "Show only the pieces in your bags, armoury chest or worn. Retainers and the saddlebag are not checked.",
+      IsVisible = false,
+      OnChecked = (value) => { _ownedOnly = value; ShowDetail(); }
+    };
+    _ownedBox.AttachNode(_pane);
+
+    _gearList = new ListNode<SanctionGear, SanctionGearItemNode>
+    {
+      Size = new Vector2(rightWidth, BarHeight),
+      IsVisible = false,
+      ShowPlaceholderString = true,
+      Options = []
+    };
+    _gearList.AttachNode(_pane);
 
     for (int i = 0; i < HuntLines; i++)
       _huntLines.Add(Text(Vector2.Zero, new Vector2(rightWidth - 40.0f, 22.0f), "",
@@ -364,6 +483,14 @@ public unsafe class Tmv4PreviewAddon : NativeAddon
     Add(achievements, new QuestData { Title = Tally("Duties completed", Achievements.Duties) }, RowKind.Duties);
     sections.Add(achievements);
 
+    // Every bonus active on the player now (P17). Food first, always: its row
+    // also lists the food in the bags, so it has something to show when the
+    // player is not fed. The other rows follow the status bar.
+    _bonusSection = new TreeListSection<QuestData> { Header = "Active Bonuses" };
+    AddPanel(_bonusSection, "Food", new BonusesPanelNode { Food = Food, IsVisible = false });
+    FillBonusRows(Bonuses.Read());
+    sections.Add(_bonusSection);
+
     // The three parts of the /tm News panel, each its own row. The panels are
     // made here and attached to the right pane in OnSetup, after the pane exists.
     TreeListSection<QuestData> updates = new() { Header = "Updates" };
@@ -405,6 +532,214 @@ public unsafe class Tmv4PreviewAddon : NativeAddon
     return sections;
   }
 
+  /// <summary>
+  /// Puts one row per bonus after the Food row, or the "none active" row.
+  /// Returns false when the bonuses are the same ones as last time.
+  /// </summary>
+  private bool FillBonusRows(List<ActiveBonus> bonuses)
+  {
+    // Param is in the key: a free company action that changes rank changes its row.
+    string key = string.Join(",", bonuses.Select((b) => $"{b.StatusId}:{b.Param}:{b.NoEffect}"));
+    if (_bonusSection is null || (key == _bonusKey && _bonusSection.Entries.Count > 1)) return false;
+    _bonusKey = key;
+
+    // Keep the Food row, which is first.
+    foreach (QuestData old in _bonusSection.Entries.Skip(1))
+    {
+      _kinds.Remove(old);
+      _bonusOf.Remove(old);
+    }
+    _bonusSection.Entries.RemoveRange(1, _bonusSection.Entries.Count - 1);
+
+    if (bonuses.Count == 0)
+    {
+      Add(_bonusSection, _noBonusRow, RowKind.Bonus);
+      return true;
+    }
+
+    foreach (ActiveBonus bonus in bonuses)
+    {
+      if (!_bonusRows.TryGetValue(bonus.StatusId, out QuestData? row))
+        _bonusRows[bonus.StatusId] = row = new QuestData();
+
+      // The free company percent in the row, as the game's own action list shows it.
+      // "(no effect)": active, but nothing worn uses it (Sanction; Haven, 6 Dec 2026).
+      row.Title = bonus.FreeCompany && bonus.Param > 0 ? $"{bonus.Name}   {bonus.Param}%"
+        : bonus.NoEffect ? $"{bonus.Name}   (no effect)"
+        : bonus.Name;
+      row.EnglishTitle = bonus.Name;
+
+      Add(_bonusSection, row, RowKind.Bonus);
+      _bonusOf[row] = bonus;
+    }
+
+    return true;
+  }
+
+  /// <summary>
+  /// A bonus row: its name, what kind of bonus it is, and the game's own
+  /// description. No time left: no countdowns (Prime Directive).
+  /// </summary>
+  private void ShowBonus()
+  {
+    float y = PlaceSummary(withTabs: false);
+    _filterTabs!.IsVisible = false;
+    _list!.IsVisible = false;
+    _list.Options = [];
+    _listHeading!.String = "";
+
+    if (!_bonusOf.TryGetValue(_selected!, out ActiveBonus? bonus))
+    {
+      // The none-active row, or a bonus row that was selected when its bonus ended.
+      bool ended = !ReferenceEquals(_selected, _noBonusRow);
+      _bigCount!.String = ended ? "This bonus is no longer active" : "No other bonus active";
+      _summary!.String = "Food is in the Food row. Other bonuses show in this group when they are active.";
+      return;
+    }
+
+    // The heading already has the name, so the large line says what kind of
+    // bonus it is (seen in game, 6 Dec 2026: the name showed twice).
+    _bigCount!.String = bonus.FreeCompany
+      ? bonus.Param > 0 ? $"Free company action, {bonus.Param}%" : "Free company action"
+      : bonus.NoEffect ? "Active, but no effect with your gear"
+      : "Active now";
+    _summary!.String = "";
+
+    if (_bonusText is null) return;
+
+    bool sanction = bonus.StatusId == SanctionStatus;
+
+    // For Sanction, which gear it improves, after the game's own description.
+    // The rule is the game's: the item details of each piece that Sanction
+    // improves list a "Sanction" effect. The list below names each piece.
+    // With a Grand Company, the list is that company's gear, so the text names it.
+    string gearName = "Grand Company gear";
+    if (sanction)
+    {
+      IReadOnlyList<SanctionGear> gear = Bonuses.SanctionGearList();
+      uint own = OwnGrandCompany(gear);
+      if (own != 0) gearName = $"{gear.First((g) => g.GrandCompany == own).GrandCompanyName} gear";
+    }
+
+    string text = !sanction ? bonus.Description
+      : bonus.NoEffect
+        ? $"{bonus.Description}\n\nSanction improves only the {gearName} below. "
+          + "The item details of each piece list the Sanction effect. "
+          + "You wear no piece with a Sanction effect now, so this bonus changes nothing."
+        : $"{bonus.Description}\n\nSanction improves only the {gearName} below. "
+          + "The item details of each piece list the Sanction effect.";
+
+    // In the summary line's place, centred like the lines above it.
+    // PlaceSummary returned the top of the count block plus 86; the summary
+    // line is 32 below that top.
+    float textTop = y - 86.0f + 32.0f;
+    _bonusText.String = text;
+    _bonusText.Size = new Vector2(_rightWidth - 40.0f, sanction ? SanctionTextHeight : 220.0f);
+    _bonusText.Position = new Vector2(_rightX + 20.0f, textTop);
+    _bonusText.IsVisible = true;
+
+    if (sanction) ShowSanctionGear(textTop + SanctionTextHeight + 8.0f);
+  }
+
+  /// <summary>
+  /// The Sanction gear, laid out like the game's Grand Company Delivery
+  /// Missions list: Grand Company tabs, a column header row, then the rows.
+  /// The list fills the pane from <paramref name="top"/> down, and scrolls.
+  /// </summary>
+  /// <summary>
+  /// The player's Grand Company (GrandCompany sheet row), or 0 when the
+  /// player is in none or the company has no Sanction gear.
+  /// </summary>
+  private static unsafe uint OwnGrandCompany(IReadOnlyList<SanctionGear> gear)
+  {
+    var state = FFXIVClientStructs.FFXIV.Client.Game.UI.PlayerState.Instance();
+    uint own = state is null ? 0u : state->GrandCompany;
+    return gear.Any((g) => g.GrandCompany == own) ? own : 0u;
+  }
+
+  private unsafe void ShowSanctionGear(float top)
+  {
+    if (_gearList is null || _gearTabs is null) return;
+
+    IReadOnlyList<SanctionGear> gear = Bonuses.SanctionGearList();
+    if (gear.Count == 0) return;
+
+    // A player is in one Grand Company at a time (Haven, 6 Dec 2026), so the
+    // list shows that company's gear only, with no tabs. The company is read
+    // on each show, because the player can change company. A player in no
+    // Grand Company gets the tabs, to see all three.
+    uint own = OwnGrandCompany(gear);
+    if (own != 0)
+    {
+      _gearCompany = own;
+    }
+    else
+    {
+      if (_gearCompany == 0)
+      {
+        _gearCompany = gear[0].GrandCompany;
+        _gearTabs.SelectTab(gear[0].GrandCompanyName);
+      }
+
+      _gearTabs.Position = new Vector2(_rightX, top);
+      _gearTabs.IsVisible = true;
+      top += BarHeight + 4.0f;
+    }
+
+    // The checkbox has its own row above the column headers, at the left,
+    // as the delivery window has "Hide Gear Set Items" above its columns.
+    if (_ownedBox is not null)
+    {
+      _ownedBox.Position = new Vector2(_rightX + 8.0f, top);
+      _ownedBox.IsVisible = true;
+      top += 26.0f;
+    }
+
+    // Header columns match SanctionGearItemNode's columns.
+    float jobsLeft = _rightWidth - 16.0f - SanctionGearItemNode.JobsWidth;
+    float itemLevelLeft = jobsLeft - SanctionGearItemNode.ItemLevelWidth;
+    float levelLeft = itemLevelLeft - SanctionGearItemNode.LevelWidth;
+    (float Left, float Width)[] columns =
+    [
+      (SanctionGearItemNode.NameLeft, levelLeft - SanctionGearItemNode.NameLeft - 4.0f),
+      (levelLeft, SanctionGearItemNode.LevelWidth),
+      (itemLevelLeft, SanctionGearItemNode.ItemLevelWidth),
+      (jobsLeft, SanctionGearItemNode.JobsWidth)
+    ];
+
+    for (int i = 0; i < _gearHeaders.Count && i < columns.Length; i++)
+    {
+      _gearHeaders[i].Position = new Vector2(_rightX + columns[i].Left, top);
+      _gearHeaders[i].Size = new Vector2(columns[i].Width, 20.0f);
+      _gearHeaders[i].IsVisible = true;
+    }
+
+    top += 22.0f;
+
+    // Only the pieces the current class or job can equip (Haven, 6 Dec 2026).
+    // Officer's armor is for all classes, so it stays.
+    string job = Bonuses.CurrentJob();
+    _gearJob = job;
+
+    List<SanctionGear> shown = gear
+      .Where((g) => g.GrandCompany == _gearCompany && Bonuses.Wearable(g, job))
+      .Where((g) => !_ownedOnly || Bonuses.Owned(g))
+      .ToList();
+
+    _gearList.PlaceholderString = _ownedOnly
+      ? "You have no Sanction gear for your current class in your bags, armoury chest or worn."
+      : "Your current class has no Sanction gear.";
+    _gearList.Options = shown;
+    _gearList.Position = new Vector2(_rightX, top);
+    _gearList.Size = new Vector2(_rightWidth, Math.Max(BarHeight, _paneBottom - top));
+    _gearList.IsVisible = true;
+  }
+
+
+  /// <summary>A row of the Active Bonuses group other than Food, active or ended.</summary>
+  private bool IsBonusRow(QuestData? row)
+    => row is not null && (ReferenceEquals(row, _noBonusRow) || _bonusRows.ContainsValue(row));
+
   private void AddPanel(TreeListSection<QuestData> section, string title, TabPanelNode panel)
   {
     QuestData row = new() { Title = title, EnglishTitle = title };
@@ -442,6 +777,24 @@ public unsafe class Tmv4PreviewAddon : NativeAddon
 
   private void OnRowSelected(QuestData? node)
   {
+    // A click on a row ends the search. While a search was active, every row
+    // showed the search results, so the right pane did not change on a click
+    // and the highlight moved alone (seen in game, 6 Dec 2026; the click log
+    // showed query='sanction' on each stuck click).
+    if (_query.Length > 0)
+    {
+      _query = "";
+
+      // Focus first: while the box has focus the game draws its own edit
+      // text, so "sanction" stayed on screen over the placeholder (seen in
+      // game, 6 Dec 2026). Silent, so the clear does not run the search again.
+      if (_search is not null)
+      {
+        _search.ClearFocus();
+        _search.SetValueSilent("");
+      }
+    }
+
     _selected = node;
     ShowDetail();
   }
@@ -471,8 +824,15 @@ public unsafe class Tmv4PreviewAddon : NativeAddon
     if (_overview is not null) _overview.IsVisible = false;
     foreach (TabPanelNode panel in _panels.Values) panel.IsVisible = false;
     _shownPanel = null;
+    if (_bonusText is not null) _bonusText.IsVisible = false;
+    if (_gearList is not null) _gearList.IsVisible = false;
+    if (_gearTabs is not null) _gearTabs.IsVisible = false;
+    if (_ownedBox is not null) _ownedBox.IsVisible = false;
+    foreach (TextNode header in _gearHeaders) header.IsVisible = false;
 
-    RowKind kind = _selected is not null && _kinds.TryGetValue(_selected, out RowKind k) ? k : RowKind.Quests;
+    RowKind kind = _selected is not null && _kinds.TryGetValue(_selected, out RowKind k) ? k
+      : IsBonusRow(_selected) ? RowKind.Bonus
+      : RowKind.Quests;
 
     if (_query.Length > 0)
     {
@@ -500,6 +860,12 @@ public unsafe class Tmv4PreviewAddon : NativeAddon
     if (kind == RowKind.Panel && _panels.TryGetValue(_selected, out TabPanelNode? shown))
     {
       ShowPanel(shown);
+      return;
+    }
+
+    if (kind == RowKind.Bonus)
+    {
+      ShowBonus();
       return;
     }
 
@@ -746,6 +1112,20 @@ public unsafe class Tmv4PreviewAddon : NativeAddon
     if (second == _refreshedSecond) return;
 
     _refreshedSecond = second;
+
+    // Bonuses start and end as the player plays, so the group is read again
+    // each second. The tree is rebuilt only when the bonuses change.
+    if (FillBonusRows(Bonuses.Read()) && _tree is not null)
+    {
+      _tree.Sections = _sections;
+      if (IsBonusRow(_selected)) ShowDetail();
+    }
+    else if (_gearList is { IsVisible: true } && Bonuses.CurrentJob() != _gearJob)
+    {
+      // A class change changes which Sanction gear the list shows.
+      ShowDetail();
+    }
+
     _list?.Update();
     if (_overview is { IsVisible: true }) _overview.Refresh();
     _shownPanel?.Refresh();
@@ -759,6 +1139,18 @@ public unsafe class Tmv4PreviewAddon : NativeAddon
     _notCounted.Clear();
     _panels.Clear();
     _shownPanel = null;
+    _sections = [];
+    _bonusSection = null;
+    _bonusRows.Clear();
+    _bonusOf.Clear();
+    _bonusKey = "";
+    _bonusText = null;
+    _gearList = null;
+    _gearTabs = null;
+    _gearHeaders.Clear();
+    _gearCompany = 0;
+    _ownedBox = null;
+    _gearJob = "";
     _selected = _overall = null;
     _pane = _overview = null;
     _search = null;

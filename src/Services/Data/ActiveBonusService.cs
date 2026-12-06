@@ -1,0 +1,270 @@
+using FFXIVClientStructs.FFXIV.Client.Game;
+using FFXIVClientStructs.FFXIV.Client.Game.Character;
+using FFXIVClientStructs.FFXIV.Client.Game.Control;
+using StatusRow = Lumina.Excel.Sheets.Status;
+using CompanyActionRow = Lumina.Excel.Sheets.CompanyAction;
+
+namespace TimeMemoria.Services;
+
+/// <summary>One bonus that is active on the player now, in the game's own words.</summary>
+/// <param name="StatusId">The Status sheet row.</param>
+/// <param name="Name">The game's name for the status. A free company action has its rank ("The Heat of Battle III").</param>
+/// <param name="Description">The game's description, as plain text.</param>
+/// <param name="FreeCompany">True for a free company action (Status.IsFcBuff).</param>
+/// <param name="Param">The status value. For a free company action it is the bonus percent.</param>
+/// <param name="NoEffect">
+/// True when the bonus is active but changes nothing with the gear worn now.
+/// Only Sanction can be so: it improves only gear with a Sanction effect.
+/// </param>
+public record ActiveBonus(uint StatusId, string Name, string Description, bool FreeCompany, ushort Param,
+  bool NoEffect = false);
+
+/// <summary>One piece of gear that Sanction improves, from the item sheet.</summary>
+/// <param name="Name">The item name.</param>
+/// <param name="GrandCompany">The GrandCompany sheet row: 1 Maelstrom, 2 Order of the Twin Adder, 3 Immortal Flames.</param>
+/// <param name="GrandCompanyName">The game's name for the Grand Company.</param>
+/// <param name="Level">The level to equip it.</param>
+/// <param name="ItemLevel">The item level.</param>
+/// <param name="Jobs">The game's class and job list ("MRD WAR").</param>
+/// <param name="Icon">The item icon.</param>
+/// <param name="Rarity">The item rarity: 1 white, 2 green, 3 blue, 4 purple.</param>
+/// <param name="ItemId">The Item sheet row.</param>
+/// <param name="JobCategory">The ClassJobCategory sheet row: who can equip it.</param>
+public record SanctionGear(string Name, uint GrandCompany, string GrandCompanyName, int Level, int ItemLevel,
+  string Jobs, uint Icon, byte Rarity, uint ItemId, uint JobCategory);
+
+public interface IActiveBonusService
+{
+  /// <summary>
+  /// Every piece of gear that Sanction improves, in the game's order: by item
+  /// level, then Grand Company, then the game's item category order. Read from
+  /// the sheet once.
+  /// </summary>
+  IReadOnlyList<SanctionGear> SanctionGearList();
+
+  /// <summary>
+  /// The English abbreviation of the player's current class or job ("WAR"),
+  /// or "" when no character is loaded.
+  /// </summary>
+  string CurrentJob();
+
+  /// <summary>Whether the class or job <paramref name="job"/> (from <see cref="CurrentJob"/>) can equip the piece.</summary>
+  bool Wearable(SanctionGear gear, string job);
+
+  /// <summary>
+  /// Whether the player has the piece in the bags, the armoury chest or worn.
+  /// Retainers and the saddlebag are not checked.
+  /// </summary>
+  bool Owned(SanctionGear gear);
+
+  /// <summary>
+  /// The bonuses on the player now, in status-bar order. Empty when no
+  /// character is loaded. Food (Well Fed) is not in the list: the Food row
+  /// shows it, with the food itself.
+  /// </summary>
+  List<ActiveBonus> Read();
+}
+
+/// <summary>
+/// Reads the bonuses that are active on the player: free company actions, Road
+/// to 90, Graces, Squadron manuals, Medicated and others (TMv4 P17).
+///
+/// A bonus is a player status (probed 6 Dec 2026, memory active-bonus-reads).
+/// Not every helpful status is a bonus: crafting and combat actions such as
+/// Manipulation and Innovation are helpful statuses too. So a status counts
+/// only when the sheet marks it as a free company action, or when it is in
+/// <see cref="BonusIds"/>.
+///
+/// Presence, name and description only. The time left is never read: no
+/// countdowns (Prime Directive).
+/// </summary>
+public unsafe class ActiveBonusService(IDataManager _dataManager) : IActiveBonusService
+{
+  /// <summary>Food. Shown by the Food row, so left out here.</summary>
+  private const uint WellFed = 48;
+
+  /// <summary>
+  /// Bonus statuses that the sheet does not mark as free company actions. From
+  /// the Status sheet, read 6 Dec 2026.
+  /// </summary>
+  private static readonly HashSet<uint> BonusIds =
+  [
+    49,                     // Medicated
+    45, 46,                 // Crafter's Grace, Gatherer's Grace
+    1080, 1081, 1082, 1083, // Squadron manuals
+    1078,                   // Priority Seal Allowance
+    245,                    // Sanction
+    1050,                   // EXP Bonus (mentor, new adventurer and returner parties)
+    536, 537,               // Companion EXP Up
+    1411                    // Preferred World Bonus (the Road to 90)
+  ];
+
+  /// <summary>The game's status list has 30 slots. A fixed sweep, as FoodService reads it.</summary>
+  private const int StatusSlots = 30;
+
+  public List<ActiveBonus> Read()
+  {
+    List<ActiveBonus> bonuses = [];
+
+    BattleChara* player = Control.GetLocalPlayer();
+    if (player is null) return bonuses;
+
+    StatusManager* statuses = player->GetStatusManager();
+    if (statuses is null) return bonuses;
+
+    var sheet = _dataManager.GetExcelSheet<StatusRow>();
+
+    for (int i = 0; i < StatusSlots; i++)
+    {
+      uint id = statuses->Status[i].StatusId;
+      if (id == 0 || id == WellFed) continue;
+      if (!sheet.TryGetRow(id, out StatusRow row)) continue;
+      if (!row.IsFcBuff && !BonusIds.Contains(id)) continue;
+
+      // The same status can be in two slots. One row is enough.
+      if (bonuses.Any((b) => b.StatusId == id)) continue;
+
+      string name = row.Name.ExtractText();
+      ushort param = statuses->Status[i].Param;
+      if (row.IsFcBuff) name = RankedName(name, param);
+
+      bonuses.Add(new ActiveBonus(id, name, row.Description.ExtractText(), row.IsFcBuff, param,
+        NoEffect: id == SanctionStatus && !WearsSanctionGear()));
+    }
+
+    return bonuses;
+  }
+
+  /// <summary>Sanction. It improves only gear that has a Sanction effect.</summary>
+  private const uint SanctionStatus = 245;
+
+  /// <summary>
+  /// The ItemSpecialBonus row "Sanction: ". The item sheet marks every piece of
+  /// gear that Sanction improves with it: 135 items, all Grand Company gear
+  /// (Sergeant's weapons, Officer's armor, Elite and Captain's weapons). Read
+  /// from the sheet on 6 Dec 2026.
+  /// </summary>
+  private const uint SanctionSpecialBonus = 4;
+
+  private List<SanctionGear>? _sanctionGear;
+
+  public string CurrentJob()
+  {
+    var state = FFXIVClientStructs.FFXIV.Client.Game.UI.PlayerState.Instance();
+    if (state is null || state->CurrentClassJobId == 0) return "";
+
+    // English, because ClassJobCategory's columns are named by the English
+    // abbreviation whatever language the game runs in (as GearRewardService).
+    return _dataManager.GetExcelSheet<Lumina.Excel.Sheets.ClassJob>(Dalamud.Game.ClientLanguage.English)
+      .GetRowOrDefault(state->CurrentClassJobId)?.Abbreviation.ExtractText() ?? "";
+  }
+
+  /// <summary>Answers by category and job, so the reflection runs once per pair.</summary>
+  private readonly Dictionary<(uint Category, string Job), bool> _wearable = [];
+
+  public bool Wearable(SanctionGear gear, string job)
+  {
+    if (job.Length == 0) return true;
+    if (_wearable.TryGetValue((gear.JobCategory, job), out bool known)) return known;
+
+    bool fits = false;
+    if (_dataManager.GetExcelSheet<Lumina.Excel.Sheets.ClassJobCategory>()
+          .TryGetRow(gear.JobCategory, out var category))
+    {
+      object row = category;
+      fits = row.GetType().GetProperty(job)?.GetValue(row) is true;
+    }
+
+    _wearable[(gear.JobCategory, job)] = fits;
+    return fits;
+  }
+
+  public bool Owned(SanctionGear gear)
+  {
+    InventoryManager* manager = InventoryManager.Instance();
+    if (manager is null) return false;
+
+    // Normal quality and high quality, each with worn gear and the armoury chest.
+    return manager->GetInventoryItemCount(gear.ItemId, false, true, true)
+         + manager->GetInventoryItemCount(gear.ItemId, true, true, true) > 0;
+  }
+
+  public IReadOnlyList<SanctionGear> SanctionGearList()
+  {
+    if (_sanctionGear is not null) return _sanctionGear;
+
+    var companies = _dataManager.GetExcelSheet<Lumina.Excel.Sheets.GrandCompany>();
+
+    _sanctionGear = _dataManager.GetExcelSheet<Lumina.Excel.Sheets.Item>()
+      .Where((item) => item.ItemSpecialBonus.RowId == SanctionSpecialBonus)
+      .OrderBy((item) => item.LevelItem.RowId)
+      .ThenBy((item) => item.GrandCompany.RowId)
+      .ThenBy((item) => item.ItemUICategory.ValueNullable?.OrderMajor ?? 0)
+      .ThenBy((item) => item.ItemUICategory.ValueNullable?.OrderMinor ?? 0)
+      .ThenBy((item) => item.RowId)
+      .Select((item) => new SanctionGear(
+        item.Name.ExtractText(),
+        item.GrandCompany.RowId,
+        companies.TryGetRow(item.GrandCompany.RowId, out var company) ? company.Name.ExtractText() : "",
+        item.LevelEquip,
+        (int)item.LevelItem.RowId,
+        item.ClassJobCategory.ValueNullable?.Name.ExtractText() ?? "",
+        item.Icon,
+        item.Rarity,
+        item.RowId,
+        item.ClassJobCategory.RowId))
+      .ToList();
+
+    return _sanctionGear;
+  }
+
+  /// <summary>Whether any worn piece has a Sanction effect.</summary>
+  private bool WearsSanctionGear()
+  {
+    InventoryManager* manager = InventoryManager.Instance();
+    if (manager is null) return false;
+
+    InventoryContainer* worn = manager->GetInventoryContainer(InventoryType.EquippedItems);
+    if (worn is null) return false;
+
+    var items = _dataManager.GetExcelSheet<Lumina.Excel.Sheets.Item>();
+
+    for (int i = 0; i < worn->Size; i++)
+    {
+      uint itemId = worn->Items[i].ItemId;
+      if (itemId == 0) continue;
+      if (items.TryGetRow(itemId, out var item) && item.ItemSpecialBonus.RowId == SanctionSpecialBonus) return true;
+    }
+
+    return false;
+  }
+
+  /// <summary>
+  /// The free company action's name with its rank, as the game's free company
+  /// actions list shows it ("The Heat of Battle III", Haven, 6 Dec 2026).
+  ///
+  /// The status has one name for all three ranks. The CompanyAction sheet has
+  /// one row per rank, and each description states that rank's value ("by 15%").
+  /// The status Param is the value of the active rank: The Heat of Battle read
+  /// 15 (rank III is 15%) and Reduced Rates read 30 (rank II is 30%, rank III
+  /// is 40%). So the rank is the row with the same base name whose description
+  /// contains the Param. With no match, or more than one, the plain name stays.
+  /// Some actions state no number ("That Which Binds Us", "fifteen minutes").
+  /// </summary>
+  private string RankedName(string name, ushort param)
+  {
+    if (param == 0) return name;
+
+    Regex value = new($"(?<!\\d){param}(?!\\d)");
+    List<string> matches = [];
+
+    foreach (CompanyActionRow action in _dataManager.GetExcelSheet<CompanyActionRow>())
+    {
+      string actionName = action.Name.ExtractText();
+      if (actionName != name && !actionName.StartsWith(name + " ", StringComparison.Ordinal)) continue;
+      if (value.IsMatch(action.Description.ExtractText())) matches.Add(actionName);
+    }
+
+    return matches.Count == 1 ? matches[0] : name;
+  }
+}
