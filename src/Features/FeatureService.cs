@@ -48,8 +48,8 @@ public class FeatureService(ILogger _logger, IEnumerable<Feature> _features, Con
       foreach (string command in feature.SlashCommands)
         RegisterCommand(feature, command);
 
-    // Windows are added to the WindowSystem, which draws on the framework
-    // thread, so enabling happens there too.
+    // Enabling subscribes to game events (the Hunting Log), which belongs on
+    // the framework thread.
     await _framework.RunOnFrameworkThread(() =>
     {
       foreach (Feature feature in _list)

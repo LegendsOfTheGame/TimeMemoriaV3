@@ -107,7 +107,7 @@ public class Configuration : IPluginConfiguration
   public HashSet<string> KnownFeatures { get; set; } = [];
 
   /// <summary>
-  /// The groups of the /tm v4 window that are open when it opens (Haven,
+  /// The groups of the main window that are open when it opens (Haven,
   /// 7 Dec 2026). Used only when <see cref="OpenGroupsChosen"/> is true; until
   /// then only "Expansions" opens. The set starts empty and the default is in
   /// <see cref="IsGroupOpenOnLoad"/>: a default value in the set would come back
@@ -122,10 +122,9 @@ public class Configuration : IPluginConfiguration
   public const string DefaultOpenGroup = "Expansions";
 
   /// <summary>
-  /// The groups of the /tm v4 window, in order. Settings and the setup wizard
-  /// list them for <see cref="OpenGroupsOnLoad"/>. Here and not in
-  /// Tmv4PreviewAddon, which exists only in Debug builds: there, the Release
-  /// build failed. Keep in step with Tmv4PreviewAddon.BuildSections.
+  /// The groups of the main window, in order. Settings and the setup wizard
+  /// list them for <see cref="OpenGroupsOnLoad"/>. Keep in step with
+  /// MainAddon.BuildSections.
   /// </summary>
   public static readonly string[] MainWindowGroups =
     ["Expansions", "Categories", "Achievements", "Active Bonuses", "Updates", "Character", "Specialities", "Plugin"];
@@ -163,9 +162,6 @@ public class Configuration : IPluginConfiguration
   /// </summary>
   public string Language { get; set; } = TimeMemoria.Services.LanguageService.Auto;
 
-  /// <summary>Open the game-styled window rather than the ImGui one.</summary>
-  public bool UseNativeUi { get; set; } = false;
-
   /// <summary>
   /// Keep the at-a-glance window visible when the game hides its interface.
   ///
@@ -180,9 +176,10 @@ public class Configuration : IPluginConfiguration
   public bool CompanionAlwaysVisible { get; set; } = false;
 
   /// <summary>
-  /// Size for the native window, which has no resize handle of its own. Tracked
-  /// from the ImGui window, which does, and persisted so the native window does
-  /// not depend on the other having been opened this session.
+  /// Size for the native window, which has no resize handle of its own. It was
+  /// tracked from the ImGui window, which TMv4 removed (R1), so nothing reads
+  /// or writes it now. Kept for R6, the native size control, so a saved size
+  /// is not lost before then.
   ///
   /// The default is a size actually settled on in use rather than a guess: the
   /// quest tree and its list both fit without scrolling sideways, and the eight

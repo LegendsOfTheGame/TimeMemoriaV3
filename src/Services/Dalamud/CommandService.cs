@@ -12,8 +12,8 @@ public interface ICommandService : IHostedService;
 /// including anyone comparing the two. Registering another plugin's commands is
 /// a collision, so they are gone.
 /// </summary>
-public class CommandService(ILogger _logger, IDataService _dataService, IWindowService _windowService,
-  INativeUiService _nativeUi, Configuration _configuration, ICommandManager _commandManager,
+public class CommandService(ILogger _logger, IDataService _dataService,
+  INativeUiService _nativeUi, ICommandManager _commandManager,
   ILedgerExportService _ledgerExport, IFeatureService _features, IFoodService _food,
   IAchievementService _achievements) : ICommandService
 {
@@ -121,9 +121,7 @@ public class CommandService(ILogger _logger, IDataService _dataService, IWindowS
     string[] args = arguments.Split(" ", StringSplitOptions.RemoveEmptyEntries);
     if (args.Length == 0)
     {
-      if (_configuration.UseNativeUi) _nativeUi.Toggle();
-      else _windowService.Toggle();
-
+      _nativeUi.Toggle();
       return;
     }
 
@@ -132,17 +130,15 @@ public class CommandService(ILogger _logger, IDataService _dataService, IWindowS
       case "help":
       case "?":
         _logger.Chat("Available commands:");
-        _logger.Chat($"  {MainCommand} — open the window you have chosen in Settings");
-        _logger.Chat($"  {MainCommand} classic — the classic window, whatever is chosen");
-        _logger.Chat($"  {MainCommand} native — the game-styled window, whatever is chosen");
+        _logger.Chat($"  {MainCommand} — open or close the window");
         _logger.Chat($"  {MainCommand} ledger — copy your progress to the clipboard");
         _logger.Chat($"  {MainCommand} collections — copy your collections to the clipboard");
         _logger.Chat($"  {MainCommand} full — copy progress and collections together");
         _logger.Chat($"  {MainCommand} food — the best meal you hold for each role, and where it is");
-        _logger.Chat($"  {MainCommand} eat dps | tank | healer | battle | craft | gather | all — eat your one meal of that kind, or open the Bonuses tab to choose");
+        _logger.Chat($"  {MainCommand} eat dps | tank | healer | battle | craft | gather | all — eat your one meal of that kind, or open the Food row to choose. With no kind, open the Food row");
         _logger.Chat($"  {MainCommand} reset — reset the quest tree");
         _logger.Chat($"  {MainCommand} setup — open the feature setup wizard");
-        _logger.Chat($"  {MainCommand} arr | hw | sb/stb | shb | ew | dt | ec — open every unfinished quest in that expansion (Native UI)");
+        _logger.Chat($"  {MainCommand} arr | hw | sb/stb | shb | ew | dt | ec — open the quests still to do in that expansion");
         foreach (Feature feature in _features.Features.Where((f) => f.CommandArgument is not null))
         {
           _logger.Chat($"  {MainCommand} {feature.CommandArgument} — open {feature.DisplayName}" +
@@ -173,18 +169,9 @@ public class CommandService(ILogger _logger, IDataService _dataService, IWindowS
         Copy(_ledgerExport.BuildFullJson, $"Copied your progress and collections together. {_achievements.CountsAge}");
         break;
 
-      // Named explicitly so neither window can become unreachable. Choosing the
-      // native one and then finding it broken should not leave anybody stuck.
-      case "classic":
-        _windowService.Toggle();
-        break;
-
-      case "native":
-        _nativeUi.Toggle();
-        break;
-
+      // The Food row of the window (TMv4 R1: the ImGui food window is gone).
       case "food":
-        _windowService.ToggleFood();
+        _nativeUi.ShowFood();
         break;
 
       // Eats only when there is nothing to choose: exactly one meal of that kind
@@ -192,9 +179,17 @@ public class CommandService(ILogger _logger, IDataService _dataService, IWindowS
       // No chat line either way -- Well Fed appearing, or the window opening, is
       // the answer. PAC feedback and Haven's rules, 7 Nov 2026.
       case "eat":
-        EatResult? result = args.Length > 1 ? _food.EatOnly(args[1]) : null;
+        // No role named: nothing to eat by itself, so the Food row opens to
+        // choose (Haven, 7 Dec 2026: "/tm eat" printed "Invalid command").
+        if (args.Length == 1)
+        {
+          _nativeUi.ShowFood();
+          break;
+        }
+
+        EatResult? result = _food.EatOnly(args[1]);
         if (result is null) goto default;
-        if (result == EatResult.Choose) _nativeUi.OpenBonuses();
+        if (result == EatResult.Choose) _nativeUi.ShowFood();
         break;
 
 #if DEBUG
@@ -204,17 +199,6 @@ public class CommandService(ILogger _logger, IDataService _dataService, IWindowS
       case "fonttest":
         if (args.Length > 1 && args[1] == "next") _logger.Chat(Windows.Native.NativeTheme.NextHeadingStyle());
         else _nativeUi.ToggleFontTest();
-        break;
-
-      // Debug builds only: the TMv4 layout preview, to see it in game. Never shipped.
-      case "v4":
-        _nativeUi.ToggleV4Preview();
-        break;
-
-      // Debug builds only: /tm v4 at the Food row, the same call the turn-in
-      // eye makes, to test the row without a quest to turn in (Haven, 7 Dec 2026).
-      case "food4":
-        _nativeUi.ShowV4Food();
         break;
 #endif
 
@@ -236,18 +220,16 @@ public class CommandService(ILogger _logger, IDataService _dataService, IWindowS
 
         if (ExpansionArgs.TryGetValue(args[0], out (uint Id, string Name) expansion))
         {
-          List<Types.Quest> quests = _dataService.IncompleteByExpansion(expansion.Id);
+          // An expansion the sheets do not have yet (Evercold, today) has no row
+          // to open. Whether the expansion node exists is what tells, not the
+          // id, so this reads correctly for whatever ships after Evercold too.
+          if (!_dataService.QuestData.Categories.Any((e) => e.SortKey == expansion.Id))
+          {
+            _logger.Chat($"{expansion.Name} hasn't released yet.");
+            break;
+          }
 
-          // Zero means two different things: every quest is done, or the sheets
-          // don't have the expansion's quests yet (Evercold, today). Whether the
-          // expansion node exists at all is what tells those apart — not the id,
-          // so this reads correctly for whatever ships after Evercold too.
-          bool released = _dataService.QuestData.Categories.Any((e) => e.SortKey == expansion.Id);
-          string emptyMessage = released
-            ? $"Congratulations — every quest in {expansion.Name} is complete."
-            : $"{expansion.Name} hasn't released yet.";
-
-          _nativeUi.ShowUnfinished($"Unfinished  ({quests.Count})  —  {expansion.Name}", quests, emptyMessage);
+          _nativeUi.ShowExpansionToDo(expansion.Id);
           break;
         }
 

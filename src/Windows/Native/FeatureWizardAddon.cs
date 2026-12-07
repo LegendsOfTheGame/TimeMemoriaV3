@@ -42,7 +42,7 @@ public unsafe class FeatureWizardAddon : NativeAddon
   private TextNode? _commands;
   private CheckboxNode? _switch;
 
-  /// <summary>The Main window page: one checkbox per group of /tm v4 (Haven, 7 Dec 2026).</summary>
+  /// <summary>The Main window page: one checkbox per group of the main window (Haven, 7 Dec 2026).</summary>
   private readonly List<(string Group, CheckboxNode Box)> _groupBoxes = [];
   private TextButtonNode? _back;
   private TextButtonNode? _next;
@@ -200,7 +200,7 @@ public unsafe class FeatureWizardAddon : NativeAddon
     {
       _switch.IsVisible = false;
       _commands.String = "";
-      _body.String = "Select the groups that are open when the main window (/tm v4) opens. "
+      _body.String = "Select the groups that are open when the main window (/tm) opens. "
         + "The other groups are closed. You can open them with their headers.\n\n"
         + "Your choice is saved at once. You can also change it in Settings.";
     }

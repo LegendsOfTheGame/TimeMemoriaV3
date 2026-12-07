@@ -90,7 +90,7 @@ public class ProgressionPanelNode : TabPanelNode
 #pragma warning restore CS8602
 
     _openLedger = MakeButton("Open the Ledger",
-      () => Dalamud.Utility.Util.OpenLink(MainWindow.LedgerUrl));
+      () => Dalamud.Utility.Util.OpenLink(Links.LedgerUrl));
 
     _copyFeedback = new TextNode
     {

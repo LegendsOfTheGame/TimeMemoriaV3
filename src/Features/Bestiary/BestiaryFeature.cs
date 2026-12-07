@@ -14,7 +14,7 @@ namespace TimeMemoria.Features.Bestiary;
 /// map-open carve-out of the Prime Directive, extended to beast locations by
 /// the user on 20 October 2026.
 /// </summary>
-public unsafe class BestiaryFeature(ILogger _logger, WindowSystem _windowSystem, IDataManager _dataManager,
+public unsafe class BestiaryFeature(ILogger _logger, IDataManager _dataManager,
   IGameGui _gameGui, IDalamudPluginInterface _pluginInterface) : Feature
 {
   public override string Key => "Bestiary";
@@ -32,41 +32,21 @@ public unsafe class BestiaryFeature(ILogger _logger, WindowSystem _windowSystem,
   /// </summary>
   public override string[] SlashCommands => ["/bmap"];
 
-  private BestiaryWindow? _window;
   private List<Beast>? _beasts;
 
   /// <summary>
-  /// The beast list, read from data/bestiary.json once. The classic window and
-  /// the /tm v4 Master's Bestiary panel share it (TMv4 R2).
+  /// The beast list, read from data/bestiary.json once, on first use by the
+  /// Master's Bestiary panel.
   /// </summary>
   public List<Beast> Beasts => _beasts ??= LoadBeasts();
 
   /// <summary>Zone name to the TerritoryType and Map rows a map link needs.</summary>
   private readonly Dictionary<string, (uint TerritoryId, uint MapId)?> _zones = new(StringComparer.OrdinalIgnoreCase);
 
-  protected internal override void OnEnable()
-  {
-    _window ??= new BestiaryWindow(this, Beasts);
-    if (!_windowSystem.Windows.Contains(_window)) _windowSystem.AddWindow(_window);
-  }
-
-  protected internal override void OnDisable()
-  {
-    if (_window is null) return;
-
-    _window.IsOpen = false;
-    if (_windowSystem.Windows.Contains(_window)) _windowSystem.RemoveWindow(_window);
-  }
-
-  public override void Open()
-  {
-    if (_window is not null) _window.IsOpen = true;
-  }
-
   /// <summary>
   /// /bmap opens the game's own Master's Bestiary beside this table. Approved
-  /// as a Prime Directive amendment on 22 Oct 2026, for the command only: the
-  /// Settings Open button and /tm bestiary open this table alone.
+  /// as a Prime Directive amendment on 22 Oct 2026, for the command only:
+  /// /tm bestiary and the Specialities row open this table alone.
   ///
   /// MemoriaProbe's "bstopen" probe confirmed it on 22 Oct 2026: Show() on the
   /// XBMMonsterNotebook agent took IsAgentActive from false to true and opened

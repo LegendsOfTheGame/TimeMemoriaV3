@@ -115,10 +115,7 @@ public unsafe class TurnInFoodEye(Configuration _configuration, IFoodService _fo
   private bool IsMeal(AtkValue value) => value.Type == AtkValueType.UInt && _food.IsMeal(value.UInt);
 
   /// <summary>Opens, never closes: a second click on the eye should not hide the list.</summary>
-  /// <remarks>
-  /// The owner says what opens: /tm food in Release, the /tm v4 Food row in
-  /// Debug builds (TMv4 R2), until v4 is the main window.
-  /// </remarks>
+  /// <remarks>The owner opens the main window at the Food row (TMv4 R1).</remarks>
   private void OpenFood() => _openFood();
 
   /// <summary>Main thread only, and before KamiToolKitLibrary.Dispose.</summary>

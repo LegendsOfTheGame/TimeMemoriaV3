@@ -14,11 +14,11 @@ public interface INativeUiService : IAsyncDisposable
   /// <summary>Opens the native window if it is closed. Never closes it.</summary>
   void Open();
 
-  /// <summary>Opens the native window (if closed) to the Settings tab.</summary>
+  /// <summary>Opens the window (if closed) at the Settings row.</summary>
   void OpenSettings();
 
-  /// <summary>Opens the native window (if closed) to the Bonuses tab.</summary>
-  void OpenBonuses();
+  /// <summary>Opens the window (if closed) at the Food row: /tm food, /tm eat and the turn-in eye.</summary>
+  void ShowFood();
 
   /// <summary>Shows or hides the small at-a-glance window.</summary>
   void ToggleCompanion();
@@ -29,8 +29,8 @@ public interface INativeUiService : IAsyncDisposable
   /// <summary>Closes the at-a-glance window and opens the full one in its place.</summary>
   void SwapToMain();
 
-  /// <summary>Opens the window (if closed) to the Quests tab, showing every incomplete quest in one expansion.</summary>
-  void ShowUnfinished(string title, List<Types.Quest> quests, string emptyMessage);
+  /// <summary>Opens the window (if closed) at an expansion, on the Quests tab, filtered to To Do.</summary>
+  void ShowExpansionToDo(uint expansionId);
 
   /// <summary>False until <see cref="Create"/> has run.</summary>
   bool IsReady { get; }
@@ -41,12 +41,6 @@ public interface INativeUiService : IAsyncDisposable
 #if DEBUG
   /// <summary>Debug builds only: the window of heading fonts, for choosing one by eye.</summary>
   void ToggleFontTest();
-
-  /// <summary>Debug builds only: the TMv4 layout preview (/tm v4).</summary>
-  void ToggleV4Preview();
-
-  /// <summary>Debug builds only: /tm v4 at the Food row, as the turn-in eye opens it (/tm food4).</summary>
-  void ShowV4Food();
 #endif
 }
 
@@ -69,7 +63,7 @@ public class NativeUiService(ILogger _logger, IClassJobProgressService _classJob
   IQuestSnapshotService _snapshot, IFestivalService _festivals, INewsService _news, IPlayerState _playerState,
   ILedgerExportService _ledgerExport, IAchievementService _achievements, IAlliedSocietyService _societies,
   IFoodService _food, IQuestMapService _questMap, IFramework _framework, IFeatureService _features,
-  ILanguageService _language, FoodWindow _foodWindow, IQuestJournalService _journal,
+  ILanguageService _language, IQuestJournalService _journal,
   IGearRewardService _gearRewards, IDalamudPluginInterface _pluginInterface, ITocService _toc,
   IActiveBonusService _bonuses, IRestedService _rested)
   : INativeUiService
@@ -92,57 +86,6 @@ public class NativeUiService(ILogger _logger, IClassJobProgressService _classJob
     };
 
     _fontTest.Toggle();
-  }
-
-  private Tmv4PreviewAddon? _v4Preview;
-
-  public void ToggleV4Preview() => V4Preview().Toggle();
-
-  /// <summary>The turn-in eye in Debug builds: /tm v4 at the Food row, the native home of /tm food (TMv4 R2).</summary>
-  public void ShowV4Food() => V4Preview().ShowFood();
-
-  private Tmv4PreviewAddon V4Preview()
-  {
-    _v4Preview ??= new Tmv4PreviewAddon
-    {
-      InternalName = "TimeMemoriaV4Preview",
-      // Subtitle set, or KamiToolKit adds its default — the plugin name, a second time.
-      Title = "Tales of Milestones",
-      Subtitle = "TMv4 preview",
-      Size = new Vector2(1000.0f, 640.0f),
-      DataService = _dataService,
-      PatchService = _questPatch,
-      MapService = _questMap,
-      Achievements = _achievements,
-      Playtime = _playtime,
-      Pacing = _pacing,
-      Festivals = _festivals,
-      News = _news,
-      Language = _language,
-      Snapshot = _snapshot,
-      PlayerState = _playerState,
-      Logger = _logger,
-      ProgressService = _classJobProgress,
-      LedgerExport = _ledgerExport,
-      Config = _configuration,
-      Journal = _journal,
-      Features = _features,
-      Toc = _toc,
-      Food = _food,
-      GearRewards = _gearRewards,
-      Bonuses = _bonuses,
-      Rested = _rested,
-      DataDirectory = Path.Combine(_pluginInterface.AssemblyLocation.Directory!.FullName, "data"),
-      OnSwapRequested = () =>
-      {
-        _v4Preview?.Close();
-        _companion?.Open();
-      },
-      Duties = DutyShorthands.Load(_logger,
-        Path.Combine(_pluginInterface.AssemblyLocation.Directory!.FullName, "data"))
-    };
-
-    return _v4Preview;
   }
 #endif
 
@@ -168,43 +111,50 @@ public class NativeUiService(ILogger _logger, IClassJobProgressService _classJob
       OnSwapRequested = SwapToMain
     };
 
+    string dataDirectory = Path.Combine(_pluginInterface.AssemblyLocation.Directory!.FullName, "data");
     _window = new MainAddon
     {
       InternalName = "TimeMemoria",
+      // Subtitle set to empty, or KamiToolKit adds its default — the plugin name, a second time.
       Title = "Tales of Milestones",
-      Size = new Vector2(900.0f, 640.0f),
+      Subtitle = "",
+      Size = WindowSize,
       DataService = _dataService,
       PatchService = _questPatch,
       MapService = _questMap,
-      ProgressService = _classJobProgress,
-      LedgerExport = _ledgerExport,
-      Snapshot = _snapshot,
+      Achievements = _achievements,
       Playtime = _playtime,
       Pacing = _pacing,
       Festivals = _festivals,
       News = _news,
       Language = _language,
+      Snapshot = _snapshot,
       PlayerState = _playerState,
-      Food = _food,
-      Achievements = _achievements,
+      Logger = _logger,
+      ProgressService = _classJobProgress,
+      LedgerExport = _ledgerExport,
+      Config = _configuration,
+      Journal = _journal,
       Features = _features,
       Toc = _toc,
-      Journal = _journal,
-      Config = _configuration,
-      Logger = _logger,
-      OnSwapRequested = SwapToCompanion
+      Food = _food,
+      GearRewards = _gearRewards,
+      Bonuses = _bonuses,
+      Rested = _rested,
+      DataDirectory = dataDirectory,
+      OnSwapRequested = SwapToCompanion,
+      Duties = DutyShorthands.Load(_logger, dataDirectory)
     };
 
+    Feature.ShowInMainWindow = (feature) => _window?.ShowFeature(feature);
+
+    // The plugin installer's Open and Settings buttons. They were in
+    // WindowService with the ImGui windows until TMv4 (R1).
+    _pluginInterface.UiBuilder.OpenMainUi += Open;
+    _pluginInterface.UiBuilder.OpenConfigUi += OpenSettings;
+
     // AddonController must be enabled on the main thread; Create may not be on it.
-#if DEBUG
-    _turnInEye = new TurnInFoodEye(_configuration, _food, _gearRewards, ShowV4Food);
-#else
-    _turnInEye = new TurnInFoodEye(_configuration, _food, _gearRewards, () =>
-    {
-      _foodWindow.IsOpen = true;
-      _foodWindow.BringToFront();
-    });
-#endif
+    _turnInEye = new TurnInFoodEye(_configuration, _food, _gearRewards, ShowFood);
     _framework.RunOnFrameworkThread(_turnInEye.Enable);
 
     SettingsPanelNode.OpenWizard = () => OpenFeatureWizard();
@@ -212,12 +162,6 @@ public class NativeUiService(ILogger _logger, IClassJobProgressService _classJob
     _logger.Debug("[NativeUi] Window created.");
   }
 
-  /// <summary>
-  /// KamiToolKit windows have no resize handle, so the size is taken from the
-  /// ImGui window instead — that one the player can drag, and this one inherits
-  /// whatever they settled on. Size is read when the window is built, which
-  /// happens on open, so setting it first is enough.
-  /// </summary>
   public void Toggle()
   {
     if (_window is null)
@@ -226,49 +170,7 @@ public class NativeUiService(ILogger _logger, IClassJobProgressService _classJob
       return;
     }
 
-    ApplyConfiguredSize();
-
     _window.Toggle();
-  }
-
-  /// <summary>
-  /// Size is read when the window is built, which happens on open, so a
-  /// closed window only needs this before it opens.
-  ///
-  /// A window that is already open is a different case: it was sized once,
-  /// at whatever <see cref="MinimumSize"/> was on the day it opened, and nothing
-  /// after that ever shrinks or grows it live — there is no resize handle. If
-  /// <see cref="MinimumSize"/> is raised later (as it was, from 700 to 956, so
-  /// the tab bar and the Help panel's text stop truncating), a window opened
-  /// under the old floor stays stuck below the new one until it happens to
-  /// close and reopen. Growing it here, on every toggle, closes that gap
-  /// immediately instead of waiting on a coincidence.
-  /// </summary>
-  private void ApplyConfiguredSize()
-  {
-    if (_window is null) return;
-
-    if (_window.IsOpen)
-    {
-      Vector2 grown = new(
-        Math.Max(_window.Size.X, MinimumSize.X),
-        Math.Max(_window.Size.Y, MinimumSize.Y));
-
-      if (grown == _window.Size) return;
-
-      _window.SetWindowSize(grown);
-      _logger.Debug($"[NativeUi] Grew open window to {grown.X:F0}x{grown.Y:F0} to meet the minimum size.");
-      return;
-    }
-
-    Vector2 size = new(
-      Math.Clamp(_configuration.NativeWindowWidth, MinimumSize.X, MaximumSize.X),
-      Math.Clamp(_configuration.NativeWindowHeight, MinimumSize.Y, MaximumSize.Y));
-
-    if (size == _window.Size) return;
-
-    _window.Size = size;
-    _logger.Debug($"[NativeUi] Opening at {size.X:F0}x{size.Y:F0}.");
   }
 
   /// <summary>
@@ -298,8 +200,6 @@ public class NativeUiService(ILogger _logger, IClassJobProgressService _classJob
     }
 
     _companion.Close();
-
-    ApplyConfiguredSize();
     _window.Open();
   }
 
@@ -313,7 +213,6 @@ public class NativeUiService(ILogger _logger, IClassJobProgressService _classJob
 
     if (_window.IsOpen) return;
 
-    ApplyConfiguredSize();
     _window.Open();
   }
 
@@ -325,45 +224,29 @@ public class NativeUiService(ILogger _logger, IClassJobProgressService _classJob
       return;
     }
 
-    Open();
-    _window.OpenSettings();
+    _window.ShowSettings();
   }
 
-  public void OpenBonuses()
+  public void ShowFood()
   {
     if (_window is null)
     {
-      _logger.Error("[NativeUi] OpenBonuses called before the window was created.");
+      _logger.Error("[NativeUi] ShowFood called before the window was created.");
       return;
     }
 
-    Open();
-    _window.OpenBonuses();
+    _window.ShowFood();
   }
 
-  public void ShowUnfinished(string title, List<Types.Quest> quests, string emptyMessage)
+  public void ShowExpansionToDo(uint expansionId)
   {
     if (_window is null)
     {
-      _logger.Error("[NativeUi] ShowUnfinished called before the window was created.");
+      _logger.Error("[NativeUi] ShowExpansionToDo called before the window was created.");
       return;
     }
 
-    if (!_window.IsOpen)
-    {
-      ApplyConfiguredSize();
-      _window.Open();
-
-      // A freshly allocated native addon does not finish settling within this
-      // same call — KamiToolKit hits the same gap opening a text input's
-      // selection (see TextInputNode.OnInputFocusStarted) and waits a tick for
-      // the same reason. Selecting the bundle immediately here would land on
-      // whatever OnSetup's own default tab is instead.
-      _framework.RunOnTick(() => _window.ShowUnfinished(title, quests, emptyMessage), delayTicks: 1);
-      return;
-    }
-
-    _window.ShowUnfinished(title, quests, emptyMessage);
+    _window.ShowExpansionToDo(expansionId);
   }
 
   public void ToggleCompanion()
@@ -378,17 +261,12 @@ public class NativeUiService(ILogger _logger, IClassJobProgressService _classJob
   }
 
   /// <summary>
-  /// Below this the tree and quest list stop being usable. The width also
-  /// matches the shared default in <see cref="Configuration.NativeWindowWidth"/>
-  /// (956, the same number MainWindow opens at) rather than a narrower value,
-  /// because the tab bar splits its width evenly across all eight tabs and the
-  /// Help panel's text cannot wrap — both truncate below the width they were
-  /// written to fit, and this floor stops that at the source instead of at
-  /// whatever width the classic window last saved.
+  /// The size the main window was laid out for. KamiToolKit windows have no
+  /// resize handle, and the size the classic window used to pass on
+  /// (NativeWindowWidth and NativeWindowHeight) went with it: a native size
+  /// control is TMv4 R6.
   /// </summary>
-  private static readonly Vector2 MinimumSize = new(956.0f, 460.0f);
-
-  private static readonly Vector2 MaximumSize = new(2400.0f, 1600.0f);
+  private static readonly Vector2 WindowSize = new(1000.0f, 640.0f);
 
   public void OpenFeatureWizard(string? page = null)
   {
@@ -411,6 +289,10 @@ public class NativeUiService(ILogger _logger, IClassJobProgressService _classJob
   {
     GC.SuppressFinalize(this);
 
+    _pluginInterface.UiBuilder.OpenMainUi -= Open;
+    _pluginInterface.UiBuilder.OpenConfigUi -= OpenSettings;
+    Feature.ShowInMainWindow = null;
+
     if (_wizard is not null)
     {
       await _wizard.DisposeAsync();
@@ -422,12 +304,6 @@ public class NativeUiService(ILogger _logger, IClassJobProgressService _classJob
     {
       await _fontTest.DisposeAsync();
       _fontTest = null;
-    }
-
-    if (_v4Preview is not null)
-    {
-      await _v4Preview.DisposeAsync();
-      _v4Preview = null;
     }
 #endif
 

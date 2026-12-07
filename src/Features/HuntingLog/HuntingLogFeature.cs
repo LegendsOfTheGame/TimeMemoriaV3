@@ -19,7 +19,7 @@ namespace TimeMemoria.Features.HuntingLog;
 /// to Hunting Log monsters by the user on 22 Nov 2026 as part of the beast
 /// taming amendment.
 /// </summary>
-public unsafe class HuntingLogFeature(ILogger _logger, WindowSystem _windowSystem, IDataManager _dataManager,
+public unsafe class HuntingLogFeature(ILogger _logger, IDataManager _dataManager,
   IGameGui _gameGui, IClientState _clientState, IPlayerState _playerState,
   IDalamudPluginInterface _pluginInterface) : Feature
 {
@@ -42,8 +42,6 @@ public unsafe class HuntingLogFeature(ILogger _logger, WindowSystem _windowSyste
   private const int CompanyRanks = 3;
   private const int TasksPerRank = 10;
   private const int MonstersPerTask = 4;
-
-  private HuntingLogWindow? _window;
 
   /// <summary>MonsterNote row id to the locations of each of its monster slots.</summary>
   private Dictionary<uint, List<List<HuntLocation>>>? _locations;
@@ -108,41 +106,21 @@ public unsafe class HuntingLogFeature(ILogger _logger, WindowSystem _windowSyste
   protected internal override void OnEnable()
   {
     _locations ??= LoadLocations();
-    _window ??= new HuntingLogWindow(this);
-    if (!_windowSystem.Windows.Contains(_window)) _windowSystem.AddWindow(_window);
 
     _clientState.ClassJobChanged += OnClassJobChanged;
-    _clientState.TerritoryChanged += OnTerritoryChanged;
     _clientState.Logout += OnLogout;
   }
 
   protected internal override void OnDisable()
   {
     _clientState.ClassJobChanged -= OnClassJobChanged;
-    _clientState.TerritoryChanged -= OnTerritoryChanged;
     _clientState.Logout -= OnLogout;
-
-    if (_window is null) return;
-
-    _window.IsOpen = false;
-    if (_windowSystem.Windows.Contains(_window)) _windowSystem.RemoveWindow(_window);
-  }
-
-  public override void Open()
-  {
-    if (_window is not null) _window.IsOpen = true;
   }
 
   public bool IsLoggedIn => _playerState.IsLoaded;
 
-  private void OnClassJobChanged(uint classJobId)
-  {
-    _eventJob = classJobId;
-    _window?.RequestRefresh();
-  }
-
-  /// <summary>"Current zone only" and the preferred location both follow the zone.</summary>
-  private void OnTerritoryChanged(uint territoryId) => _window?.RequestRefresh();
+  /// <summary>The Hunting Log panel reads the logs once a second, so it shows the change by itself.</summary>
+  private void OnClassJobChanged(uint classJobId) => _eventJob = classJobId;
 
   private void OnLogout(int type, int code) => _eventJob = null;
 

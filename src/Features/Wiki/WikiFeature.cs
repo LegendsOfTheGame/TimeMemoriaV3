@@ -9,7 +9,7 @@ namespace TimeMemoria.Features.Wiki;
 /// (<see cref="Feature.OnByDefault"/>): an existing player keeps it, and a new
 /// player sees it switched on in the wizard.
 /// </summary>
-public class WikiFeature(WindowSystem _windowSystem, WikiWindow _window) : Feature
+public class WikiFeature(WikiJournal _journal) : Feature
 {
   public override string Key => "Wiki";
   public override string DisplayName => "Quest Wiki Links";
@@ -19,22 +19,6 @@ public class WikiFeature(WindowSystem _windowSystem, WikiWindow _window) : Featu
   public override string[] SlashCommands => ["/tmwiki"];
   public override bool OnByDefault => true;
 
-  /// <summary>The journal reader, for the /tm v4 Quest Wiki Links panel (TMv4 R2).</summary>
-  public WikiWindow Journal => _window;
-
-  protected internal override void OnEnable()
-  {
-    if (!_windowSystem.Windows.Contains(_window)) _windowSystem.AddWindow(_window);
-  }
-
-  protected internal override void OnDisable()
-  {
-    _window.IsOpen = false;
-    if (_windowSystem.Windows.Contains(_window)) _windowSystem.RemoveWindow(_window);
-  }
-
-  public override void Open() => _window.IsOpen = true;
-
-  /// <summary>/tmwiki toggles the window, as it did when it was a core command.</summary>
-  public override void OnSlashCommand() => _window.Toggle();
+  /// <summary>The journal reader, for the Quest Wiki Links panel.</summary>
+  public WikiJournal Journal => _journal;
 }

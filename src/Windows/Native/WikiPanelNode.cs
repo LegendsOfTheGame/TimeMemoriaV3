@@ -39,13 +39,13 @@ public class WikiPanelNode : TabPanelNode
     };
     _count.AttachNode(this);
 
-    // An empty term opens the Main Scenario index (MainWindow.OpenWikiSearch).
+    // An empty term opens the Main Scenario index (Links.OpenWikiSearch).
     _indexButton = new TextButtonNode
     {
       Size = new Vector2(260.0f, 28.0f),
       String = "Open the Main Scenario index",
       IsVisible = false,
-      OnClick = () => MainWindow.OpenWikiSearch("")
+      OnClick = () => Links.OpenWikiSearch("")
     };
     _indexButton.AttachNode(this);
 
@@ -54,7 +54,7 @@ public class WikiPanelNode : TabPanelNode
       IsVisible = true,
       ShowPlaceholderString = false,
       Options = [],
-      OnOptionSelected = (line) => { if (line.Search is not null) MainWindow.OpenWikiSearch(line.Search); }
+      OnOptionSelected = (line) => { if (line.Search is not null) Links.OpenWikiSearch(line.Search); }
     };
     _list.AttachNode(this);
   }
@@ -79,8 +79,8 @@ public class WikiPanelNode : TabPanelNode
   {
     if (Width <= 0) return;
 
-    List<WikiWindow.Accepted> quests = Wiki?.Journal.ReadJournal() ?? [];
-    List<WikiWindow.HeldLeve> leves = Wiki?.Journal.ReadLeves() ?? [];
+    List<WikiJournal.Accepted> quests = Wiki?.Journal.ReadJournal() ?? [];
+    List<WikiJournal.HeldLeve> leves = Wiki?.Journal.ReadLeves() ?? [];
     bool empty = quests.Count == 0 && leves.Count == 0;
 
     _count.String = empty ? "Your journal has no accepted quests."
@@ -112,50 +112,50 @@ public class WikiPanelNode : TabPanelNode
   }
 
   /// <summary>
-  /// The lines in the order of the classic window (WikiWindow.Draw); the
+  /// The lines in the order of the classic window (WikiWindow.Draw before TMv4 R1); the
   /// reasons for that order are there. Expansion first, oldest at the top. The
   /// heading links to the story page of the MSQ held there, else to the
   /// expansion's own page.
   /// </summary>
-  private static List<WikiLine> Lines(List<WikiWindow.Accepted> quests, List<WikiWindow.HeldLeve> leves)
+  private static List<WikiLine> Lines(List<WikiJournal.Accepted> quests, List<WikiJournal.HeldLeve> leves)
   {
     List<WikiLine> lines = [];
 
-    foreach (IGrouping<uint, WikiWindow.Accepted> expansion in quests.GroupBy((q) => q.ExpansionId).OrderBy((g) => g.Key))
+    foreach (IGrouping<uint, WikiJournal.Accepted> expansion in quests.GroupBy((q) => q.ExpansionId).OrderBy((g) => g.Key))
     {
       string name = expansion.First().Expansion;
       string page = expansion.Select((q) => q.Story).FirstOrDefault((s) => s.Length > 0)
         ?? $"{name} Main Scenario Quests";
       lines.Add(new WikiLine(WikiLineKind.Section, name, page, 0));
 
-      foreach (IGrouping<string, WikiWindow.Accepted> place in expansion.Where((q) => q.Tribe.Length == 0).GroupBy((q) => q.Place))
+      foreach (IGrouping<string, WikiJournal.Accepted> place in expansion.Where((q) => q.Tribe.Length == 0).GroupBy((q) => q.Place))
         AddGroup(lines, place.Key, place, 1);
 
-      WikiWindow.Accepted[] tribal = [.. expansion.Where((q) => q.Tribe.Length > 0)];
+      WikiJournal.Accepted[] tribal = [.. expansion.Where((q) => q.Tribe.Length > 0)];
       if (tribal.Length == 0) continue;
 
       lines.Add(new WikiLine(WikiLineKind.Group, "Allied Society Quests", null, 1));
-      foreach (IGrouping<string, WikiWindow.Accepted> tribe in tribal.GroupBy((q) => q.Tribe))
+      foreach (IGrouping<string, WikiJournal.Accepted> tribe in tribal.GroupBy((q) => q.Tribe))
         AddGroup(lines, tribe.Key, tribe, 2);
     }
 
     if (leves.Count == 0) return lines;
 
     lines.Add(new WikiLine(WikiLineKind.Section, "Levequests", "Levequests", 0));
-    foreach (IGrouping<string, WikiWindow.HeldLeve> place in leves.GroupBy((l) => l.Place))
+    foreach (IGrouping<string, WikiJournal.HeldLeve> place in leves.GroupBy((l) => l.Place))
     {
       if (place.Key.Length > 0) lines.Add(new WikiLine(WikiLineKind.Group, place.Key, null, 1));
-      foreach (WikiWindow.HeldLeve leve in place)
+      foreach (WikiJournal.HeldLeve leve in place)
         lines.Add(new WikiLine(WikiLineKind.Entry, leve.Job.Length > 0 ? $"{leve.Name}  ({leve.Job})" : leve.Name, leve.Name, 2));
     }
 
     return lines;
   }
 
-  private static void AddGroup(List<WikiLine> lines, string heading, IEnumerable<WikiWindow.Accepted> quests, int indent)
+  private static void AddGroup(List<WikiLine> lines, string heading, IEnumerable<WikiJournal.Accepted> quests, int indent)
   {
     if (heading.Length > 0) lines.Add(new WikiLine(WikiLineKind.Group, heading, null, indent));
-    foreach (WikiWindow.Accepted quest in quests)
+    foreach (WikiJournal.Accepted quest in quests)
       lines.Add(new WikiLine(WikiLineKind.Entry, quest.Name, quest.Name, indent + 1));
   }
 }

@@ -49,9 +49,7 @@ public sealed class Plugin : IAsyncDalamudPlugin
         collection.AddSingleton(commandManager);
         collection.AddSingleton(pluginInterface);
 
-        collection.AddSingleton<MainWindow>();
-        collection.AddSingleton<WikiWindow>();
-        collection.AddSingleton<FoodWindow>();
+        collection.AddSingleton<Features.Wiki.WikiJournal>();
 
         collection.AddSingleton<ILogger, Logger>();
         collection.AddSingleton<IDataService, DataService>();
@@ -76,7 +74,6 @@ public sealed class Plugin : IAsyncDalamudPlugin
         collection.AddSingleton<IAlliedSocietyService, AlliedSocietyService>();
         collection.AddSingleton<ICosmicToolProgressService, CosmicToolProgressService>();
         collection.AddSingleton<IHuntingLogService, HuntingLogService>();
-        collection.AddSingleton<IWindowService, WindowService>();
         collection.AddSingleton<ICommandService, CommandService>();
 
         // Optional features, listed in Settings. One line each.
@@ -90,7 +87,6 @@ public sealed class Plugin : IAsyncDalamudPlugin
         collection.AddSingleton<INativeUiService, NativeUiService>();
 
         collection.AddSingleton(InitializeConfiguration);
-        collection.AddSingleton(new WindowSystem(pluginInterface.InternalName));
 
         collection.AddHostedService(sp => sp.GetRequiredService<IDataService>());
         collection.AddHostedService(sp => sp.GetRequiredService<INewsService>());
@@ -106,9 +102,6 @@ public sealed class Plugin : IAsyncDalamudPlugin
         collection.AddHostedService(sp => sp.GetRequiredService<IFestivalService>());
         collection.AddHostedService(sp => sp.GetRequiredService<IRestedService>());
         collection.AddHostedService(sp => sp.GetRequiredService<IActiveBonusService>());
-        collection.AddHostedService(sp => sp.GetRequiredService<IWindowService>());
-        // After WindowService, so it stops first and removes its windows
-        // before WindowService clears the rest.
         collection.AddHostedService(sp => sp.GetRequiredService<IFeatureService>());
         collection.AddHostedService(sp => sp.GetRequiredService<ICommandService>());
       }).Build();
@@ -121,7 +114,9 @@ public sealed class Plugin : IAsyncDalamudPlugin
   /// </summary>
   public async Task LoadAsync(CancellationToken cancellationToken)
   {
-    await KamiToolKitLibrary.InitializeAsync(_pluginInterface, "Tales of Milestones");
+    // No default subtitle: the title already says "Tales of Milestones", and a
+    // default repeated it beside the title on every window (Haven, 7 Dec 2026).
+    await KamiToolKitLibrary.InitializeAsync(_pluginInterface);
 
     await _host.StartAsync(cancellationToken);
 

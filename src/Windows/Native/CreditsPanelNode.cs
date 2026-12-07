@@ -5,7 +5,7 @@ namespace TimeMemoria.Windows.Native;
 ///
 /// The addresses are shown but not clickable — a list row is a selectable thing
 /// by nature, and a row that highlights on hover while doing nothing is worse
-/// than plain text. The classic window has real links, so this points there.
+/// than plain text.
 /// </summary>
 public class CreditsPanelNode : TextLinesPanelNode
 {
@@ -28,7 +28,6 @@ public class CreditsPanelNode : TextLinesPanelNode
     "   nothing needed to rebuild it is held back.",
     "   github.com/LegendsOfTheGame/TimeMemoriaV3",
     "   Free, and staying free. Support is optional: ko-fi.com/legendsofthegame",
-    "   For clickable links, open the classic window: /tm classic",
     "FINAL FANTASY XIV © SQUARE ENIX CO., LTD.",
     "   This plugin is unaffiliated with and unendorsed by Square Enix."
   ];

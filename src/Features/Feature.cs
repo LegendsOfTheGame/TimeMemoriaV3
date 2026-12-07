@@ -8,7 +8,9 @@ namespace TimeMemoria.Features;
 /// Modelled on VanillaPlus's GameModification with two differences. The stored
 /// key is a property, not the class name, so renaming a class cannot silently
 /// switch a feature off for everyone. And enabling is synchronous, because
-/// nothing here hooks the game; a feature adds a window and nothing more.
+/// nothing here hooks the game. A feature that is on has a row in the
+/// Specialities group of the main window, and its panel shows there (TMv4 R1:
+/// the features had ImGui windows of their own until 7 Dec 2026).
 /// </summary>
 public abstract class Feature
 {
@@ -44,14 +46,20 @@ public abstract class Feature
   public bool IsEnabled { get; internal set; }
 
   /// <summary>Called on the framework thread.</summary>
-  protected internal abstract void OnEnable();
+  protected internal virtual void OnEnable() { }
 
   /// <summary>Called on the framework thread. Must be safe to call after a
   /// failed <see cref="OnEnable"/>.</summary>
-  protected internal abstract void OnDisable();
+  protected internal virtual void OnDisable() { }
 
-  /// <summary>Opens the feature's window. Only called while enabled.</summary>
-  public virtual void Open() { }
+  /// <summary>
+  /// Opens the main window at this feature's row. Set by NativeUiService when
+  /// it builds the window; static because the features are built before it.
+  /// </summary>
+  public static Action<Feature>? ShowInMainWindow { get; set; }
+
+  /// <summary>Opens the main window at the feature's row. Only called while enabled.</summary>
+  public virtual void Open() => ShowInMainWindow?.Invoke(this);
 
   /// <summary>What one of <see cref="SlashCommands"/> does once the feature
   /// is on. Opens the feature's window unless a feature says otherwise.</summary>

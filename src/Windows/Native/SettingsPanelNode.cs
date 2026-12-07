@@ -3,13 +3,12 @@ using FFXIVClientStructs.FFXIV.Component.GUI;
 namespace TimeMemoria.Windows.Native;
 
 /// <summary>
-/// The settings, which the ImGui window also owns — so this is a view of the
-/// configuration rather than the owner of it.
+/// The settings: a view of the configuration rather than the owner of it.
 ///
 /// That is why <see cref="Refresh"/> writes a control only when its value has
 /// drifted from the configuration. Assigning every frame would fight a click
-/// still being processed, and a change made in the other window has to show up
-/// here regardless.
+/// still being processed, and a change made elsewhere (the setup wizard) has
+/// to show up here regardless.
 /// </summary>
 public class SettingsPanelNode : TabPanelNode
 {
@@ -64,8 +63,7 @@ public class SettingsPanelNode : TabPanelNode
   private readonly CheckboxNode _turnInEye;
   private readonly CheckboxNode _spoiler;
   private readonly CheckboxNode _freeTrial;
-  private readonly CheckboxNode _useNative;
-  private TextNode _resizeHint = null!;  private TextButtonNode _kofi = null!;
+  private TextButtonNode _kofi = null!;
 
   private const string KofiUrl = "https://ko-fi.com/legendsofthegame";
 
@@ -167,15 +165,10 @@ public class SettingsPanelNode : TabPanelNode
     _freeTrial = AddCheckbox("Free Trial Mode (restrict to Shadowbringers and earlier)",
       (value) => { Config.FreeTrialMode = value; Config.Save(); });
 
-    // Present in both windows deliberately: whichever one you are looking at,
-    // you can switch to the other. Only offering it in the ImGui window would
-    // strand anyone who chose this one.
-    _useNative = AddCheckbox("Use the native look for /tm",
-      (value) => { Config.UseNativeUi = value; Config.Save(); });
 #pragma warning restore CS8602
   }
 
-  /// <summary>The groups of /tm v4 that are open when it opens. The setup wizard has the same checkboxes.</summary>
+  /// <summary>The groups of the window that are open when it opens. The setup wizard has the same checkboxes.</summary>
   private readonly List<(string Group, CheckboxNode Box)> _groupRows = [];
 
   private void AddGroupRows()
@@ -184,7 +177,7 @@ public class SettingsPanelNode : TabPanelNode
     {
       Size = new Vector2(360.0f, 22.0f),
       FontSize = 14,
-      String = "Groups open when /tm v4 opens",
+      String = "Groups open when /tm opens",
       IsVisible = true
     });
 
@@ -380,22 +373,6 @@ public class SettingsPanelNode : TabPanelNode
 
   private void AddFooter()
   {
-    // This window has no resize handle -- the toolkit does not provide one --
-    // so the only way to change its size is to size the classic window and come
-    // back. Said here because there is nothing on screen to suggest it.
-    // Sized, so the list leaves a row for it. Without a size it had no height,
-    // and the Ko-fi button drew over it (seen in game, 6 Dec 2026).
-    _resizeHint = new TextNode
-    {
-      Size = new Vector2(600.0f, 18.0f),
-      FontSize = 11,
-      TextColor = NativeTheme.Text,
-      String = "If this window is the wrong size, resize the classic window and reopen this one.",
-      IsVisible = true
-    };
-
-    _scroll.ContentNode.AddNode(_resizeHint);
-
     // Last in the list, below every real setting: it is offered, never asked
     // for, and opens the default browser only when clicked.
     _kofi = new TextButtonNode
@@ -421,7 +398,6 @@ public class SettingsPanelNode : TabPanelNode
     Sync(_turnInEye, Config.TurnInFoodEye);
     Sync(_spoiler, Config.SpoilerMode);
     Sync(_freeTrial, Config.FreeTrialMode);
-    Sync(_useNative, Config.UseNativeUi);
     RefreshJournal();
 
     foreach ((string group, CheckboxNode box) in _groupRows) Sync(box, Config.IsGroupOpenOnLoad(group));
@@ -471,7 +447,7 @@ public class SettingsPanelNode : TabPanelNode
 
     foreach (CheckboxNode box in
       new[] { _showCount, _showPercentage, _excludeOther, _excludeLeves, _showJobQuestsInOldest,
-        _showLevequestsInOldest, _companionAlwaysVisible, _turnInEye, _spoiler, _freeTrial, _useNative })
+        _showLevequestsInOldest, _companionAlwaysVisible, _turnInEye, _spoiler, _freeTrial })
       box.Size = new Vector2(Width - 24.0f, RowHeight);
 
     foreach ((_, CheckboxNode box, _) in _featureRows)
@@ -480,8 +456,7 @@ public class SettingsPanelNode : TabPanelNode
     foreach ((_, CheckboxNode box) in _groupRows)
       box.Size = new Vector2(Width - 24.0f, RowHeight);
 
-    _resizeHint.Size = new Vector2(Width - 24.0f, 18.0f);
-    // Three lines: in the TMv4 preview's narrower pane the text wraps to three
+    // Three lines: in the window's right pane the text wraps to three
     // lines, and two lines of height let it draw over the date box.
     _journalStatus.Size = new Vector2(Width - 24.0f, 54.0f);
     _rebaselineInfo.Size = new Vector2(Width - 24.0f, 18.0f);
