@@ -439,6 +439,8 @@ public unsafe class Tmv4PreviewAddon : NativeAddon
       TabPanelNode? panel = feature switch
       {
         Features.HuntingLog.HuntingLogFeature hunting => new HuntingLogPanelNode { Hunting = hunting, IsVisible = false },
+        Features.Bestiary.BestiaryFeature bestiary => new BestiaryPanelNode { Bestiary = bestiary, IsVisible = false },
+        Features.Wiki.WikiFeature wiki => new WikiPanelNode { Wiki = wiki, IsVisible = false },
         _ => null
       };
       if (panel is null) continue;
@@ -701,7 +703,7 @@ public unsafe class Tmv4PreviewAddon : NativeAddon
   /// <summary>Opens the selected feature's window, or the setup wizard from the "no features" row.</summary>
   private TextButtonNode? _featureOpen;
 
-  /// <summary>The native panel of a feature, by feature key (TMv4 R2). Only the Hunting Log has one so far.</summary>
+  /// <summary>The native panel of a feature, by feature key (TMv4 R2): Hunting Log, Master's Bestiary, Quest Wiki Links.</summary>
   private readonly Dictionary<string, TabPanelNode> _featurePanels = [];
 
   /// <summary>
@@ -1639,6 +1641,7 @@ public unsafe class Tmv4PreviewAddon : NativeAddon
     _panels.Clear();
     _featurePanels.Clear();
     HuntTargetItemNode.Hunting = null;
+    BeastItemNode.Bestiary = null;
     _shownPanel = null;
     _sections = [];
     _bonusSection = null;

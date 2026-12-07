@@ -19,6 +19,9 @@ public class WikiFeature(WindowSystem _windowSystem, WikiWindow _window) : Featu
   public override string[] SlashCommands => ["/tmwiki"];
   public override bool OnByDefault => true;
 
+  /// <summary>The journal reader, for the /tm v4 Quest Wiki Links panel (TMv4 R2).</summary>
+  public WikiWindow Journal => _window;
+
   protected internal override void OnEnable()
   {
     if (!_windowSystem.Windows.Contains(_window)) _windowSystem.AddWindow(_window);

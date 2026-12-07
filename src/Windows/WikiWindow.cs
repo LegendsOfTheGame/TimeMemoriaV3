@@ -23,9 +23,9 @@ public unsafe class WikiWindow : Window
 
   private readonly IDataManager _dataManager;
 
-  private readonly record struct Accepted(uint Id, string Name, uint ExpansionId, string Expansion, string Place, string Story, string Tribe);
+  public readonly record struct Accepted(uint Id, string Name, uint ExpansionId, string Expansion, string Place, string Story, string Tribe);
 
-  private readonly record struct HeldLeve(uint Id, string Name, string Place, string Job);
+  public readonly record struct HeldLeve(uint Id, string Name, string Place, string Job);
 
   /// <summary>
   /// The default size is set here, not with ImGui.SetNextWindowSize in Draw.
@@ -162,7 +162,8 @@ public unsafe class WikiWindow : Window
   /// Quests hidden in the journal are listed too — hiding a quest there is about
   /// tidying the tracker, not about not wanting to read up on it.
   /// </summary>
-  private List<Accepted> ReadJournal()
+  /// <remarks>Public for the /tm v4 Quest Wiki Links panel (TMv4 R2).</remarks>
+  public List<Accepted> ReadJournal()
   {
     List<Accepted> quests = [];
 
@@ -208,7 +209,8 @@ public unsafe class WikiWindow : Window
   /// The held leves: the same list as the journal's Levequests tab, which
   /// NormalQuests does not hold. LeveWork carries the Leve sheet's row id.
   /// </summary>
-  private List<HeldLeve> ReadLeves()
+  /// <remarks>Public for the /tm v4 Quest Wiki Links panel (TMv4 R2).</remarks>
+  public List<HeldLeve> ReadLeves()
   {
     List<HeldLeve> leves = [];
 

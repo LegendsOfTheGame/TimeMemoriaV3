@@ -33,13 +33,20 @@ public unsafe class BestiaryFeature(ILogger _logger, WindowSystem _windowSystem,
   public override string[] SlashCommands => ["/bmap"];
 
   private BestiaryWindow? _window;
+  private List<Beast>? _beasts;
+
+  /// <summary>
+  /// The beast list, read from data/bestiary.json once. The classic window and
+  /// the /tm v4 Master's Bestiary panel share it (TMv4 R2).
+  /// </summary>
+  public List<Beast> Beasts => _beasts ??= LoadBeasts();
 
   /// <summary>Zone name to the TerritoryType and Map rows a map link needs.</summary>
   private readonly Dictionary<string, (uint TerritoryId, uint MapId)?> _zones = new(StringComparer.OrdinalIgnoreCase);
 
   protected internal override void OnEnable()
   {
-    _window ??= new BestiaryWindow(this, LoadBeasts());
+    _window ??= new BestiaryWindow(this, Beasts);
     if (!_windowSystem.Windows.Contains(_window)) _windowSystem.AddWindow(_window);
   }
 
