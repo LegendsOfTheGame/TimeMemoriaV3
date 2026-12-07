@@ -1,0 +1,292 @@
+using FFXIVClientStructs.FFXIV.Component.GUI;
+using Lumina.Text.ReadOnly;
+using TimeMemoria.Features.HuntingLog;
+
+namespace TimeMemoria.Windows.Native;
+
+/// <summary>
+/// The Hunting Log in the /tm v4 window: the native home of the classic /hunt
+/// window (TMv4 R2, Haven, 7 Dec 2026). It shows the Hunting Log row of the
+/// Specialities group while the feature is on.
+///
+/// The same content as the classic window: one summary entry per log, the
+/// "Current class only" and "Current zone only" filters, a search, and one row
+/// per monster with a flag button. Not yet here: the gear set click on a
+/// class name in the summary, and sorting by column.
+/// </summary>
+public class HuntingLogPanelNode : TabPanelNode
+{
+  public HuntingLogFeature? Hunting { get; set; }
+
+  private const float LineHeight = 20.0f;
+  private const float Gap = 6.0f;
+  private const int SummaryNodeCount = 24;
+  private const string Separator = "  ·  ";
+
+  private readonly List<TextNode> _summary = [];
+  private readonly TextNode _status;
+  private readonly CheckboxNode _currentBox;
+  private readonly CheckboxNode _zoneBox;
+  private readonly TextInputNode _search;
+  private readonly List<TextNode> _headers = [];
+  private readonly ListNode<HuntTarget, HuntTargetItemNode> _list;
+
+  private bool _currentOnly;
+  private bool _zoneOnly;
+  private string _query = "";
+
+  /// <summary>Read once a second, as the classic window reads it: a read walks up to 120 sheet rows.</summary>
+  private long _readSecond = -1;
+  private List<HuntLogState> _logs = [];
+
+  /// <summary>What the list shows now. The list is set again only when this changes, so it keeps its scroll.</summary>
+  private string _shownKey = "";
+
+  public HuntingLogPanelNode()
+  {
+    for (int i = 0; i < SummaryNodeCount; i++)
+    {
+      TextNode node = Text(AlignmentType.Left);
+      node.TextFlags = TextFlags.None;  // Sized to its text: no ellipsis.
+      node.IsVisible = false;
+      _summary.Add(node);
+    }
+
+    _status = Text(AlignmentType.Left);
+    _status.TextColor = NativeTheme.Dimmed;
+
+    _currentBox = new CheckboxNode
+    {
+      Size = new Vector2(170.0f, 22.0f),
+      String = "Current class only",
+      IsVisible = true,
+      OnChecked = (value) => { _currentOnly = value; Rebuild(); }
+    };
+    _currentBox.AttachNode(this);
+
+    _zoneBox = new CheckboxNode
+    {
+      Size = new Vector2(170.0f, 22.0f),
+      String = "Current zone only",
+      IsVisible = true,
+      OnChecked = (value) => { _zoneOnly = value; Rebuild(); }
+    };
+    _zoneBox.AttachNode(this);
+
+    // No TextTooltip on the input: a tooltip stops a TextInputNode receiving
+    // clicks (kamitoolkit-node-pitfalls).
+    _search = new TextInputNode
+    {
+      Size = new Vector2(240.0f, 28.0f),
+      ShowLimitText = false,
+      PlaceholderString = "Search by class, monster or zone",
+      IsVisible = true,
+      OnInputReceived = (text) => { _query = text.ToString().Trim(); Rebuild(); }
+    };
+    _search.AttachNode(this);
+
+    foreach ((string label, AlignmentType align) in new[]
+             {
+               ("Class", AlignmentType.Left), ("Task", AlignmentType.Left), ("Monster", AlignmentType.Left),
+               ("Kills", AlignmentType.Center), ("Location", AlignmentType.Left), ("Map", AlignmentType.Center)
+             })
+    {
+      TextNode header = Text(align);
+      header.String = label;
+      header.TextColor = NativeTheme.Dimmed;
+      _headers.Add(header);
+    }
+
+    _list = new ListNode<HuntTarget, HuntTargetItemNode>
+    {
+      IsVisible = true,
+      ShowPlaceholderString = false,
+      Options = []
+    };
+    _list.AttachNode(this);
+  }
+
+  private TextNode Text(AlignmentType align)
+  {
+    TextNode node = new()
+    {
+      FontSize = NativeTheme.BodyFontSize,
+      AlignmentType = align,
+      TextColor = NativeTheme.Text,
+      TextFlags = TextFlags.Ellipsis,
+      IsVisible = true
+    };
+    node.AttachNode(this);
+    return node;
+  }
+
+  public override void OnShown()
+  {
+    HuntTargetItemNode.Hunting = Hunting;
+    _readSecond = -1;
+    _shownKey = "";
+  }
+
+  public override void Refresh()
+  {
+    long second = Environment.TickCount64 / 1000;
+    if (second == _readSecond) return;
+    _readSecond = second;
+
+    _logs = Hunting is { IsLoggedIn: true } ? Hunting.ReadLogs() : [];
+    Rebuild();
+  }
+
+  private Vector2 _laidOutSize;
+
+  protected override void OnSizeChanged()
+  {
+    base.OnSizeChanged();
+    if (Size == _laidOutSize) return;
+    _laidOutSize = Size;
+    _shownKey = "";
+    Rebuild();
+  }
+
+  /// <summary>Lays out the summary, the filters and the list, and fills the list when its rows changed.</summary>
+  private void Rebuild()
+  {
+    if (Width <= 0) return;
+
+    float y = PlaceSummary();
+
+    // The filters and the search on one row, as in the classic window.
+    _currentBox.Position = new Vector2(0.0f, y);
+    _zoneBox.Position = new Vector2(_currentBox.Width + Gap, y);
+    float searchLeft = _zoneBox.X + _zoneBox.Width + Gap;
+    _search.Position = new Vector2(searchLeft, y - 3.0f);
+    _search.Size = new Vector2(Math.Max(160.0f, Width - searchLeft), 28.0f);
+    y += 30.0f;
+
+    List<HuntTarget> rows = Rows();
+    string? empty = EmptyText(rows);
+
+    _status.IsVisible = empty is not null;
+    if (empty is not null)
+    {
+      _status.String = empty;
+      _status.Position = new Vector2(8.0f, y);
+      _status.Size = new Vector2(Width - 16.0f, LineHeight);
+    }
+
+    var c = HuntTargetItemNode.Columns(Width);
+    float[] lefts = [c.Class, c.Task, c.Monster, c.Kills, c.Location, c.Flag - 8.0f];
+    float[] widths =
+    [
+      HuntTargetItemNode.ClassWidth, HuntTargetItemNode.TaskWidth, HuntTargetItemNode.MonsterWidth,
+      HuntTargetItemNode.KillsWidth, c.Flag - c.Location - 8.0f, HuntTargetItemNode.FlagWidth + 16.0f
+    ];
+    for (int i = 0; i < _headers.Count; i++)
+    {
+      _headers[i].Position = new Vector2(lefts[i], y);
+      _headers[i].Size = new Vector2(widths[i], LineHeight);
+      _headers[i].IsVisible = empty is null;
+    }
+
+    y += LineHeight + 2.0f;
+
+    // A new size makes the ListNode dispose and build all its rows. Two of
+    // those in one click crashed the game (crash 6 Dec 2026 21:53 local:
+    // CountCollisionNodes on a freed row). So the list is placed under a
+    // summary area of fixed height, and resized only when the panel resizes.
+    Vector2 listPosition = new(0.0f, y);
+    Vector2 listSize = new(Width, Math.Max(LineHeight, Height - y));
+    if (_list.Position != listPosition) _list.Position = listPosition;
+    if (_list.Size != listSize) _list.Size = listSize;
+    _list.IsVisible = empty is null;
+
+    string key = string.Join(";", rows.Select((t) => $"{t.Log.ClassId}:{t.TaskOrder}:{t.Monster}:{t.Killed}:{t.Log.IsCurrent}"));
+    if (key == _shownKey) return;
+    _shownKey = key;
+    _list.Options = rows;
+  }
+
+  /// <summary>
+  /// One entry per log, "Gladiator: rank 2 of 5, 8/10", wrapped onto as many
+  /// lines as the width needs. The current class is green. Returns the y under it.
+  /// </summary>
+  private float PlaceSummary()
+  {
+    float x = 0.0f;
+    float y = 0.0f;
+    int used = 0;
+
+    for (int i = 0; i < _logs.Count && used < _summary.Count; i++)
+    {
+      HuntLogState log = _logs[i];
+      string name = Hunting?.ShortName(log) ?? log.Name;
+      string text = log.IsComplete
+        ? $"{name}: complete"
+        : $"{name}: rank {log.Rank + 1} of {log.RankCount}, {log.TasksDone}/{log.TasksInRank}";
+      if (i < _logs.Count - 1) text += Separator;
+
+      TextNode node = _summary[used++];
+      node.String = text;
+      node.TextColor = log.IsCurrent ? HuntTargetItemNode.CurrentColour : NativeTheme.Text;
+      // Padding: the measured width was a little short, and the end was cut (seen 7 Dec 2026).
+      float width = node.GetTextDrawSize(new ReadOnlySeString(text)).X + 12.0f;
+
+      if (x > 0.0f && x + width > Width)
+      {
+        x = 0.0f;
+        y += LineHeight;
+      }
+
+      node.Position = new Vector2(x, y);
+      node.Size = new Vector2(width, LineHeight);
+      node.IsVisible = true;
+      x += width;
+    }
+
+    for (int i = used; i < _summary.Count; i++) _summary[i].IsVisible = false;
+
+    // Fixed, so the list under it does not move when the logs are read (see Rebuild).
+    return SummaryLines * LineHeight + Gap;
+  }
+
+  /// <summary>The summary area: four lines hold every class with the short names.</summary>
+  private const int SummaryLines = 4;
+
+  private List<HuntTarget> Rows()
+  {
+    if (Hunting is null) return [];
+
+    List<HuntTarget> rows = [.. _logs
+      .Where((l) => !_currentOnly || l.IsCurrent)
+      .SelectMany((l) => l.Needed)
+      .Where((t) => !_zoneOnly || Hunting.IsInCurrentZone(t))
+      .Where(Matches)];
+
+    rows.Sort((a, b) => a.Log.Order != b.Log.Order
+      ? a.Log.Order.CompareTo(b.Log.Order)
+      : a.TaskOrder.CompareTo(b.TaskOrder));
+    return rows;
+  }
+
+  private bool Matches(HuntTarget target)
+  {
+    if (_query.Length == 0 || Hunting is null) return true;
+    // The full names and the short names ("Conjurer", "CNJ/WHM", "CNJ 32") all match.
+    return target.Log.Name.Contains(_query, StringComparison.OrdinalIgnoreCase)
+      || Hunting.ShortName(target.Log).Contains(_query, StringComparison.OrdinalIgnoreCase)
+      || target.Task.Contains(_query, StringComparison.OrdinalIgnoreCase)
+      || Hunting.ShortTask(target).Contains(_query, StringComparison.OrdinalIgnoreCase)
+      || target.Monster.Contains(_query, StringComparison.OrdinalIgnoreCase)
+      || target.Locations.Any((l) => Hunting.Describe(l).Contains(_query, StringComparison.OrdinalIgnoreCase));
+  }
+
+  /// <summary>The text in place of the list, with the same words as the classic window. Null when there are rows.</summary>
+  private string? EmptyText(List<HuntTarget> rows)
+  {
+    if (Hunting is not { IsLoggedIn: true }) return "Log in to a character to see its Hunting Log.";
+    if (_logs.Count == 0) return "The Hunting Log is not loaded yet.";
+    if (rows.Count > 0) return null;
+    if (_logs.All((l) => l.IsComplete)) return "Every Hunting Log on this character is complete.";
+    return _zoneOnly && _query.Length == 0 ? "No monster you still need is in this zone." : "No monster matches.";
+  }
+}

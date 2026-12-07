@@ -50,6 +50,52 @@ public unsafe class HuntingLogFeature(ILogger _logger, WindowSystem _windowSyste
 
   /// <summary>TerritoryType id to its display name, filled on first use.</summary>
   private readonly Dictionary<uint, string> _placeNames = [];
+  private readonly Dictionary<uint, string> _shortNames = [];
+
+  /// <summary>
+  /// The class and its jobs by the game's abbreviations, "GLD/PLD" or
+  /// "ACN/SMN/SCH", for the native pane (Haven, 7 Dec 2026). A Grand Company
+  /// log keeps its name.
+  /// </summary>
+  /// <summary>
+  /// The task with the class abbreviation, "CNJ 32" for "Conjurer 32" (Haven,
+  /// 7 Dec 2026). A Grand Company task keeps its name.
+  /// </summary>
+  public string ShortTask(HuntTarget target)
+  {
+    HuntLogState log = target.Log;
+    if (log.ClassId == 0 || !target.Task.StartsWith(log.Name, StringComparison.Ordinal)) return target.Task;
+
+    string abbreviation = _dataManager.GetExcelSheet<ClassJob>().GetRowOrDefault(log.ClassId)?.Abbreviation.ToString() ?? "";
+    return abbreviation.Length == 0 ? target.Task : abbreviation + target.Task[log.Name.Length..];
+  }
+
+  /// <summary>
+  /// The class abbreviation only, "MRD", for the rows of the native pane, where
+  /// the space goes to the location (Haven, 7 Dec 2026). "GC" for a Grand
+  /// Company log: its task already has the company name.
+  /// </summary>
+  public string ClassAbbreviation(HuntLogState log)
+    => log.ClassId == 0 ? "GC"
+      : _dataManager.GetExcelSheet<ClassJob>().GetRowOrDefault(log.ClassId)?.Abbreviation.ToString() is { Length: > 0 } a ? a
+      : log.Name;
+
+  public string ShortName(HuntLogState log)
+  {
+    if (log.ClassId == 0) return log.Name;
+    if (_shortNames.TryGetValue(log.ClassId, out string? cached)) return cached;
+
+    var jobs = _dataManager.GetExcelSheet<ClassJob>();
+    List<string> names = [jobs.GetRowOrDefault(log.ClassId)?.Abbreviation.ToString() ?? log.Name];
+    names.AddRange(jobs
+      .Where((job) => job.RowId != log.ClassId && job.ClassJobParent.RowId == log.ClassId)
+      .OrderBy((job) => job.RowId)
+      .Select((job) => job.Abbreviation.ToString()));
+
+    string name = string.Join("/", names.Where((n) => n.Length > 0));
+    _shortNames[log.ClassId] = name;
+    return name;
+  }
 
   /// <summary>
   /// The job from the last ClassJobChanged event, as Hunty does it. Haven saw

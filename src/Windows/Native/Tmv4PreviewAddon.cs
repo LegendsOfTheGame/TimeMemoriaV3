@@ -383,6 +383,20 @@ public unsafe class Tmv4PreviewAddon : NativeAddon
     };
     _featureOpen.AttachNode(_pane);
 
+    // The native homes of the feature windows (TMv4 R2). A feature row shows
+    // its panel when it has one, else the description and the Open button.
+    foreach (Feature feature in Features.Features)
+    {
+      TabPanelNode? panel = feature switch
+      {
+        Features.HuntingLog.HuntingLogFeature hunting => new HuntingLogPanelNode { Hunting = hunting, IsVisible = false },
+        _ => null
+      };
+      if (panel is null) continue;
+      panel.AttachNode(_pane);
+      _featurePanels[feature.Key] = panel;
+    }
+
     for (int i = 0; i < HuntLines; i++)
       _huntLines.Add(Text(Vector2.Zero, new Vector2(rightWidth - 40.0f, 22.0f), "",
         FontType.Axis, NativeTheme.BodyFontSize, AlignmentType.Left));
@@ -632,6 +646,9 @@ public unsafe class Tmv4PreviewAddon : NativeAddon
   /// <summary>Opens the selected feature's window, or the setup wizard from the "no features" row.</summary>
   private TextButtonNode? _featureOpen;
 
+  /// <summary>The native panel of a feature, by feature key (TMv4 R2). Only the Hunting Log has one so far.</summary>
+  private readonly Dictionary<string, TabPanelNode> _featurePanels = [];
+
   /// <summary>
   /// Puts one row per enabled feature in the Specialities group, or the "no
   /// features" row. Returns false when the same features are on as last time.
@@ -677,6 +694,13 @@ public unsafe class Tmv4PreviewAddon : NativeAddon
   /// </summary>
   private void ShowSpeciality()
   {
+    if (_featureOfRow.TryGetValue(_selected!, out Feature? withPanel) && withPanel.IsEnabled
+        && _featurePanels.TryGetValue(withPanel.Key, out TabPanelNode? panel))
+    {
+      ShowPanel(panel);
+      return;
+    }
+
     float y = PlaceSummary(withTabs: false);
     _filterTabs!.IsVisible = false;
     _list!.IsVisible = false;
@@ -1091,6 +1115,7 @@ public unsafe class Tmv4PreviewAddon : NativeAddon
     foreach ((TextNode text, TextButtonNode wiki) in _dutyRows) text.IsVisible = wiki.IsVisible = false;
     if (_overview is not null) _overview.IsVisible = false;
     foreach (TabPanelNode panel in _panels.Values) panel.IsVisible = false;
+    foreach (TabPanelNode panel in _featurePanels.Values) panel.IsVisible = false;
     _shownPanel = null;
     if (_bonusText is not null) _bonusText.IsVisible = false;
     if (_gearList is not null) _gearList.IsVisible = false;
@@ -1429,6 +1454,8 @@ public unsafe class Tmv4PreviewAddon : NativeAddon
     _dutyRows.Clear();
     _notCounted.Clear();
     _panels.Clear();
+    _featurePanels.Clear();
+    HuntTargetItemNode.Hunting = null;
     _shownPanel = null;
     _sections = [];
     _bonusSection = null;
