@@ -48,6 +48,7 @@ public unsafe class Tmv4PreviewAddon : NativeAddon
 
   // For the Active Bonuses group (P17).
   public required IFoodService Food { get; init; }
+  public required IGearRewardService GearRewards { get; init; }
   public required IActiveBonusService Bonuses { get; init; }
   public required IRestedService Rested { get; init; }
 
@@ -571,7 +572,8 @@ public unsafe class Tmv4PreviewAddon : NativeAddon
     // also lists the food in the bags, so it has something to show when the
     // player is not fed. The other rows follow the status bar.
     _bonusSection = new TreeListSection<QuestData> { Header = "Active Bonuses" };
-    AddPanel(_bonusSection, "Food", new BonusesPanelNode { Food = Food, IsVisible = false });
+    AddPanel(_bonusSection, "Food", new BonusesPanelNode { Food = Food, Gear = GearRewards, ShowQuestFood = true, IsVisible = false });
+    _foodRow = _bonusSection.Entries[^1];
     // Rested EXP is a pool, not a status, so its row shows always, also at 0 (Haven, 6 Dec 2026).
     AddPanel(_bonusSection, "Rested EXP", new RestedPanelNode { Rested = Rested, IsVisible = false });
     _restedRow = _bonusSection.Entries[^1];
@@ -1040,6 +1042,32 @@ public unsafe class Tmv4PreviewAddon : NativeAddon
   /// <summary>The Rested EXP row, which shows the pool as a percentage of a full bar.</summary>
   private QuestData? _restedRow;
 
+  /// <summary>The Food row, which the turn-in eye opens.</summary>
+  private QuestData? _foodRow;
+
+  /// <summary>Set by <see cref="ShowFood"/>; the next update selects the Food row.</summary>
+  private bool _openAtFood;
+
+  /// <summary>
+  /// Opens the window at the Food row: the native home of /tm food (TMv4 R2).
+  /// The eye on the quest turn-in window calls it. The row is selected on the
+  /// next update, so it works whether the window was open or not.
+  /// </summary>
+  public void ShowFood()
+  {
+    _openAtFood = true;
+    Open();
+  }
+
+  private void SelectFoodRow()
+  {
+    _openAtFood = false;
+    if (_foodRow is null || _tree is null) return;
+
+    _tree.SelectedItem = _foodRow;
+    OnRowSelected(_foodRow);
+  }
+
   /// <summary>
   /// The count and percentage columns of rows that have no quest total. The
   /// tallies go in the count column, so they line up with "13/16" (Haven,
@@ -1164,12 +1192,8 @@ public unsafe class Tmv4PreviewAddon : NativeAddon
     return string.Join("  /  ", parts);
   }
 
-  /// <summary>
-  /// The groups of this window, in order. Settings and the setup wizard list
-  /// them for <see cref="Configuration.OpenGroupsOnLoad"/>. Keep in step with BuildSections.
-  /// </summary>
-  public static readonly string[] GroupNames =
-    ["Expansions", "Categories", "Achievements", "Active Bonuses", "Updates", "Character", "Specialities", "Plugin"];
+  /// <inheritdoc cref="Configuration.MainWindowGroups"/>
+  public static string[] GroupNames => Configuration.MainWindowGroups;
 
   /// <summary>
   /// Only the groups chosen in Settings or the setup wizard are open when the
@@ -1549,7 +1573,11 @@ public unsafe class Tmv4PreviewAddon : NativeAddon
     if (_query.Length > 0 && _search is not null && _search.String.IsEmpty)
       OnSearchChanged(_search.String);
 
-    if (_pendingDrill is { } area)
+    if (_openAtFood)
+    {
+      SelectFoodRow();
+    }
+    else if (_pendingDrill is { } area)
     {
       _pendingDrill = null;
       _drill.Add(area);
@@ -1618,6 +1646,7 @@ public unsafe class Tmv4PreviewAddon : NativeAddon
     _bonusOf.Clear();
     _bonusKey = "";
     _restedRow = null;
+    _foodRow = null;
     CategoryTreeItemNode.FiguresOf = null;
     _bonusText = null;
     _gearList = null;

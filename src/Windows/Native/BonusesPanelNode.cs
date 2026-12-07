@@ -33,7 +33,7 @@ public class BonusesPanelNode : TabPanelNode
   /// pool sits at 48 for similarly variable content; this follows the same
   /// margin with room for the extra split.
   /// </summary>
-  private const int MaxRows = 80;
+  private const int MaxRows = 120;
 
   /// <summary>
   /// The game's own role icons, from its glyph font (Dalamud's BitmapFontIcon;
@@ -51,6 +51,24 @@ public class BonusesPanelNode : TabPanelNode
   };
 
   public required IFoodService Food { get; init; }
+
+  /// <summary>
+  /// The gear on the open quest turn-in, against what is worn. Optional: the
+  /// /tm v4 Food row sets it (TMv4 R2, the native home of /tm food), the
+  /// classic native Bonuses tab does not.
+  /// </summary>
+  public IGearRewardService? Gear { get; init; }
+
+  /// <summary>Show the food that accepted quests give, as /tm food does. Off in the classic Bonuses tab.</summary>
+  public bool ShowQuestFood { get; init; }
+
+  /// <summary>
+  /// Read once a second, not on every Refresh: the quest food walks the journal
+  /// and the Quest sheet, and /tm food read it at the same rate.
+  /// </summary>
+  private IReadOnlyList<GearOption> _gearOptions = [];
+  private IReadOnlyList<QuestFood> _questFood = [];
+  private long _extrasSecond = -1;
 
   private readonly ScrollingNode<VerticalListNode> _scroll;
   private readonly List<(HorizontalListNode Container, TextNode Label, TextNode Value)> _rows = [];
@@ -131,6 +149,18 @@ public class BonusesPanelNode : TabPanelNode
     _headingDrawn = false;
     _relayout = false;
 
+    long second = Environment.TickCount64 / 1000;
+    if (second != _extrasSecond)
+    {
+      _extrasSecond = second;
+      _gearOptions = Gear?.Read() ?? [];
+      _questFood = ShowQuestFood ? Food.FromAcceptedQuests() : [];
+    }
+
+    // First while a turn-in with gear options is open: that is what the eye on
+    // the turn-in window was clicked for.
+    DrawGear(ref row);
+
     SetHeading(ref row, "Food");
 
     if (reading.WellFed)
@@ -179,6 +209,8 @@ public class BonusesPanelNode : TabPanelNode
       }
     }
 
+    if (ShowQuestFood) DrawQuestFood(ref row);
+
     int used = row;
 
     for (; row < _rows.Count; row++)
@@ -199,6 +231,64 @@ public class BonusesPanelNode : TabPanelNode
       _scroll.ContentNode.UpdateLayout();
       _scroll.UpdateLayout();
     }
+  }
+
+  /// <summary>
+  /// The gear on the open quest turn-in, against what is worn, as /tm food
+  /// shows it. Nothing when no turn-in with gear options is open. Three rows an
+  /// option: the name and the summary, the stat changes, the piece it replaces.
+  /// "Most improved" is in the text, so it does not rest on colour.
+  /// </summary>
+  private void DrawGear(ref int row)
+  {
+    if (_gearOptions.Count == 0) return;
+
+    SetHeading(ref row, "Gear options");
+
+    foreach (GearOption option in _gearOptions)
+    {
+      if (option.Note is not null)
+      {
+        Set(ref row, option.Name, option.Note, tooltip: option.Name);
+        continue;
+      }
+
+      string summary = $"Improves {option.Improved} of {option.Counted} bonuses, {option.Total:+0;-0;0} total";
+      Set(ref row, option.Name, option.Marked ? $"Most improved · {summary}" : summary, tooltip: option.Name);
+      if (option.Changes.Count > 0) Set(ref row, "", string.Join(", ", option.Changes));
+      Set(ref row, "", $"Replaces {option.Replaces}");
+    }
+  }
+
+  /// <summary>
+  /// The food that accepted quests give, and the role each meal suits, so a
+  /// choice reward can be picked with the role in view. Read from the journal
+  /// and the Quest sheet; the game's own quest windows are not touched.
+  /// </summary>
+  private void DrawQuestFood(ref int row)
+  {
+    SetHeading(ref row, "From accepted quests");
+
+    if (_questFood.Count == 0)
+    {
+      Set(ref row, "", "No accepted quest gives food.");
+      return;
+    }
+
+    foreach (QuestFood quest in _questFood)
+    {
+      Set(ref row, quest.QuestName, "", tooltip: quest.QuestName);
+
+      foreach (QuestFoodItem meal in quest.Fixed) QuestMeal(ref row, meal, "reward");
+      foreach (QuestFoodItem meal in quest.Choice) QuestMeal(ref row, meal, "choice: pick one");
+    }
+  }
+
+  private void QuestMeal(ref int row, QuestFoodItem meal, string kind)
+  {
+    string name = $"  {meal.Quantity}x {meal.Name}{(meal.HighQuality ? " (HQ)" : "")}";
+    if (meal.Role.Length == 0) Set(ref row, name, $"No role · {kind}", tooltip: name.Trim());
+    else Set(ref row, name, kind, role: meal.Role, tooltip: name.Trim());
   }
 
   private static string PursuitName(FoodPursuit pursuit) => pursuit switch

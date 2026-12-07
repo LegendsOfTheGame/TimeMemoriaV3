@@ -44,6 +44,9 @@ public interface INativeUiService : IAsyncDisposable
 
   /// <summary>Debug builds only: the TMv4 layout preview (/tm v4).</summary>
   void ToggleV4Preview();
+
+  /// <summary>Debug builds only: /tm v4 at the Food row, as the turn-in eye opens it (/tm food4).</summary>
+  void ShowV4Food();
 #endif
 }
 
@@ -93,7 +96,12 @@ public class NativeUiService(ILogger _logger, IClassJobProgressService _classJob
 
   private Tmv4PreviewAddon? _v4Preview;
 
-  public void ToggleV4Preview()
+  public void ToggleV4Preview() => V4Preview().Toggle();
+
+  /// <summary>The turn-in eye in Debug builds: /tm v4 at the Food row, the native home of /tm food (TMv4 R2).</summary>
+  public void ShowV4Food() => V4Preview().ShowFood();
+
+  private Tmv4PreviewAddon V4Preview()
   {
     _v4Preview ??= new Tmv4PreviewAddon
     {
@@ -121,6 +129,7 @@ public class NativeUiService(ILogger _logger, IClassJobProgressService _classJob
       Features = _features,
       Toc = _toc,
       Food = _food,
+      GearRewards = _gearRewards,
       Bonuses = _bonuses,
       Rested = _rested,
       DataDirectory = Path.Combine(_pluginInterface.AssemblyLocation.Directory!.FullName, "data"),
@@ -133,7 +142,7 @@ public class NativeUiService(ILogger _logger, IClassJobProgressService _classJob
         Path.Combine(_pluginInterface.AssemblyLocation.Directory!.FullName, "data"))
     };
 
-    _v4Preview.Toggle();
+    return _v4Preview;
   }
 #endif
 
@@ -187,7 +196,15 @@ public class NativeUiService(ILogger _logger, IClassJobProgressService _classJob
     };
 
     // AddonController must be enabled on the main thread; Create may not be on it.
-    _turnInEye = new TurnInFoodEye(_configuration, _food, _gearRewards, _foodWindow);
+#if DEBUG
+    _turnInEye = new TurnInFoodEye(_configuration, _food, _gearRewards, ShowV4Food);
+#else
+    _turnInEye = new TurnInFoodEye(_configuration, _food, _gearRewards, () =>
+    {
+      _foodWindow.IsOpen = true;
+      _foodWindow.BringToFront();
+    });
+#endif
     _framework.RunOnFrameworkThread(_turnInEye.Enable);
 
     SettingsPanelNode.OpenWizard = () => OpenFeatureWizard();

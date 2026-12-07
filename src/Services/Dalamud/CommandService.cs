@@ -210,6 +210,12 @@ public class CommandService(ILogger _logger, IDataService _dataService, IWindowS
       case "v4":
         _nativeUi.ToggleV4Preview();
         break;
+
+      // Debug builds only: /tm v4 at the Food row, the same call the turn-in
+      // eye makes, to test the row without a quest to turn in (Haven, 7 Dec 2026).
+      case "food4":
+        _nativeUi.ShowV4Food();
+        break;
 #endif
 
       case "reset":
