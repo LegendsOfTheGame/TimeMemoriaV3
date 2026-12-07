@@ -240,6 +240,7 @@ public unsafe class Tmv4PreviewAddon : NativeAddon
       OnOptionSelected = OnRowSelected
     };
     _tree.AttachNode(leftSection);
+    CloseGroupsOnLoad();
 
     if (OnSwapRequested is { } swap)
       AddNode(TitleBarButton.Gear(WindowNode, Size.X, "At-a-glance window (/tmmini)", swap));
@@ -1029,6 +1030,41 @@ public unsafe class Tmv4PreviewAddon : NativeAddon
 
     _selected = node;
     ShowDetail();
+  }
+
+  /// <summary>
+  /// The groups of this window, in order. Settings and the setup wizard list
+  /// them for <see cref="Configuration.OpenGroupsOnLoad"/>. Keep in step with BuildSections.
+  /// </summary>
+  public static readonly string[] GroupNames =
+    ["Expansions", "Categories", "Achievements", "Active Bonuses", "Updates", "Character", "Specialities", "Plugin"];
+
+  /// <summary>
+  /// Only the groups chosen in Settings or the setup wizard are open when the
+  /// window opens; by default only Expansions (Haven, 7 Dec 2026: "so we dont
+  /// have every single one open on load"). The player opens the others with
+  /// their headers. That does not change the setting.
+  ///
+  /// KamiToolKit is a submodule and NestableTreeListNode has no public way to
+  /// set a group closed. It keeps the closed groups in the private list
+  /// CollapsedEntries, keyed by the group path (the header, for a top-level
+  /// group). If a KamiToolKit update removes that list, all groups open, as before.
+  /// </summary>
+  private void CloseGroupsOnLoad()
+  {
+    if (_tree is null) return;
+
+    var property = _tree.GetType().GetProperty("CollapsedEntries",
+      System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+    if (property?.GetValue(_tree) is not List<ReadOnlySeString> closed) return;
+
+    foreach (TreeListSection<QuestData> section in _sections)
+    {
+      if (Config.IsGroupOpenOnLoad(section.Header.ToString())) closed.Remove(section.Header);
+      else if (!closed.Contains(section.Header)) closed.Add(section.Header);
+    }
+
+    _tree.Sections = _sections;
   }
 
   private void OnSearchChanged(ReadOnlySeString input)

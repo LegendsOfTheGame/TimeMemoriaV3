@@ -106,6 +106,38 @@ public class Configuration : IPluginConfiguration
   /// </summary>
   public HashSet<string> KnownFeatures { get; set; } = [];
 
+  /// <summary>
+  /// The groups of the /tm v4 window that are open when it opens (Haven,
+  /// 7 Dec 2026). Used only when <see cref="OpenGroupsChosen"/> is true; until
+  /// then only "Expansions" opens. The set starts empty and the default is in
+  /// <see cref="IsGroupOpenOnLoad"/>: a default value in the set would come back
+  /// on every load, because the config loader adds saved values to it.
+  /// </summary>
+  public HashSet<string> OpenGroupsOnLoad { get; set; } = [];
+
+  /// <inheritdoc cref="OpenGroupsOnLoad"/>
+  public bool OpenGroupsChosen { get; set; } = false;
+
+  /// <summary>The group that opens when the player has not chosen.</summary>
+  public const string DefaultOpenGroup = "Expansions";
+
+  public bool IsGroupOpenOnLoad(string group)
+    => OpenGroupsChosen ? OpenGroupsOnLoad.Contains(group) : group == DefaultOpenGroup;
+
+  /// <summary>The Settings and setup wizard checkboxes both write through this.</summary>
+  public void SetGroupOpenOnLoad(string group, bool open)
+  {
+    if (!OpenGroupsChosen)
+    {
+      OpenGroupsOnLoad = [DefaultOpenGroup];
+      OpenGroupsChosen = true;
+    }
+
+    if (open) OpenGroupsOnLoad.Add(group);
+    else OpenGroupsOnLoad.Remove(group);
+    Save();
+  }
+
 
   /// <summary>
   /// The eye button on the quest turn-in window that opens /tm food, for

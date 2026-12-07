@@ -26,6 +26,7 @@ public unsafe class FeatureWizardAddon : NativeAddon
   public string? StartPage { get; set; }
 
   private const string WelcomePage = "Welcome";
+  private const string MainWindowPage = "Main window";
   private const string DonePage = "Done";
   private const float ListWidth = 200.0f;
   private const float ButtonWidth = 100.0f;
@@ -40,6 +41,9 @@ public unsafe class FeatureWizardAddon : NativeAddon
   private TextNode? _body;
   private TextNode? _commands;
   private CheckboxNode? _switch;
+
+  /// <summary>The Main window page: one checkbox per group of /tm v4 (Haven, 7 Dec 2026).</summary>
+  private readonly List<(string Group, CheckboxNode Box)> _groupBoxes = [];
   private TextButtonNode? _back;
   private TextButtonNode? _next;
   private string _page = WelcomePage;
@@ -51,6 +55,7 @@ public unsafe class FeatureWizardAddon : NativeAddon
     _pages.Clear();
     _featureOf.Clear();
     _pages.Add(WelcomePage);
+    _pages.Add(MainWindowPage);
     foreach (Feature feature in Features.Features)
     {
       _pages.Add(feature.DisplayName);
@@ -94,6 +99,25 @@ public unsafe class FeatureWizardAddon : NativeAddon
       }
     };
     AddNode(_switch);
+
+    // The Main window page: the groups in two columns, under its text.
+    _groupBoxes.Clear();
+    float columnWidth = rightWidth / 2.0f;
+    int perColumn = (Tmv4PreviewAddon.GroupNames.Length + 1) / 2;
+    for (int i = 0; i < Tmv4PreviewAddon.GroupNames.Length; i++)
+    {
+      string group = Tmv4PreviewAddon.GroupNames[i];
+      CheckboxNode box = new()
+      {
+        Position = new Vector2(rightX + (i / perColumn) * columnWidth, start.Y + 150.0f + (i % perColumn) * 28.0f),
+        Size = new Vector2(columnWidth - Gap, 24.0f),
+        String = group,
+        IsVisible = false,
+        OnChecked = (open) => Config.SetGroupOpenOnLoad(group, open)
+      };
+      AddNode(box);
+      _groupBoxes.Add((group, box));
+    }
 
     _commands = Text(new Vector2(rightX, start.Y + 244.0f), new Vector2(rightWidth, 60.0f),
       FontType.Axis, NativeTheme.BodyFontSize, AlignmentType.TopLeft);
@@ -165,7 +189,22 @@ public unsafe class FeatureWizardAddon : NativeAddon
 
     _heading.String = page;
 
-    if (_featureOf.TryGetValue(page, out Feature? feature))
+    bool mainWindow = page == MainWindowPage;
+    foreach ((string group, CheckboxNode box) in _groupBoxes)
+    {
+      box.SetValueSilent(Config.IsGroupOpenOnLoad(group));
+      box.IsVisible = mainWindow;
+    }
+
+    if (mainWindow)
+    {
+      _switch.IsVisible = false;
+      _commands.String = "";
+      _body.String = "Select the groups that are open when the main window (/tm v4) opens. "
+        + "The other groups are closed. You can open them with their headers.\n\n"
+        + "Your choice is saved at once. You can also change it in Settings.";
+    }
+    else if (_featureOf.TryGetValue(page, out Feature? feature))
     {
       _body.String = feature.Description;
       _switch.String = $"Turn on {feature.DisplayName}";
@@ -185,9 +224,9 @@ public unsafe class FeatureWizardAddon : NativeAddon
       _switch.IsVisible = false;
       _commands.String = "";
       _body.String = page == WelcomePage
-        ? "Tales of Milestones has optional features. Each feature adds a window and a command. "
-          + "Turn on the features that you want, and leave the others off.\n\n"
-          + "Each feature has a page in the list on the left. Select Next to go through them in order. "
+        ? "This wizard sets up Tales of Milestones. First, select which groups of the main window are open when it opens. "
+          + "Then turn on the optional features that you want. Each feature adds a window and a command.\n\n"
+          + "Each step has a page in the list on the left. Select Next to go through them in order. "
           + "Your choices are saved at once.\n\n"
           + "You can change them later in Settings, or open this wizard again with /tm setup."
         : "Your choices are saved.\n\n"
@@ -207,6 +246,7 @@ public unsafe class FeatureWizardAddon : NativeAddon
     _list = null;
     _heading = _body = _commands = null;
     _switch = null;
+    _groupBoxes.Clear();
     _back = _next = null;
     base.OnFinalize(addon);
   }

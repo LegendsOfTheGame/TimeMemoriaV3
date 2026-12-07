@@ -38,6 +38,7 @@ public class SettingsPanelNode : TabPanelNode
     init
     {
       _features = value;
+      AddGroupRows();
       AddFeatureRows();
       AddJournalRows();
       AddFooter();
@@ -172,6 +173,26 @@ public class SettingsPanelNode : TabPanelNode
     _useNative = AddCheckbox("Use the native look for /tm",
       (value) => { Config.UseNativeUi = value; Config.Save(); });
 #pragma warning restore CS8602
+  }
+
+  /// <summary>The groups of /tm v4 that are open when it opens. The setup wizard has the same checkboxes.</summary>
+  private readonly List<(string Group, CheckboxNode Box)> _groupRows = [];
+
+  private void AddGroupRows()
+  {
+    _scroll.ContentNode.AddNode(new TextNode
+    {
+      Size = new Vector2(360.0f, 22.0f),
+      FontSize = 14,
+      String = "Groups open when /tm v4 opens",
+      IsVisible = true
+    });
+
+    foreach (string group in Tmv4PreviewAddon.GroupNames)
+    {
+      CheckboxNode box = AddCheckbox(group, (open) => Config.SetGroupOpenOnLoad(group, open));
+      _groupRows.Add((group, box));
+    }
   }
 
   /// <summary>
@@ -403,6 +424,8 @@ public class SettingsPanelNode : TabPanelNode
     Sync(_useNative, Config.UseNativeUi);
     RefreshJournal();
 
+    foreach ((string group, CheckboxNode box) in _groupRows) Sync(box, Config.IsGroupOpenOnLoad(group));
+
     // A feature switched on or off in either window shows or hides its Open
     // button here; the list then closes the gap and the scroll range follows.
     bool relayout = false;
@@ -452,6 +475,9 @@ public class SettingsPanelNode : TabPanelNode
       box.Size = new Vector2(Width - 24.0f, RowHeight);
 
     foreach ((_, CheckboxNode box, _) in _featureRows)
+      box.Size = new Vector2(Width - 24.0f, RowHeight);
+
+    foreach ((_, CheckboxNode box) in _groupRows)
       box.Size = new Vector2(Width - 24.0f, RowHeight);
 
     _resizeHint.Size = new Vector2(Width - 24.0f, 18.0f);
