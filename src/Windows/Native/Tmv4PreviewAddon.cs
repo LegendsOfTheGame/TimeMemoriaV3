@@ -166,6 +166,27 @@ public unsafe class Tmv4PreviewAddon : NativeAddon
   private float _paneBottom;
 
   private QuestData? _selected;
+
+  /// <summary>
+  /// The sub-areas opened under the selected row, top first (Haven, 7 Dec 2026:
+  /// "can't access any of the sub areas"). Empty when the row itself shows.
+  /// </summary>
+  private readonly List<QuestData> _drill = [];
+
+  /// <summary>
+  /// A sub-area clicked in the list. Opened on the next update, not in the click:
+  /// opening it fills the same list again, and that list disposes rows while
+  /// the click is still in one of them.
+  /// </summary>
+  private QuestData? _pendingDrill;
+  private bool _pendingBack;
+
+  private ListNode<QuestData, SubAreaItemNode>? _areaList;
+  private TextButtonNode? _backButton;
+
+  /// <summary>The row or sub-area that the pane shows.</summary>
+  private QuestData? Shown => _drill.Count > 0 ? _drill[^1] : _selected;
+
   private string _query = "";
   private bool _questsTab;
   private int _filter; // 0 All, 1 Done, 2 To Do
@@ -301,6 +322,33 @@ public unsafe class Tmv4PreviewAddon : NativeAddon
     };
     _list.AttachNode(_pane);
 
+    SubAreaItemNode.LabelOf = AreaLabel;
+    _areaList = new ListNode<QuestData, SubAreaItemNode>
+    {
+      Size = new Vector2(rightWidth, BarHeight),
+      IsVisible = false,
+      ShowPlaceholderString = false,
+      Options = [],
+      OnOptionSelected = (area) => _pendingDrill = area
+    };
+    _areaList.AttachNode(_pane);
+
+    _backButton = new TextButtonNode
+    {
+      Position = new Vector2(0.0f, 1.0f),
+      Size = new Vector2(72.0f, BarHeight - 2.0f),
+      String = "Back",
+      // No tooltip: Back hides itself at the top level while the mouse is on
+      // it, so the tooltip never got a mouse-out and stayed (seen in game,
+      // 7 Dec 2026).
+      IsVisible = false,
+      OnClick = () =>
+      {
+        Logger.Debug($"[v4] Back clicked at level {_drill.Count}");
+        _pendingBack = true;
+      }
+    };
+
     for (int i = 0; i < DutyRows; i++)
     {
       int index = i;
@@ -400,6 +448,11 @@ public unsafe class Tmv4PreviewAddon : NativeAddon
     for (int i = 0; i < HuntLines; i++)
       _huntLines.Add(Text(Vector2.Zero, new Vector2(rightWidth - 40.0f, 22.0f), "",
         FontType.Axis, NativeTheme.BodyFontSize, AlignmentType.Left));
+
+    // Attached last, so it is on top. Attached before the feature panels, the
+    // hidden Hunting Log panel at the top-left of the pane took the click and
+    // Back did nothing (seen in game, 7 Dec 2026: no click in the log).
+    _backButton.AttachNode(_pane);
 
     // Opens on Overall rather than an empty pane: there is always something to read.
     _selected = _kinds.Keys.FirstOrDefault();
@@ -1053,7 +1106,62 @@ public unsafe class Tmv4PreviewAddon : NativeAddon
     }
 
     _selected = node;
+    _drill.Clear();
     ShowDetail();
+  }
+
+  /// <summary>
+  /// The visible sub-areas of a row. Under an expansion: its categories. Under
+  /// a category: its sub-areas. Under a Categories row: the same category in
+  /// each expansion.
+  /// </summary>
+  private static List<QuestData> SubAreas(QuestData node)
+    => [.. node.Categories.Where((c) => !c.Hide)];
+
+  /// <summary>
+  /// The name of a sub-area row. A Categories row ("Sidequests") has one
+  /// sub-area per expansion, each also named "Sidequests", so those rows show
+  /// the expansion name.
+  /// </summary>
+  private string AreaLabel(QuestData area)
+  {
+    QuestData? parent = Shown;
+    if (parent is null || area.EnglishTitle != parent.EnglishTitle) return area.Title;
+
+    QuestData? expansion = DataService.QuestData.Categories.FirstOrDefault((e) => e.Categories.Contains(area));
+    return expansion?.Title ?? area.Title;
+  }
+
+  /// <summary>
+  /// The heading spans the pane, except beside the Back button. Over the
+  /// button, the heading text took the click and Back did nothing (seen in
+  /// game, 7 Dec 2026). The size is set only on a change.
+  /// </summary>
+  private void PlaceHeading(bool besideBack)
+  {
+    if (_heading is null) return;
+    float inset = besideBack ? 80.0f : 0.0f;
+    Vector2 position = new(_rightX + inset, 0.0f);
+    Vector2 size = new(_rightWidth - inset * 2.0f, BarHeight);
+    if (_heading.Position != position) _heading.Position = position;
+    if (_heading.Size != size) _heading.Size = size;
+  }
+
+  /// <summary>The heading for a sub-area: the selected row, then each level opened under it.</summary>
+  private string DrillHeading()
+  {
+    if (_selected is null) return "";
+    List<string> parts = [_selected.Title];
+    QuestData parent = _selected;
+    foreach (QuestData area in _drill)
+    {
+      parts.Add(area.EnglishTitle == parent.EnglishTitle
+        ? DataService.QuestData.Categories.FirstOrDefault((e) => e.Categories.Contains(area))?.Title ?? area.Title
+        : area.Title);
+      parent = area;
+    }
+
+    return string.Join("  /  ", parts);
   }
 
   /// <summary>
@@ -1123,6 +1231,9 @@ public unsafe class Tmv4PreviewAddon : NativeAddon
     if (_ownedBox is not null) _ownedBox.IsVisible = false;
     foreach (TextNode header in _gearHeaders) header.IsVisible = false;
     if (_featureOpen is not null) _featureOpen.IsVisible = false;
+    if (_areaList is not null) _areaList.IsVisible = false;
+    if (_backButton is not null) _backButton.IsVisible = false;
+    PlaceHeading(besideBack: false);
 
     RowKind kind = _selected is not null && _kinds.TryGetValue(_selected, out RowKind k) ? k
       : IsBonusRow(_selected) ? RowKind.Bonus
@@ -1175,13 +1286,23 @@ public unsafe class Tmv4PreviewAddon : NativeAddon
       return;
     }
 
-    int done = (int)_selected.NumComplete;
-    int total = (int)_selected.Total;
+    // A sub-area opened from the Progress tab: its own figures and quests, with
+    // a Back button in the heading row.
+    QuestData current = Shown ?? _selected;
+    if (_drill.Count > 0)
+    {
+      _heading.String = DrillHeading();
+      if (_backButton is not null) _backButton.IsVisible = true;
+      PlaceHeading(besideBack: true);
+    }
+
+    int done = (int)current.NumComplete;
+    int total = (int)current.Total;
 
     if (_questsTab)
     {
       List<Types.Quest> quests = [];
-      Collect(_selected, quests, _filter);
+      Collect(current, quests, _filter);
       ShowQuestList(quests, filterVisible: true);
       return;
     }
@@ -1215,8 +1336,28 @@ public unsafe class Tmv4PreviewAddon : NativeAddon
       ? $"Completed {done}      Not yet done {total - done}      {(int)(done * 100f / total)}%"
       : "";
 
+    // A row with sub-areas lists them. A click on one opens it here. The
+    // quests of the whole row stay on the Quests tab.
+    List<QuestData> areas = SubAreas(current);
+    if (areas.Count > 0 && _areaList is not null)
+    {
+      _list.IsVisible = false;
+      _list.Options = [];
+      _listHeading.String = $"Sub-areas — {areas.Count}";
+
+      float top = _list.Position.Y;
+      _areaList.Position = new Vector2(_rightX, top);
+      Vector2 size = new(_rightWidth, _paneBottom - top);
+      if (_areaList.Size != size) _areaList.Size = size;
+      _areaList.Options = areas;
+      _areaList.ClearSelection();
+      _areaList.ResetScroll();
+      _areaList.IsVisible = true;
+      return;
+    }
+
     List<Types.Quest> missing = [];
-    Collect(_selected, missing, 2);
+    Collect(current, missing, 2);
 
     _listHeading.String = missing.Count == 0
       ? "Nothing left. Every quest here is done."
@@ -1408,6 +1549,19 @@ public unsafe class Tmv4PreviewAddon : NativeAddon
     if (_query.Length > 0 && _search is not null && _search.String.IsEmpty)
       OnSearchChanged(_search.String);
 
+    if (_pendingDrill is { } area)
+    {
+      _pendingDrill = null;
+      _drill.Add(area);
+      ShowDetail();
+    }
+    else if (_pendingBack)
+    {
+      _pendingBack = false;
+      if (_drill.Count > 0) _drill.RemoveAt(_drill.Count - 1);
+      ShowDetail();
+    }
+
     long second = Environment.TickCount64 / 1000;
     if (second == _refreshedSecond) return;
 
@@ -1442,6 +1596,7 @@ public unsafe class Tmv4PreviewAddon : NativeAddon
     }
 
     _list?.Update();
+    if (_areaList is { IsVisible: true }) _areaList.Update();
     _tree?.Update();
     if (_overview is { IsVisible: true }) _overview.Refresh();
     _shownPanel?.Refresh();
@@ -1484,6 +1639,12 @@ public unsafe class Tmv4PreviewAddon : NativeAddon
     _heading = _bigCount = _summary = _listHeading = null;
     _detailTabs = _filterTabs = null;
     _list = null;
+    _areaList = null;
+    _backButton = null;
+    _drill.Clear();
+    _pendingDrill = null;
+    _pendingBack = false;
+    SubAreaItemNode.LabelOf = null;
 
     base.OnFinalize(addon);
   }
