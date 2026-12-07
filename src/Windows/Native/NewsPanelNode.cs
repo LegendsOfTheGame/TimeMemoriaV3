@@ -382,11 +382,20 @@ public class NewsPanelNode : TabPanelNode
   {
     if (!Alone) SetHeading(ref row, "What's New");
 
-    List<NewQuest> additions = FilterAvailable(Snapshot.Additions);
+    List<NewQuest> added = FilterAvailable(Snapshot.Additions);
 
-    SetWide(ref row, additions.Count == 0
+    // Only the quests still to do (Haven, 7 Dec 2026: "If we have completed a
+    // quest it shouldnt be in this list"). The first line still counts every
+    // new quest, so the done ones are not lost from view. Read live: the record
+    // says when a quest appeared, not whether you have since finished it.
+    List<NewQuest> additions = [.. added.Where((q) => !QuestManager.IsQuestComplete(q.Id))];
+    int done = added.Count - additions.Count;
+
+    SetWide(ref row, added.Count == 0
       ? $"Nothing new since {Snapshot.BaselineDate} — baseline {Snapshot.KnownQuests} quests, build {Snapshot.GameVersion}"
-      : $"{additions.Count} quest{(additions.Count == 1 ? "" : "s")} added since {Snapshot.BaselineDate}");
+      : additions.Count == 0
+        ? $"{added.Count} quest{(added.Count == 1 ? "" : "s")} added since {Snapshot.BaselineDate}. You have done all of them."
+        : $"{added.Count} quest{(added.Count == 1 ? "" : "s")} added since {Snapshot.BaselineDate}. {done} done, {additions.Count} still to do.");
 
     // Seasonal quests not yet available are filtered out above by
     // SeasonalAvailability -- see FilterAvailable. This covers what that gate
@@ -401,11 +410,7 @@ public class NewsPanelNode : TabPanelNode
     // — overflow draws rather than truncating, so a collision is silent.
     foreach (NewQuest quest in additions.Take(MaxQuestsListed))
     {
-      // A check for a quest already done. This was a grey title, which said it in
-      // colour alone and fell below 4.5:1 on light themes. Read live rather than
-      // stored: the record says when a quest appeared, not whether you have
-      // since finished it.
-      SetWide(ref row, $"  {(QuestManager.IsQuestComplete(quest.Id) ? "✓ " : "")}{quest.Title}");
+      SetWide(ref row, $"  {quest.Title}");
 
       // "patch unknown" is not a failure state to hide. quest-patches.json is
       // fetched from Garland Tools after the fact, so a quest is genuinely
