@@ -158,12 +158,14 @@ public class HuntingLogPanelNode : TabPanelNode
 
     float y = PlaceSummary();
 
-    // The filters and the search on one row, as in the classic window.
-    _currentBox.Position = new Vector2(0.0f, y);
-    _zoneBox.Position = new Vector2(_currentBox.Width + Gap, y);
-    float searchLeft = _zoneBox.X + _zoneBox.Width + Gap;
-    _search.Position = new Vector2(searchLeft, y - 3.0f);
-    _search.Size = new Vector2(Math.Max(160.0f, Width - searchLeft), 28.0f);
+    // The filters and the search on one row, as in the classic window. Set
+    // only when they change: Rebuild runs on each typed letter, and a new
+    // position or size on the search box while it had focus hid the typed
+    // text (seen in game, 7 Dec 2026: the filter worked, the box stayed empty).
+    Move(_currentBox, new Vector2(0.0f, y), _currentBox.Size);
+    Move(_zoneBox, new Vector2(_currentBox.Width + Gap, y), _zoneBox.Size);
+    float searchLeft = _currentBox.Width + Gap + _zoneBox.Width + Gap;
+    Move(_search, new Vector2(searchLeft, y - 3.0f), new Vector2(Math.Max(160.0f, Width - searchLeft), 28.0f));
     y += 30.0f;
 
     List<HuntTarget> rows = Rows();
@@ -197,16 +199,20 @@ public class HuntingLogPanelNode : TabPanelNode
     // those in one click crashed the game (crash 6 Dec 2026 21:53 local:
     // CountCollisionNodes on a freed row). So the list is placed under a
     // summary area of fixed height, and resized only when the panel resizes.
-    Vector2 listPosition = new(0.0f, y);
-    Vector2 listSize = new(Width, Math.Max(LineHeight, Height - y));
-    if (_list.Position != listPosition) _list.Position = listPosition;
-    if (_list.Size != listSize) _list.Size = listSize;
+    Move(_list, new Vector2(0.0f, y), new Vector2(Width, Math.Max(LineHeight, Height - y)));
     _list.IsVisible = empty is null;
 
     string key = string.Join(";", rows.Select((t) => $"{t.Log.ClassId}:{t.TaskOrder}:{t.Monster}:{t.Killed}:{t.Log.IsCurrent}"));
     if (key == _shownKey) return;
     _shownKey = key;
     _list.Options = rows;
+  }
+
+  /// <summary>Sets a position and a size only when they differ from the current ones.</summary>
+  private static void Move(NodeBase node, Vector2 position, Vector2 size)
+  {
+    if (node.Position != position) node.Position = position;
+    if (node.Size != size) node.Size = size;
   }
 
   /// <summary>
