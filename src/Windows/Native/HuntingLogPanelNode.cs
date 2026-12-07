@@ -13,7 +13,7 @@ namespace TimeMemoria.Windows.Native;
 /// The same content as the classic window: one summary entry per log, the
 /// "Current class only" and "Current zone only" filters, a search, and one row
 /// per monster with a flag button, and the gear set click on a class name in
-/// the summary. Not yet here: sorting by column.
+/// the summary. A click on a column header sorts the rows.
 /// </summary>
 public class HuntingLogPanelNode : TabPanelNode
 {
@@ -95,10 +95,22 @@ public class HuntingLogPanelNode : TabPanelNode
              })
     {
       TextNode header = Text(align);
+      header.TextFlags = TextFlags.None;  // "Kills ▲" is wider than its column: no ellipsis.
       header.String = label;
       header.TextColor = NativeTheme.Dimmed;
       _headers.Add(header);
     }
+
+    // Every header but Map sorts, as in the classic window. A second click on
+    // the same header turns the order round.
+    for (int i = 0; i < HeaderLabels.Length - 1; i++)
+    {
+      int column = i;
+      _headers[i].ShowClickableCursor = true;
+      _headers[i].TextTooltip = $"Sort by {HeaderLabels[i]}. Click again to reverse.";
+      _headers[i].AddEvent(AtkEventType.MouseClick, () => OnHeaderClick(column));
+    }
+    ShowSortHeaders();
 
     _list = new ListNode<HuntTarget, HuntTargetItemNode>
     {
@@ -326,11 +338,60 @@ public class HuntingLogPanelNode : TabPanelNode
       .Where((t) => !_zoneOnly || Hunting.IsInCurrentZone(t))
       .Where(Matches)];
 
-    rows.Sort((a, b) => a.Log.Order != b.Log.Order
+    Comparison<HuntTarget> byLog = (a, b) => a.Log.Order != b.Log.Order
       ? a.Log.Order.CompareTo(b.Log.Order)
-      : a.TaskOrder.CompareTo(b.TaskOrder));
+      : a.TaskOrder.CompareTo(b.TaskOrder);
+
+    // The same keys as the classic window. Kills sorts by kills still needed.
+    Comparison<HuntTarget> compare = _sortColumn switch
+    {
+      1 => (a, b) => string.Compare(Hunting.ShortTask(a), Hunting.ShortTask(b), StringComparison.OrdinalIgnoreCase),
+      2 => (a, b) => string.Compare(a.Monster, b.Monster, StringComparison.OrdinalIgnoreCase),
+      3 => (a, b) => (a.Needed - a.Killed).CompareTo(b.Needed - b.Killed),
+      4 => (a, b) => string.Compare(LocationText(a), LocationText(b), StringComparison.OrdinalIgnoreCase),
+      _ => byLog
+    };
+
+    rows.Sort((a, b) =>
+    {
+      int result = _sortDescending ? -compare(a, b) : compare(a, b);
+      return result != 0 ? result : byLog(a, b);
+    });
     return rows;
   }
+
+  private static readonly string[] HeaderLabels = ["Class", "Task", "Monster", "Kills", "Location", "Map"];
+
+  /// <summary>0 Class (the game's order), 1 Task, 2 Monster, 3 Kills, 4 Location.</summary>
+  private int _sortColumn;
+  private bool _sortDescending;
+
+  private void OnHeaderClick(int column)
+  {
+    if (column == _sortColumn) _sortDescending = !_sortDescending;
+    else
+    {
+      _sortColumn = column;
+      _sortDescending = false;
+    }
+
+    ShowSortHeaders();
+    Rebuild();
+  }
+
+  /// <summary>The sorted column has an arrow and the normal text colour; the others are dimmed.</summary>
+  private void ShowSortHeaders()
+  {
+    for (int i = 0; i < _headers.Count; i++)
+    {
+      bool sorted = i == _sortColumn;
+      _headers[i].String = sorted ? $"{HeaderLabels[i]} {(_sortDescending ? "▼" : "▲")}" : HeaderLabels[i];
+      _headers[i].TextColor = sorted ? NativeTheme.Text : NativeTheme.Dimmed;
+    }
+  }
+
+  private string LocationText(HuntTarget target)
+    => Hunting?.PreferredLocation(target) is { } location ? Hunting.Describe(location) : "";
 
   private bool Matches(HuntTarget target)
   {
