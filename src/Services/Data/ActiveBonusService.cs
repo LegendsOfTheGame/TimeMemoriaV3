@@ -98,7 +98,7 @@ public interface IActiveBonusService : IHostedService
 /// countdowns (Prime Directive).
 /// </summary>
 public unsafe class ActiveBonusService(IDataManager _dataManager, Configuration _configuration, IPlayerState _playerState,
-  IFramework _framework, ILogger _logger)
+  IFramework _framework, IChatGui _chatGui, ILogger _logger)
   : IActiveBonusService
 {
   private long _checkedSecond;
@@ -106,13 +106,109 @@ public unsafe class ActiveBonusService(IDataManager _dataManager, Configuration 
   public Task StartAsync(CancellationToken cancellationToken)
   {
     _framework.Update += OnUpdate;
+    _chatGui.ChatMessage += OnChatMessage;
     return _logger.ServiceLifecycle();
   }
 
   public Task StopAsync(CancellationToken cancellationToken)
   {
     _framework.Update -= OnUpdate;
+    _chatGui.ChatMessage -= OnChatMessage;
     return _logger.ServiceLifecycle();
+  }
+
+  /// <summary>A free company action lasts 24 hours (FFXIV Wiki, "Free Company").</summary>
+  private static readonly TimeSpan FreeCompanyActionLength = TimeSpan.FromHours(24);
+
+  /// <summary>How long a message waits for its status to show on the character.</summary>
+  private static readonly TimeSpan ActivationWait = TimeSpan.FromSeconds(10);
+
+  /// <summary>Status id and message time of each free company message not yet matched to a status.</summary>
+  private readonly List<(uint StatusId, DateTime At, int Channel)> _activations = [];
+
+  private List<(uint Id, string Name)>? _freeCompanyStatuses;
+
+  /// <summary>Every free company status (Status.IsFcBuff), with its name ("The Heat of Battle").</summary>
+  private List<(uint Id, string Name)> FreeCompanyStatuses => _freeCompanyStatuses ??=
+    [.. _dataManager.GetExcelSheet<StatusRow>()
+      .Where((row) => row.IsFcBuff)
+      .Select((row) => (row.RowId, row.Name.ExtractText()))
+      .Where((status) => status.Item2.Length > 0)];
+
+  /// <summary>
+  /// A member starts an action: the game writes "Atana Alveron executes the
+  /// company action 'Reduced Rates II'." (seen 6 Dec 2026). TM reads that
+  /// message only; it sends nothing (Haven, 7 Dec 2026). The end time is the
+  /// message time plus 24 hours, so the Free Company window is not necessary.
+  ///
+  /// The message is matched by the status name in it, so the match does not
+  /// depend on the English words. The end of an action has a message with the
+  /// name too ("... is no longer active"), so the end time is stored only when
+  /// the status is on the character within ActivationWait (see MatchActivations).
+  /// </summary>
+  private void OnChatMessage(IHandleableChatMessage message)
+  {
+    // Free company announcements only (channel 69). Read from the Chat 2 history,
+    // 7 Dec 2026: "executes the company action" and "is no longer active" are
+    // both on 69 with no sender; the member is a link in the text. Channel 69
+    // is a game channel, so a player who types an action name in chat does not
+    // start a time. The low 7 bits of LogKind are the channel.
+    int channel = (int)message.LogKind & 0x7F;
+    if (channel != (int)XivChatType.FreeCompanyAnnouncement) return;
+
+    string text = message.Message.TextValue;
+    foreach ((uint id, string name) in FreeCompanyStatuses)
+      if (text.Contains(name, StringComparison.Ordinal)) _activations.Add((id, DateTime.UtcNow, channel));
+  }
+
+  /// <summary>
+  /// Stores the end time of each message whose status is on the character now,
+  /// unless TM already has a later end time for that status.
+  /// </summary>
+  private void MatchActivations()
+  {
+    if (_activations.Count == 0) return;
+
+    DateTime now = DateTime.UtcNow;
+    HashSet<uint> active = ActiveStatusIds();
+    if (CharacterKey is not { } key) return;
+    if (!_configuration.FreeCompanyActionEnds.TryGetValue(key, out Dictionary<uint, DateTime>? ends)) ends = [];
+
+    bool changed = false;
+    for (int i = _activations.Count - 1; i >= 0; i--)
+    {
+      (uint id, DateTime at, int channel) = _activations[i];
+      if (!active.Contains(id))
+      {
+        if (now - at > ActivationWait) _activations.RemoveAt(i);
+        continue;
+      }
+
+      _activations.RemoveAt(i);
+
+      // An end time that is still ahead is from the same action: keep it.
+      if (ends.TryGetValue(id, out DateTime known) && known > now) continue;
+
+      ends[id] = at + FreeCompanyActionLength;
+      changed = true;
+      _logger.Debug($"[Bonuses] Free company status {id} started {at:HH:mm:ss} UTC (channel {channel}), ends {ends[id]:HH:mm:ss} UTC");
+    }
+
+    if (!changed) return;
+    _configuration.FreeCompanyActionEnds[key] = ends;
+    _configuration.Save();
+  }
+
+  private HashSet<uint> ActiveStatusIds()
+  {
+    HashSet<uint> ids = [];
+    BattleChara* player = Control.GetLocalPlayer();
+    StatusManager* statuses = player == null ? null : player->GetStatusManager();
+    if (statuses == null) return ids;
+
+    for (int i = 0; i < StatusSlots; i++)
+      if (statuses->Status[i].StatusId != 0) ids.Add(statuses->Status[i].StatusId);
+    return ids;
   }
 
   /// <summary>
@@ -125,6 +221,8 @@ public unsafe class ActiveBonusService(IDataManager _dataManager, Configuration 
     long second = Environment.TickCount64 / 1000;
     if (second == _checkedSecond) return;
     _checkedSecond = second;
+
+    MatchActivations();
 
     AgentFreeCompany* agent = AgentFreeCompany.Instance();
     if (agent != null && agent->IsAgentActive()) Read();
