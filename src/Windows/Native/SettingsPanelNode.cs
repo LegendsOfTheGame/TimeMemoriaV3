@@ -188,7 +188,7 @@ public class SettingsPanelNode : TabPanelNode
       IsVisible = true
     });
 
-    foreach (string group in Tmv4PreviewAddon.GroupNames)
+    foreach (string group in Configuration.MainWindowGroups)
     {
       CheckboxNode box = AddCheckbox(group, (open) => Config.SetGroupOpenOnLoad(group, open));
       _groupRows.Add((group, box));

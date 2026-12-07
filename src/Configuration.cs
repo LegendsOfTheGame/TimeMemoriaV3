@@ -121,6 +121,15 @@ public class Configuration : IPluginConfiguration
   /// <summary>The group that opens when the player has not chosen.</summary>
   public const string DefaultOpenGroup = "Expansions";
 
+  /// <summary>
+  /// The groups of the /tm v4 window, in order. Settings and the setup wizard
+  /// list them for <see cref="OpenGroupsOnLoad"/>. Here and not in
+  /// Tmv4PreviewAddon, which exists only in Debug builds: there, the Release
+  /// build failed. Keep in step with Tmv4PreviewAddon.BuildSections.
+  /// </summary>
+  public static readonly string[] MainWindowGroups =
+    ["Expansions", "Categories", "Achievements", "Active Bonuses", "Updates", "Character", "Specialities", "Plugin"];
+
   public bool IsGroupOpenOnLoad(string group)
     => OpenGroupsChosen ? OpenGroupsOnLoad.Contains(group) : group == DefaultOpenGroup;
 

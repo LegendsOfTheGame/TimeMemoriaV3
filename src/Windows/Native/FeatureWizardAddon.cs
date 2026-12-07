@@ -103,10 +103,10 @@ public unsafe class FeatureWizardAddon : NativeAddon
     // The Main window page: the groups in two columns, under its text.
     _groupBoxes.Clear();
     float columnWidth = rightWidth / 2.0f;
-    int perColumn = (Tmv4PreviewAddon.GroupNames.Length + 1) / 2;
-    for (int i = 0; i < Tmv4PreviewAddon.GroupNames.Length; i++)
+    int perColumn = (Configuration.MainWindowGroups.Length + 1) / 2;
+    for (int i = 0; i < Configuration.MainWindowGroups.Length; i++)
     {
-      string group = Tmv4PreviewAddon.GroupNames[i];
+      string group = Configuration.MainWindowGroups[i];
       CheckboxNode box = new()
       {
         Position = new Vector2(rightX + (i / perColumn) * columnWidth, start.Y + 150.0f + (i % perColumn) * 28.0f),
