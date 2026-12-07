@@ -20,7 +20,6 @@ public class CommandService(ILogger _logger, IDataService _dataService, IWindowS
   private const string MainCommand = "/timememoria";
   private const string MainAlias = "/tm";
   private const string GlanceCommand = "/tmmini";
-  private const string WikiCommand = "/tmwiki";
 
   /// <summary>
   /// Both "sb" and "stb" resolve to Stormblood: which one a player reaches for
@@ -82,12 +81,6 @@ public class CommandService(ILogger _logger, IDataService _dataService, IWindowS
       ShowInHelp = true
     });
 
-    _commandManager.AddHandler(WikiCommand, new CommandInfo((_, _) => _windowService.ToggleWiki())
-    {
-      HelpMessage = "Open your accepted quests, each linked to its wiki page.",
-      ShowInHelp = true
-    });
-
     return _logger.ServiceLifecycle();
   }
 
@@ -96,7 +89,6 @@ public class CommandService(ILogger _logger, IDataService _dataService, IWindowS
     _commandManager.RemoveHandler(MainCommand);
     _commandManager.RemoveHandler(MainAlias);
     _commandManager.RemoveHandler(GlanceCommand);
-    _commandManager.RemoveHandler(WikiCommand);
 
     return _logger.ServiceLifecycle();
   }
@@ -149,6 +141,7 @@ public class CommandService(ILogger _logger, IDataService _dataService, IWindowS
         _logger.Chat($"  {MainCommand} food — the best meal you hold for each role, and where it is");
         _logger.Chat($"  {MainCommand} eat dps | tank | healer | battle | craft | gather | all — eat your one meal of that kind, or open the Bonuses tab to choose");
         _logger.Chat($"  {MainCommand} reset — reset the quest tree");
+        _logger.Chat($"  {MainCommand} setup — open the feature setup wizard");
         _logger.Chat($"  {MainCommand} arr | hw | sb/stb | shb | ew | dt | ec — open every unfinished quest in that expansion (Native UI)");
         foreach (Feature feature in _features.Features.Where((f) => f.CommandArgument is not null))
         {
@@ -158,12 +151,15 @@ public class CommandService(ILogger _logger, IDataService _dataService, IWindowS
             _logger.Chat($"  {string.Join(" | ", feature.SlashCommands)} — turn on and open {feature.DisplayName}");
         }
         _logger.Chat($"  {GlanceCommand} — open the at-a-glance window");
-        _logger.Chat($"  {WikiCommand} — open your accepted quests, linked to the wiki");
         break;
 
       // Straight to the clipboard rather than by way of the window. Nothing
       // leaves the machine either way; this only removes the two clicks between
       // wanting the figures and having them.
+      case "setup":
+        _nativeUi.OpenFeatureWizard();
+        break;
+
       case "ledger":
       case "progress":
         Copy(_ledgerExport.BuildLedgerJson, $"Copied your progress in ledger format. {_achievements.CountsAge}");

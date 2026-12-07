@@ -959,7 +959,8 @@ public partial class MainWindow(Configuration _configuration, IDataService _data
     ImGui.Separator();
     ImGui.Spacing();
 
-    ImGui.TextDisabled("Optional parts of Tales of Milestones. Each one is off until you turn it on.");
+    ImGui.TextDisabled("Optional parts of Tales of Milestones. Turn on the ones that you want.");
+    if (_nativeUi.IsReady && ImGui.SmallButton("Open the setup wizard##featureWizard")) _nativeUi.OpenFeatureWizard();
     ImGui.Spacing();
 
     foreach (Feature feature in _features.Features)

@@ -45,6 +45,9 @@ public class SettingsPanelNode : TabPanelNode
   }
 
   private readonly IFeatureService _features = null!;
+  /// <summary>Opens the feature setup wizard. Static, as the panel is built in two windows; NativeUiService sets it.</summary>
+  public static System.Action? OpenWizard { get; set; }
+
   private readonly List<(Feature Feature, CheckboxNode Box, TextButtonNode Open)> _featureRows = [];
 
   private readonly ScrollingNode<StableVerticalListNode> _scroll;
@@ -181,8 +184,17 @@ public class SettingsPanelNode : TabPanelNode
     {
       Size = new Vector2(360.0f, 22.0f),
       FontSize = 14,
-      String = "Features — optional, each off until you turn it on",
+      String = "Features — optional, turn on the ones that you want",
       IsVisible = true
+    });
+
+    // The setup wizard has the same switches, one page each (TMv4 P18).
+    _scroll.ContentNode.AddNode(new TextButtonNode
+    {
+      Size = new Vector2(220.0f, RowHeight),
+      String = "Open the setup wizard",
+      IsVisible = true,
+      OnClick = () => OpenWizard?.Invoke()
     });
 
     foreach (Feature feature in _features.Features)

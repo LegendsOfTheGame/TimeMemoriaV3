@@ -82,6 +82,7 @@ public sealed class Plugin : IAsyncDalamudPlugin
         // Optional features, listed in Settings. One line each.
         collection.AddSingleton<Feature, Features.Bestiary.BestiaryFeature>();
         collection.AddSingleton<Feature, Features.HuntingLog.HuntingLogFeature>();
+        collection.AddSingleton<Feature, Features.Wiki.WikiFeature>();
         collection.AddSingleton<IFeatureService, FeatureService>();
 
         // Not registered as a hosted service on purpose -- its disposal has to
@@ -104,6 +105,7 @@ public sealed class Plugin : IAsyncDalamudPlugin
         collection.AddHostedService(sp => sp.GetRequiredService<IHuntingLogService>());
         collection.AddHostedService(sp => sp.GetRequiredService<IFestivalService>());
         collection.AddHostedService(sp => sp.GetRequiredService<IRestedService>());
+        collection.AddHostedService(sp => sp.GetRequiredService<IActiveBonusService>());
         collection.AddHostedService(sp => sp.GetRequiredService<IWindowService>());
         // After WindowService, so it stops first and removes its windows
         // before WindowService clears the rest.

@@ -35,6 +35,9 @@ public interface INativeUiService : IAsyncDisposable
   /// <summary>False until <see cref="Create"/> has run.</summary>
   bool IsReady { get; }
 
+  /// <summary>Opens the feature setup wizard (TMv4 P18), at a page when one is named.</summary>
+  void OpenFeatureWizard(string? page = null);
+
 #if DEBUG
   /// <summary>Debug builds only: the window of heading fonts, for choosing one by eye.</summary>
   void ToggleFontTest();
@@ -70,6 +73,7 @@ public class NativeUiService(ILogger _logger, IClassJobProgressService _classJob
 {
   private MainAddon? _window;
   private CompanionAddon? _companion;
+  private FeatureWizardAddon? _wizard;
   private TurnInFoodEye? _turnInEye;
 
 #if DEBUG
@@ -185,6 +189,8 @@ public class NativeUiService(ILogger _logger, IClassJobProgressService _classJob
     // AddonController must be enabled on the main thread; Create may not be on it.
     _turnInEye = new TurnInFoodEye(_configuration, _food, _gearRewards, _foodWindow);
     _framework.RunOnFrameworkThread(_turnInEye.Enable);
+
+    SettingsPanelNode.OpenWizard = () => OpenFeatureWizard();
 
     _logger.Debug("[NativeUi] Window created.");
   }
@@ -367,9 +373,32 @@ public class NativeUiService(ILogger _logger, IClassJobProgressService _classJob
 
   private static readonly Vector2 MaximumSize = new(2400.0f, 1600.0f);
 
+  public void OpenFeatureWizard(string? page = null)
+  {
+    _wizard ??= new FeatureWizardAddon
+    {
+      InternalName = "TimeMemoriaSetup",
+      Title = "Tales of Milestones",
+      Subtitle = "Feature setup",
+      Size = new Vector2(760.0f, 440.0f),
+      Features = _features,
+      Config = _configuration
+    };
+
+    _wizard.StartPage = page;
+    if (_wizard.IsOpen) _wizard.Close();
+    _wizard.Open();
+  }
+
   public async ValueTask DisposeAsync()
   {
     GC.SuppressFinalize(this);
+
+    if (_wizard is not null)
+    {
+      await _wizard.DisposeAsync();
+      _wizard = null;
+    }
 
 #if DEBUG
     if (_fontTest is not null)

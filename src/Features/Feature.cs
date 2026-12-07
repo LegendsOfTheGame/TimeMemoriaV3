@@ -33,6 +33,14 @@ public abstract class Feature
   /// </summary>
   public virtual string[] SlashCommands => [];
 
+  /// <summary>
+  /// True for a feature that was part of the plugin before it became a
+  /// feature, such as /tmwiki. The first time a config meets the feature, the
+  /// feature is switched on (<see cref="Configuration.KnownFeatures"/>). After
+  /// that, the player's choice stands.
+  /// </summary>
+  public virtual bool OnByDefault => false;
+
   public bool IsEnabled { get; internal set; }
 
   /// <summary>Called on the framework thread.</summary>

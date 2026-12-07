@@ -89,6 +89,9 @@ public unsafe class Tmv4PreviewAddon : NativeAddon
   /// <summary>The row shown when no bonus other than food is active.</summary>
   private readonly QuestData _noBonusRow = new() { Title = "No other bonus active", EnglishTitle = "No other bonus active" };
 
+  /// <summary>In a free company, but no free company action shows on the character.</summary>
+  private readonly QuestData _noFreeCompanyRow = new() { Title = "Open FC window", EnglishTitle = "Open FC window" };
+
   /// <summary>The status ids last shown, so the tree is rebuilt only when they change.</summary>
   private string _bonusKey = "";
 
@@ -371,6 +374,14 @@ public unsafe class Tmv4PreviewAddon : NativeAddon
     };
     _gearList.AttachNode(_pane);
 
+    _featureOpen = new TextButtonNode
+    {
+      Size = new Vector2(260.0f, 28.0f),
+      IsVisible = false,
+      OnClick = OpenSelectedFeature
+    };
+    _featureOpen.AttachNode(_pane);
+
     for (int i = 0; i < HuntLines; i++)
       _huntLines.Add(Text(Vector2.Zero, new Vector2(rightWidth - 40.0f, 22.0f), "",
         FontType.Axis, NativeTheme.BodyFontSize, AlignmentType.Left));
@@ -522,6 +533,12 @@ public unsafe class Tmv4PreviewAddon : NativeAddon
     });
     sections.Add(character);
 
+    // The optional features that are on (TMv4 P18, Haven, 6 Dec 2026). The
+    // rows follow the setup wizard and Settings: the group is read each second.
+    _specialSection = new TreeListSection<QuestData> { Header = "Specialities" };
+    FillSpecialRows();
+    sections.Add(_specialSection);
+
     // The plugin itself, last: these rows are read once, not every session.
     TreeListSection<QuestData> plugin = new() { Header = "Plugin" };
     AddPanel(plugin, "Settings", new SettingsPanelNode
@@ -546,8 +563,16 @@ public unsafe class Tmv4PreviewAddon : NativeAddon
   /// </summary>
   private bool FillBonusRows(List<ActiveBonus> bonuses)
   {
+    // The time left changes each second, but it does not rebuild the rows:
+    // the rows that stay get the new reading here.
+    foreach (ActiveBonus bonus in bonuses)
+      if (_bonusRows.TryGetValue(bonus.StatusId, out QuestData? kept) && _bonusOf.ContainsKey(kept))
+        _bonusOf[kept] = bonus;
+
     // Param is in the key: a free company action that changes rank changes its row.
-    string key = string.Join(",", bonuses.Select((b) => $"{b.StatusId}:{b.Param}:{b.NoEffect}"));
+    // In a free company with no action showing: the "Open FC window" row (Haven, 7 Dec 2026).
+    bool askFreeCompany = !bonuses.Any((b) => b.FreeCompany) && Bonuses.InFreeCompany();
+    string key = string.Join(",", bonuses.Select((b) => $"{b.StatusId}:{b.Param}:{b.NoEffect}")) + $"|{askFreeCompany}";
     if (_bonusSection is null || (key == _bonusKey && _bonusSection.Entries.Count > FixedBonusRows)) return false;
     _bonusKey = key;
 
@@ -558,6 +583,8 @@ public unsafe class Tmv4PreviewAddon : NativeAddon
       _bonusOf.Remove(old);
     }
     _bonusSection.Entries.RemoveRange(FixedBonusRows, _bonusSection.Entries.Count - FixedBonusRows);
+
+    if (askFreeCompany) Add(_bonusSection, _noFreeCompanyRow, RowKind.Bonus);
 
     if (bonuses.Count == 0)
     {
@@ -588,6 +615,150 @@ public unsafe class Tmv4PreviewAddon : NativeAddon
   /// A bonus row: its name, what kind of bonus it is, and the game's own
   /// description. No time left: no countdowns (Prime Directive).
   /// </summary>
+  /// <summary>The Specialities group: one row per feature that is on.</summary>
+  private TreeListSection<QuestData>? _specialSection;
+
+  /// <summary>One row per feature, kept by key, so a selected row stays selected.</summary>
+  private readonly Dictionary<string, QuestData> _specialRows = [];
+  private readonly Dictionary<QuestData, Feature> _featureOfRow = [];
+
+  /// <summary>The row shown when no feature is on.</summary>
+  private readonly QuestData _noFeatureRow = new() { Title = "No features are on", EnglishTitle = "No features are on" };
+
+  /// <summary>The keys of the features last shown, so the tree is rebuilt only when they change.</summary>
+  private string _specialKey = "";
+
+  /// <summary>Opens the selected feature's window, or the setup wizard from the "no features" row.</summary>
+  private TextButtonNode? _featureOpen;
+
+  /// <summary>
+  /// Puts one row per enabled feature in the Specialities group, or the "no
+  /// features" row. Returns false when the same features are on as last time.
+  /// </summary>
+  private bool FillSpecialRows()
+  {
+    List<Feature> on = [.. Features.Features.Where((f) => f.IsEnabled)];
+    string key = string.Join(",", on.Select((f) => f.Key));
+    if (_specialSection is null || (key == _specialKey && _specialSection.Entries.Count > 0)) return false;
+    _specialKey = key;
+
+    _specialSection.Entries.Clear();
+    _featureOfRow.Clear();
+
+    if (on.Count == 0)
+    {
+      _specialSection.Entries.Add(_noFeatureRow);
+      return true;
+    }
+
+    foreach (Feature feature in on)
+    {
+      if (!_specialRows.TryGetValue(feature.Key, out QuestData? row))
+      {
+        row = new QuestData { Title = feature.DisplayName, EnglishTitle = feature.DisplayName };
+        _specialRows[feature.Key] = row;
+      }
+
+      _specialSection.Entries.Add(row);
+      _featureOfRow[row] = feature;
+    }
+
+    return true;
+  }
+
+  private bool IsSpecialRow(QuestData? row)
+    => row is not null && (ReferenceEquals(row, _noFeatureRow) || _specialRows.ContainsValue(row));
+
+  /// <summary>
+  /// A feature row: what the feature does, its commands, and a button that
+  /// opens its window. The features have their own windows, so the pane does
+  /// not repeat them.
+  /// </summary>
+  private void ShowSpeciality()
+  {
+    float y = PlaceSummary(withTabs: false);
+    _filterTabs!.IsVisible = false;
+    _list!.IsVisible = false;
+    _list.Options = [];
+    _listHeading!.String = "";
+    _summary!.String = "";
+
+    string text;
+    bool feature = _featureOfRow.TryGetValue(_selected!, out Feature? shown) && shown.IsEnabled;
+
+    if (feature)
+    {
+      _bigCount!.String = "On";
+      List<string> commands = [.. shown!.SlashCommands];
+      if (shown.CommandArgument is { } argument) commands.Add($"/tm {argument}");
+      text = commands.Count == 0 ? shown.Description
+        : $"{shown.Description}\n\nOpens with {string.Join(" or ", commands)}. "
+          + "To turn it off, use Settings or the setup wizard (/tm setup).";
+    }
+    else
+    {
+      _bigCount!.String = ReferenceEquals(_selected, _noFeatureRow) ? "No features are on" : "This feature is off";
+      text = "Tales of Milestones has optional features, such as the Hunting Log and Quest Wiki Links. "
+        + "Turn them on in the setup wizard or in Settings. The features that are on show in this group.";
+    }
+
+    if (_bonusText is null || _featureOpen is null) return;
+
+    float textTop = y - 86.0f + 32.0f;
+    _bonusText.String = text;
+    _bonusText.Size = new Vector2(_rightWidth - 40.0f, 96.0f);
+    _bonusText.Position = new Vector2(_rightX + 20.0f, textTop);
+    _bonusText.IsVisible = true;
+
+    _featureOpen.String = feature ? $"Open {shown!.DisplayName}" : "Open the setup wizard";
+    _featureOpen.Position = new Vector2(_rightX + (_rightWidth - _featureOpen.Width) / 2.0f, textTop + 104.0f);
+    _featureOpen.IsVisible = feature ? shown!.CommandArgument is not null : SettingsPanelNode.OpenWizard is not null;
+  }
+
+  private void OpenSelectedFeature()
+  {
+    if (_selected is not null && _featureOfRow.TryGetValue(_selected, out Feature? feature) && feature.IsEnabled)
+      feature.Open();
+    else
+      SettingsPanelNode.OpenWizard?.Invoke();
+  }
+
+  /// <summary>
+  /// The large line of a bonus pane. The heading already has the name, so the
+  /// line says what kind of bonus it is (seen in game, 6 Dec 2026: the name
+  /// showed twice), and the time left when the status has an end.
+  /// </summary>
+  private static string BonusHeadline(ActiveBonus bonus)
+  {
+    string kind = bonus.FreeCompany
+      ? bonus.Param > 0 ? $"Free company action, {bonus.Param}%" : "Free company action"
+      : bonus.Calculated ? $"+{bonus.Param}% EXP, calculated by the plugin"
+      : bonus.NoEffect ? "Active, but no effect with your gear"
+      : "Active now";
+    return bonus.Progress is { } progress ? $"{kind}, elemental level {progress}"
+      : bonus.RemainingSeconds > 0 ? $"{kind}, {TimeLeft(bonus.RemainingSeconds)} remaining"
+      : kind;
+  }
+
+  /// <summary>
+  /// "58m 12s", as the Food row writes its time remaining. From one hour,
+  /// "2h 11m": a free company action lasts 24 hours.
+  /// </summary>
+  private static string TimeLeft(float seconds)
+  {
+    TimeSpan left = TimeSpan.FromSeconds(seconds);
+    return left.TotalHours >= 1
+      ? $"{(int)left.TotalHours}h {left.Minutes:00}m"
+      : $"{(int)left.TotalMinutes}m {left.Seconds:00}s";
+  }
+
+  /// <summary>
+  /// Whether the bonus pane was drawn with a time left. A free company action
+  /// gets its time when the Free Company window opens, and then the pane text
+  /// changes, so OnUpdate draws the pane again.
+  /// </summary>
+  private bool _shownWithTime;
+
   private void ShowBonus()
   {
     float y = PlaceSummary(withTabs: false);
@@ -595,6 +766,14 @@ public unsafe class Tmv4PreviewAddon : NativeAddon
     _list!.IsVisible = false;
     _list.Options = [];
     _listHeading!.String = "";
+
+    if (ReferenceEquals(_selected, _noFreeCompanyRow))
+    {
+      _bigCount!.String = "No free company action active";
+      _summary!.String = "Open the Free Company window to read the active actions. "
+        + "When an action is active, it shows in this group with its time left.";
+      return;
+    }
 
     if (!_bonusOf.TryGetValue(_selected!, out ActiveBonus? bonus))
     {
@@ -605,14 +784,9 @@ public unsafe class Tmv4PreviewAddon : NativeAddon
       return;
     }
 
-    // The heading already has the name, so the large line says what kind of
-    // bonus it is (seen in game, 6 Dec 2026: the name showed twice).
-    _bigCount!.String = bonus.FreeCompany
-      ? bonus.Param > 0 ? $"Free company action, {bonus.Param}%" : "Free company action"
-      : bonus.Calculated ? $"+{bonus.Param}% EXP, calculated by the plugin"
-      : bonus.NoEffect ? "Active, but no effect with your gear"
-      : "Active now";
+    _bigCount!.String = BonusHeadline(bonus);
     _summary!.String = "";
+    _shownWithTime = bonus.RemainingSeconds > 0;
 
     if (_bonusText is null) return;
 
@@ -635,6 +809,10 @@ public unsafe class Tmv4PreviewAddon : NativeAddon
       ? $"{bonus.Description}\n\nThe game does not show this bonus. The plugin calculates it from your class and job levels, "
         + "with the rule on the FFXIV Wiki page \"Experience\": a combat class or job below your highest combat level "
         + "gets +100% EXP up to 11 levels below the level cap, and +50% from 10 levels below the cap."
+      // No stored end time yet: say how to get it (Haven, 7 Dec 2026).
+      : bonus is { FreeCompany: true, RemainingSeconds: <= 0 }
+        ? $"{bonus.Description}\n\nThe time left is not known yet. Open the Free Company window once to read the active actions. "
+          + "The plugin then shows the time left here, also where the window is not available, for example in Eureka."
       : !sanction ? bonus.Description
       : bonus.NoEffect
         ? $"{bonus.Description}\n\nSanction improves only the {gearName} below. "
@@ -752,7 +930,8 @@ public unsafe class Tmv4PreviewAddon : NativeAddon
 
   /// <summary>A row of the Active Bonuses group other than Food, active or ended.</summary>
   private bool IsBonusRow(QuestData? row)
-    => row is not null && (ReferenceEquals(row, _noBonusRow) || _bonusRows.ContainsValue(row));
+    => row is not null && (ReferenceEquals(row, _noBonusRow) || ReferenceEquals(row, _noFreeCompanyRow)
+                           || _bonusRows.ContainsValue(row));
 
   private void AddPanel(TreeListSection<QuestData> section, string title, TabPanelNode panel)
   {
@@ -800,7 +979,13 @@ public unsafe class Tmv4PreviewAddon : NativeAddon
     }
 
     if (_bonusOf.TryGetValue(row, out ActiveBonus? bonus))
-      return bonus is { FreeCompany: true, Param: > 0 } or { Calculated: true } ? ("", $"{bonus.Param}%") : null;
+    {
+      // The time left in the count column, as Food shows it (Haven, 6 Dec 2026).
+      // Elemental EXP Up ends at a level, so it shows "9/20" there (Haven, 6 Dec 2026).
+      string left = bonus.Progress ?? (bonus.RemainingSeconds > 0 ? TimeLeft(bonus.RemainingSeconds) : "");
+      string percent = bonus is { FreeCompany: true, Param: > 0 } or { Calculated: true } ? $"{bonus.Param}%" : "";
+      return left == "" && percent == "" ? null : (left, percent);
+    }
 
     if (!_kinds.TryGetValue(row, out RowKind kind)) return null;
 
@@ -876,6 +1061,7 @@ public unsafe class Tmv4PreviewAddon : NativeAddon
     if (_gearTabs is not null) _gearTabs.IsVisible = false;
     if (_ownedBox is not null) _ownedBox.IsVisible = false;
     foreach (TextNode header in _gearHeaders) header.IsVisible = false;
+    if (_featureOpen is not null) _featureOpen.IsVisible = false;
 
     RowKind kind = _selected is not null && _kinds.TryGetValue(_selected, out RowKind k) ? k
       : IsBonusRow(_selected) ? RowKind.Bonus
@@ -913,6 +1099,12 @@ public unsafe class Tmv4PreviewAddon : NativeAddon
     if (kind == RowKind.Bonus)
     {
       ShowBonus();
+      return;
+    }
+
+    if (IsSpecialRow(_selected))
+    {
+      ShowSpeciality();
       return;
     }
 
@@ -1162,15 +1354,30 @@ public unsafe class Tmv4PreviewAddon : NativeAddon
 
     // Bonuses start and end as the player plays, so the group is read again
     // each second. The tree is rebuilt only when the bonuses change.
-    if (FillBonusRows(Bonuses.Read()) && _tree is not null)
+    // Both groups are read every second, each on its own line so both fill.
+    bool bonusesChanged = FillBonusRows(Bonuses.Read());
+    bool featuresChanged = FillSpecialRows();
+    if ((bonusesChanged || featuresChanged) && _tree is not null)
     {
       _tree.Sections = _sections;
-      if (IsBonusRow(_selected)) ShowDetail();
+      if (IsBonusRow(_selected) || IsSpecialRow(_selected)) ShowDetail();
     }
     else if (_gearList is { IsVisible: true } && Bonuses.CurrentJob() != _gearJob)
     {
       // A class change changes which Sanction gear the list shows.
       ShowDetail();
+    }
+    else if (_selected is not null && _bonusOf.TryGetValue(_selected, out ActiveBonus? timed)
+             && timed.FreeCompany && (timed.RemainingSeconds > 0) != _shownWithTime)
+    {
+      // The time of a free company action became known (or ran out): new pane text.
+      ShowDetail();
+    }
+    else if (_selected is not null && _bonusOf.TryGetValue(_selected, out ActiveBonus? shown)
+             && (shown.RemainingSeconds > 0 || shown.Progress is not null) && _bigCount is not null)
+    {
+      // The time left in the large line follows the status each second.
+      _bigCount.String = BonusHeadline(shown);
     }
 
     _list?.Update();
@@ -1196,6 +1403,11 @@ public unsafe class Tmv4PreviewAddon : NativeAddon
     CategoryTreeItemNode.FiguresOf = null;
     _bonusText = null;
     _gearList = null;
+    _featureOpen = null;
+    _specialSection = null;
+    _specialRows.Clear();
+    _featureOfRow.Clear();
+    _specialKey = "";
     _gearTabs = null;
     _gearHeaders.Clear();
     _gearCompany = 0;

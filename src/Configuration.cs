@@ -78,6 +78,13 @@ public class Configuration : IPluginConfiguration
   public Dictionary<string, HuntLogReading> HuntLogReadings { get; set; } = [];
 
   /// <summary>
+  /// When each free company action ends (UTC), per character, keyed the same
+  /// way playtime is, then by Status id. The game gives the time left only
+  /// while the Free Company window is open; see ActiveBonusService.
+  /// </summary>
+  public Dictionary<string, Dictionary<uint, DateTime>> FreeCompanyActionEnds { get; set; } = [];
+
+  /// <summary>
   /// Every festival id this install has ever seen active. Global rather than
   /// per-character — see <see cref="TimeMemoria.Services.FestivalService"/>.
   ///
@@ -91,6 +98,14 @@ public class Configuration : IPluginConfiguration
   /// Empty by default: every feature starts off.
   /// </summary>
   public HashSet<string> EnabledFeatures { get; set; } = [];
+
+  /// <summary>
+  /// Keys of every feature this config has met. A feature that is not in the
+  /// set is new to this player: when it is <see cref="Features.Feature.OnByDefault"/>,
+  /// it is switched on once and added here, so a later "off" stays off.
+  /// </summary>
+  public HashSet<string> KnownFeatures { get; set; } = [];
+
 
   /// <summary>
   /// The eye button on the quest turn-in window that opens /tm food, for

@@ -33,6 +33,17 @@ public class FeatureService(ILogger _logger, IEnumerable<Feature> _features, Con
 
   public async Task StartAsync(CancellationToken cancellationToken)
   {
+    // A feature that this config meets for the first time. One that was part
+    // of the plugin before (OnByDefault) starts on; the rest start off.
+    bool known = false;
+    foreach (Feature feature in _list.Where((f) => !_configuration.KnownFeatures.Contains(f.Key)))
+    {
+      _configuration.KnownFeatures.Add(feature.Key);
+      if (feature.OnByDefault) _configuration.EnabledFeatures.Add(feature.Key);
+      known = true;
+    }
+    if (known) _configuration.Save();
+
     foreach (Feature feature in _list)
       foreach (string command in feature.SlashCommands)
         RegisterCommand(feature, command);

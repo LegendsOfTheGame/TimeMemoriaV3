@@ -1,6 +1,9 @@
 using FFXIVClientStructs.FFXIV.Client.Game;
 using FFXIVClientStructs.FFXIV.Client.Game.Character;
 using FFXIVClientStructs.FFXIV.Client.Game.Control;
+using FFXIVClientStructs.FFXIV.Client.Game.Event;
+using FFXIVClientStructs.FFXIV.Client.Game.InstanceContent;
+using FFXIVClientStructs.FFXIV.Client.UI.Agent;
 using StatusRow = Lumina.Excel.Sheets.Status;
 using CompanyActionRow = Lumina.Excel.Sheets.CompanyAction;
 
@@ -20,8 +23,17 @@ namespace TimeMemoria.Services;
 /// True when the game does not show the bonus and TM calculates it. Only the
 /// Armoury Bonus is so (<see cref="ActiveBonusService.ArmouryBonusId"/>); Param is its percent.
 /// </param>
+/// <param name="RemainingSeconds">
+/// The time left, from the status slot. A status that the sheet marks as
+/// permanent reports no real time there (a free company action reports 30 s),
+/// so it is zero, except a free company action with a stored end time.
+/// </param>
+/// <param name="Progress">
+/// How far the bonus has to go, when it ends at a level and not at a time.
+/// Only Elemental EXP Up: "9/20", the elemental level of 20.
+/// </param>
 public record ActiveBonus(uint StatusId, string Name, string Description, bool FreeCompany, ushort Param,
-  bool NoEffect = false, bool Calculated = false);
+  bool NoEffect = false, bool Calculated = false, float RemainingSeconds = 0, string? Progress = null);
 
 /// <summary>One piece of gear that Sanction improves, from the item sheet.</summary>
 /// <param name="Name">The item name.</param>
@@ -37,8 +49,11 @@ public record ActiveBonus(uint StatusId, string Name, string Description, bool F
 public record SanctionGear(string Name, uint GrandCompany, string GrandCompanyName, int Level, int ItemLevel,
   string Jobs, uint Icon, byte Rarity, uint ItemId, uint JobCategory);
 
-public interface IActiveBonusService
+public interface IActiveBonusService : IHostedService
 {
+  /// <summary>True when the player's character has a free company tag.</summary>
+  bool InFreeCompany();
+
   /// <summary>
   /// Every piece of gear that Sanction improves, in the game's order: by item
   /// level, then Grand Company, then the game's item category order. Read from
@@ -82,8 +97,39 @@ public interface IActiveBonusService
 /// Presence, name and description only. The time left is never read: no
 /// countdowns (Prime Directive).
 /// </summary>
-public unsafe class ActiveBonusService(IDataManager _dataManager) : IActiveBonusService
+public unsafe class ActiveBonusService(IDataManager _dataManager, Configuration _configuration, IPlayerState _playerState,
+  IFramework _framework, ILogger _logger)
+  : IActiveBonusService
 {
+  private long _checkedSecond;
+
+  public Task StartAsync(CancellationToken cancellationToken)
+  {
+    _framework.Update += OnUpdate;
+    return _logger.ServiceLifecycle();
+  }
+
+  public Task StopAsync(CancellationToken cancellationToken)
+  {
+    _framework.Update -= OnUpdate;
+    return _logger.ServiceLifecycle();
+  }
+
+  /// <summary>
+  /// Once a second, while the Free Company window is open, stores the end
+  /// times of the free company actions. Without this, TM would store them only
+  /// when the TM window is open at the same time.
+  /// </summary>
+  private void OnUpdate(IFramework framework)
+  {
+    long second = Environment.TickCount64 / 1000;
+    if (second == _checkedSecond) return;
+    _checkedSecond = second;
+
+    AgentFreeCompany* agent = AgentFreeCompany.Instance();
+    if (agent != null && agent->IsAgentActive()) Read();
+  }
+
   /// <summary>Food. Shown by the Food row, so left out here.</summary>
   private const uint WellFed = 48;
 
@@ -100,7 +146,9 @@ public unsafe class ActiveBonusService(IDataManager _dataManager) : IActiveBonus
     245,                    // Sanction
     1050,                   // EXP Bonus (mentor, new adventurer and returner parties)
     536, 537,               // Companion EXP Up
-    1411                    // Preferred World Bonus (the Road to 90)
+    1411,                   // Preferred World Bonus (the Road to 90)
+    1461, 1463,             // Elemental Blessing: EXP, Damage (Eureka Elementals, "fairies")
+    1583                    // Elemental EXP Up (Eureka, elemental level below 20)
   ];
 
   /// <summary>The game's status list has 30 slots. A fixed sweep, as FoodService reads it.</summary>
@@ -136,10 +184,120 @@ public unsafe class ActiveBonusService(IDataManager _dataManager) : IActiveBonus
       if (row.IsFcBuff) name = RankedName(name, param);
 
       bonuses.Add(new ActiveBonus(id, name, row.Description.ExtractText(), row.IsFcBuff, param,
-        NoEffect: id == SanctionStatus && !WearsSanctionGear()));
+        NoEffect: id == SanctionStatus && !WearsSanctionGear(),
+        RemainingSeconds: row.IsPermanent ? 0 : Math.Max(0, statuses->Status[i].RemainingTime),
+        Progress: id == ElementalExpUp ? ElementalProgress() : null));
     }
 
+    FillFreeCompanyTimes(bonuses);
     return bonuses;
+  }
+
+  public bool InFreeCompany()
+  {
+    BattleChara* player = Control.GetLocalPlayer();
+    return player != null && !string.IsNullOrEmpty(((Character*)player)->FreeCompanyTagString);
+  }
+
+  /// <summary>A small difference between two readings of one end time. Not a new end.</summary>
+  private const double EndTolerance = 5.0;
+
+  /// <summary>
+  /// The time left of the free company actions (Haven, 6 Dec 2026).
+  ///
+  /// The status slot holds a fixed 30 s for them, and the status bar shows no
+  /// time. AgentFreeCompany.ActionTimeRemaining has the real time, but only
+  /// while the Free Company window is open (probe "bonustime", 6 Dec 2026:
+  /// zeros with the window closed; 8007 and 8010 with it open, 99 lower 98 s
+  /// later). TimeRemainingAtUpdate[n] is seconds left at the last update, and
+  /// TimeSinceUpdate is the seconds since that update.
+  ///
+  /// Value n is the n-th active action. The Actions tab, the agent and the
+  /// status slots list the actions in the same order (seen 6 Dec 2026: The
+  /// Heat of Battle III, then Reduced Rates II). TM stores each end time, so
+  /// the time left also shows where the window is not available, for
+  /// example in Eureka. With no stored end time, the row shows no time.
+  /// </summary>
+  private void FillFreeCompanyTimes(List<ActiveBonus> bonuses)
+  {
+    List<int> rows = [];
+    for (int i = 0; i < bonuses.Count; i++)
+      if (bonuses[i].FreeCompany) rows.Add(i);
+    if (rows.Count == 0 || CharacterKey is not { } key) return;
+
+    if (!_configuration.FreeCompanyActionEnds.TryGetValue(key, out Dictionary<uint, DateTime>? ends))
+      ends = [];
+    DateTime now = DateTime.UtcNow;
+
+    // 1. Store the end times while the Free Company window fills them.
+    AgentFreeCompany* agent = AgentFreeCompany.Instance();
+    if (agent != null && agent->IsAgentActive())
+    {
+      var timer = agent->ActionTimeRemaining;
+      int filled = 0;
+      while (filled < timer.TimeRemainingAtUpdate.Length && timer.TimeRemainingAtUpdate[filled] > 0) filled++;
+
+      // Only when each active action has one value: else the order is not certain.
+      if (filled == rows.Count)
+      {
+        bool changed = false;
+        for (int n = 0; n < filled; n++)
+        {
+          uint id = bonuses[rows[n]].StatusId;
+          double left = (double)timer.TimeRemainingAtUpdate[n] - timer.TimeSinceUpdate;
+          DateTime end = now.AddSeconds(Math.Max(0, left));
+          if (ends.TryGetValue(id, out DateTime old) && Math.Abs((old - end).TotalSeconds) <= EndTolerance) continue;
+          ends[id] = end;
+          changed = true;
+        }
+
+        if (changed)
+        {
+          _configuration.FreeCompanyActionEnds[key] = ends;
+          _configuration.Save();
+        }
+      }
+    }
+
+    // 2. The time left, from the stored end times.
+    foreach (int index in rows)
+    {
+      if (!ends.TryGetValue(bonuses[index].StatusId, out DateTime end) || end <= now) continue;
+      bonuses[index] = bonuses[index] with { RemainingSeconds = (float)(end - now).TotalSeconds };
+    }
+  }
+
+  /// <summary>Keyed exactly as the playtime, achievement and hunting log readings are.</summary>
+  private string? CharacterKey
+  {
+    get
+    {
+      if (!_playerState.IsLoaded) return null;
+
+      string world = _playerState.HomeWorld.ValueNullable?.Name.ToString() ?? "Unknown";
+      return $"{_playerState.CharacterName}@{world}";
+    }
+  }
+
+  /// <summary>Elemental EXP Up: more elemental EXP while the elemental level is below 20.</summary>
+  private const uint ElementalExpUp = 1583;
+
+  /// <summary>
+  /// The level where Elemental EXP Up stops, from its description ("lower than 20").
+  /// Not PublicContentEureka.MaxElementalLevel: that is the level cap of the zone,
+  /// 20 in Anemos and higher in the later zones.
+  /// </summary>
+  private const uint ElementalExpUpLevel = 20;
+
+  /// <summary>
+  /// "9/20": the elemental level of the ElementalExpUpLevel. From
+  /// PublicContentEureka.GetCurrentLevel() (probe "bonustime", 6 Dec 2026:
+  /// level 9 in Anemos). Null outside Eureka.
+  /// </summary>
+  private static string? ElementalProgress()
+  {
+    var eureka = (PublicContentEureka*)EventFramework.GetPublicContentDirectorByType(PublicContentDirectorType.Eureka);
+    return eureka == null ? null : $"{eureka->GetCurrentLevel()}/{ElementalExpUpLevel}";
   }
 
   /// <summary>A row id for the Armoury Bonus that no Status row uses.</summary>

@@ -3,18 +3,16 @@ namespace TimeMemoria.Services;
 public interface IWindowService : IHostedService
 {
   void Toggle();
-  void ToggleWiki();
   void ToggleFood();
 }
 
-public class WindowService(ILogger _logger, IDataService _dataService, MainWindow _mainWindow, WikiWindow _wikiWindow,
+public class WindowService(ILogger _logger, IDataService _dataService, MainWindow _mainWindow,
   FoodWindow _foodWindow, WindowSystem _windowSystem, IDalamudPluginInterface _pluginInterface,
   INativeUiService _nativeUi, Configuration _configuration) : IWindowService
 {
   public Task StartAsync(CancellationToken cancellationToken)
   {
     _windowSystem.AddWindow(_mainWindow);
-    _windowSystem.AddWindow(_wikiWindow);
     _windowSystem.AddWindow(_foodWindow);
     _foodWindow.OpenSettings = OpenSettings;
 
@@ -47,11 +45,6 @@ public class WindowService(ILogger _logger, IDataService _dataService, MainWindo
   public void Toggle()
   {
     _mainWindow.Toggle();
-  }
-
-  public void ToggleWiki()
-  {
-    _wikiWindow.Toggle();
   }
 
   public void ToggleFood()
