@@ -1,5 +1,6 @@
 using FFXIVClientStructs.FFXIV.Component.GUI;
 using Lumina.Text.ReadOnly;
+using KamiToolKit.UI.ContextMenu;
 using TimeMemoria.Features.HuntingLog;
 
 namespace TimeMemoria.Windows.Native;
@@ -11,8 +12,8 @@ namespace TimeMemoria.Windows.Native;
 ///
 /// The same content as the classic window: one summary entry per log, the
 /// "Current class only" and "Current zone only" filters, a search, and one row
-/// per monster with a flag button. Not yet here: the gear set click on a
-/// class name in the summary, and sorting by column.
+/// per monster with a flag button, and the gear set click on a class name in
+/// the summary. Not yet here: sorting by column.
 /// </summary>
 public class HuntingLogPanelNode : TabPanelNode
 {
@@ -49,6 +50,8 @@ public class HuntingLogPanelNode : TabPanelNode
       TextNode node = Text(AlignmentType.Left);
       node.TextFlags = TextFlags.None;  // Sized to its text: no ellipsis.
       node.IsVisible = false;
+      int index = i;
+      node.AddEvent(AtkEventType.MouseClick, () => OnSummaryClick(index));
       _summary.Add(node);
     }
 
@@ -225,9 +228,20 @@ public class HuntingLogPanelNode : TabPanelNode
         : $"{name}: rank {log.Rank + 1} of {log.RankCount}, {log.TasksDone}/{log.TasksInRank}";
       if (i < _logs.Count - 1) text += Separator;
 
+      _summaryLog[used] = log;
       TextNode node = _summary[used++];
       node.String = text;
       node.TextColor = log.IsCurrent ? HuntTargetItemNode.CurrentColour : NativeTheme.Text;
+
+      // The gear set click: only a class with a gear set, and not the class worn now.
+      List<HuntGearset> sets = log.IsCurrent || Hunting is null ? [] : Hunting.GearsetsFor(log.ClassId);
+      node.ShowClickableCursor = sets.Count > 0;
+      node.TextTooltip = sets.Count switch
+      {
+        0 => "",
+        1 => $"Click to change to gear set {sets[0].Label}.",
+        _ => $"Click to choose one of {sets.Count} gear sets for {log.Name}."
+      };
       // Padding: the measured width was a little short, and the end was cut (seen 7 Dec 2026).
       float width = node.GetTextDrawSize(new ReadOnlySeString(text)).X + 12.0f;
 
@@ -251,6 +265,50 @@ public class HuntingLogPanelNode : TabPanelNode
 
   /// <summary>The summary area: four lines hold every class with the short names.</summary>
   private const int SummaryLines = 4;
+
+  /// <summary>The log that each summary node shows now, for the click.</summary>
+  private readonly HuntLogState?[] _summaryLog = new HuntLogState?[SummaryNodeCount];
+
+  /// <summary>The game's own context menu, for a class with more than one gear set.</summary>
+  private ContextMenu? _gearsetMenu;
+
+  /// <summary>
+  /// Prime Directive amendment of 22 Nov 2026, as in the classic window: only
+  /// these summary names change class, nothing else in the pane. One set: the
+  /// click equips it. Several (a Pugilist and a Monk set): the game's context
+  /// menu lists them and the player picks; the plugin never chooses. No set, or
+  /// the class worn now: the name is plain text. Equip is the game's own
+  /// function; when the game refuses (combat, duty), it shows its own message.
+  /// </summary>
+  private void OnSummaryClick(int index)
+  {
+    if (Hunting is null || _summaryLog[index] is not { IsCurrent: false } log) return;
+
+    List<HuntGearset> sets = Hunting.GearsetsFor(log.ClassId);
+    if (sets.Count == 0) return;
+
+    if (sets.Count == 1)
+    {
+      Hunting.Equip(sets[0]);
+      return;
+    }
+
+    _gearsetMenu ??= new ContextMenu();
+    _gearsetMenu.Clear();
+    foreach (HuntGearset set in sets)
+    {
+      HuntGearset chosen = set;
+      _gearsetMenu.AddItem(set.Label, () => Hunting.Equip(chosen));
+    }
+    _gearsetMenu.Open();
+  }
+
+  protected override void Dispose(bool isNativeDestructor)
+  {
+    _gearsetMenu?.Dispose();
+    _gearsetMenu = null;
+    base.Dispose(isNativeDestructor);
+  }
 
   private List<HuntTarget> Rows()
   {
