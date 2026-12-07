@@ -37,11 +37,23 @@ public class QuestListItemNode : ListItemNode<Types.Quest>, IListItemNode
   /// the crafter and gatherer mark, for a button that copies crafting needs.</summary>
   private const uint CopyItemsIconId = 61543;
 
+  /// <summary>
+  /// The game's own quest marks, read from the game files on 7 Dec 2026: a
+  /// green check in a gold ring for a completed quest (071005), and the red
+  /// "!" in a gold ring for one not done (071211, the locked main scenario
+  /// mark). Haven chose both, 7 Dec 2026. The blue "!" (071006) was tried
+  /// first: it is a map pin, not a ring, and did not match the check.
+  /// </summary>
+  private const uint CompleteIconId = 71005;
+  private const uint NotDoneIconId = 71211;
+  private const float StatusIconSize = 20.0f;
+
 
   private TextNode TitleNode { get; }
   private TextNode DetailNode { get; }
   private RowIconButtonNode FlagButton { get; }
   private RowIconButtonNode CopyItemsButton { get; }
+  private IconImageNode StatusIcon { get; }
 
   private Types.Quest? _current;
 
@@ -70,6 +82,16 @@ public class QuestListItemNode : ListItemNode<Types.Quest>, IListItemNode
       OnClick = CopyRequiredItems
     };
     CopyItemsButton.AttachNode(this);
+
+    StatusIcon = new IconImageNode
+    {
+      IconId = NotDoneIconId,
+      TextureSize = new Vector2(32.0f, 32.0f),
+      FitTexture = true,
+      Size = new Vector2(StatusIconSize, StatusIconSize),
+      IsVisible = true
+    };
+    StatusIcon.AttachNode(this);
   }
 
   /// <summary>
@@ -119,9 +141,12 @@ public class QuestListItemNode : ListItemNode<Types.Quest>, IListItemNode
     if (ready) notes.Add("[R] Your bags and armoury chest hold the items for one turn-in.");
     SetTitleTooltip(string.Join("\n", notes));
 
-    // A finished quest is dimmed in the theme's own dimmed colour. Dimmed text
-    // does not reach 4.5:1 on every theme, so this is not yet the AODA answer
-    // for completion -- it needs a word or mark of its own.
+    // A finished quest is dimmed in the theme's own dimmed colour, and has the
+    // game's check mark. The mark is the answer for completion that does not
+    // depend on colour contrast (AODA): dimmed text does not reach 4.5:1 on
+    // every theme. Set only when it changes: Update runs on every refresh.
+    uint status = complete ? CompleteIconId : NotDoneIconId;
+    if (StatusIcon.IconId != status) StatusIcon.IconId = status;
     TitleNode.String = prefix + _current.Title;
     TitleNode.TextColor = complete ? NativeTheme.Dimmed : NativeTheme.Text;
     DetailNode.TextColor = NativeTheme.Text;
@@ -186,12 +211,16 @@ public class QuestListItemNode : ListItemNode<Types.Quest>, IListItemNode
   }
 
   /// <summary>
-  /// Buttons stack in from the right edge, flag outermost. Only visible ones
-  /// take space, so an ordinary quest's title keeps the full width.
+  /// The quest mark is at the right edge on every row, so the buttons line up.
+  /// The buttons stack in from it, flag outermost. Only visible buttons take
+  /// space, so an ordinary quest's title keeps the rest of the width.
   /// </summary>
   private void Layout()
   {
-    float right = Width - 8.0f;
+    float right = Width - 8.0f - StatusIconSize;
+    StatusIcon.Position = new Vector2(right, (Height - StatusIconSize) / 2.0f);
+    right -= 4.0f;
+
     float buttonY = (Height - FlagButton.Height) / 2.0f;
 
     foreach (RowIconButtonNode button in new[] { FlagButton, CopyItemsButton })
