@@ -17,7 +17,7 @@ public interface ILedgerExportService
 /// to the export history on disk, nowhere else; the plugin makes no outbound
 /// requests.
 /// </summary>
-public class LedgerExportService(IPluginLog _pluginLog, IPlayerState _playerState, IClassJobProgressService _classJobProgress, IPlaytimeService _playtime, IDataService _dataService, ITocService _tocService, IAlliedSocietyService _societies, IAchievementService _achievements, ICosmicToolProgressService _cosmicTools, IHuntingLogService _huntingLog, IDataManager _dataManager, IExportHistoryService _history)
+public class LedgerExportService(IPluginLog _pluginLog, IPlayerState _playerState, IClassJobProgressService _classJobProgress, IPlaytimeService _playtime, IDataService _dataService, ITocService _tocService, IAlliedSocietyService _societies, IAchievementService _achievements, ICosmicToolProgressService _cosmicTools, IStellarMissionService _stellar, IHuntingLogService _huntingLog, IDataManager _dataManager, IExportHistoryService _history)
   : ILedgerExportService
 {
   /// <summary>Master books per crafter, built once: the sheets do not change in a session.</summary>
@@ -88,6 +88,9 @@ public class LedgerExportService(IPluginLog _pluginLog, IPlayerState _playerStat
 
       JsonObject? cosmicTools = BuildCosmicTools(progress);
       if (cosmicTools != null) root["cosmicTools"] = cosmicTools;
+
+      JsonObject? stellar = BuildStellar();
+      if (stellar != null) root["stellar"] = stellar;
 
       JsonObject? huntLog = BuildHuntLog();
       if (huntLog != null) root["huntLog"] = huntLog;
@@ -874,6 +877,31 @@ public class LedgerExportService(IPluginLog _pluginLog, IPlayerState _playerStat
     }
 
     return new JsonObject { ["asOf"] = Stamp(takenUtc), ["jobs"] = jobs };
+  }
+
+  /// <summary>
+  /// Completed and gold stellar missions, from
+  /// <see cref="StellarMissionService"/>'s saved reading:
+  /// <c>{"asOf": ..., "done": [316, [318, 321], ...], "gold": [316, ...]}</c>.
+  /// Both lists are WKSMissionUnit row ids in fmt 3 ranges, and gold is a
+  /// subset of done. No zone, class or name: a reader takes those from the
+  /// sheet by row id.
+  ///
+  /// asOf is the last read on one of the 4 moons (each read confirms the
+  /// lists, also when nothing changed), so it can be older than the export.
+  /// Omitted when this character was never read inside a Cosmic Exploration
+  /// zone, so an empty block never overwrites a good value on the reader's side.
+  /// </summary>
+  private JsonObject? BuildStellar()
+  {
+    if (_stellar.GetReading() is not { } reading) return null;
+
+    return new JsonObject
+    {
+      ["asOf"] = Stamp(reading.TakenUtc),
+      ["done"] = Ranged(reading.Done),
+      ["gold"] = Ranged(reading.Gold)
+    };
   }
 
   /// <summary>

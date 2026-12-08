@@ -366,7 +366,8 @@ public class AchievementService(ILogger _logger, IFramework _framework, IDataMan
   {
     if (span.TotalMinutes < 1) return "just now";
     if (span.TotalHours < 1) return $"{(int)span.TotalMinutes}m ago";
-    if (span.TotalDays < 1) return $"{(int)span.TotalHours}h ago";
+    // Hours and minutes: "3h ago" for 3 h 52 min hid almost an hour (5 Dec 2026).
+    if (span.TotalDays < 1) return $"{(int)span.TotalHours}h {span.Minutes}m ago";
 
     return $"{(int)span.TotalDays}d ago";
   }

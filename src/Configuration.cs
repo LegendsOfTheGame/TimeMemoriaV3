@@ -71,6 +71,13 @@ public class Configuration : IPluginConfiguration
   public Dictionary<string, CosmicToolReading> CosmicToolReadings { get; set; } = [];
 
   /// <summary>
+  /// Completed and gold stellar missions per character, keyed the same way
+  /// playtime is. Persisted for the same reason as CosmicToolReadings: the
+  /// flags can only be read inside a Cosmic Exploration zone.
+  /// </summary>
+  public Dictionary<string, StellarMissionReading> StellarMissionReadings { get; set; } = [];
+
+  /// <summary>
   /// Hunting Log per character, keyed the same way playtime is. Persisted so
   /// the export has it in the moment after login before the server's data
   /// arrives; see HuntingLogService.
