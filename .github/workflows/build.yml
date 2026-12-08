@@ -126,3 +126,31 @@ jobs:
           git add repo.json
           git commit -m "release: ${GITHUB_REF_NAME#v}"
           git push origin main
+
+      # legendmemoria.org/repo.json is a merged copy that the legendmemoria repo
+      # rebuilds on a 6-hour schedule. GitHub runs that schedule late or skips it,
+      # so the site has lagged a release by 4 to 10 hours. Starting the rebuild
+      # here puts the release on the site within minutes. The default token
+      # cannot start a workflow in another repository, so this needs a
+      # fine-grained token with Actions read and write on legendmemoria only. The
+      # release is already out by now, so a missing secret or a failed call warns
+      # instead of failing the run; the schedule still picks the release up.
+      #
+      # The rebuild reads repo.json from raw.githubusercontent.com, which caches
+      # each file for 5 minutes (max-age=300) and ignores query strings, so a
+      # cache-buster does not help. Started at once, the rebuild can read the
+      # previous version, find nothing changed and stop. The wait outlasts that
+      # cache.
+      - name: Rebuild legendmemoria.org repo.json
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ secrets.LEGENDMEMORIA_DISPATCH_TOKEN }}
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::warning::LEGENDMEMORIA_DISPATCH_TOKEN is not set, so legendmemoria.org updates on its own schedule."
+            exit 0
+          fi
+          sleep 330
+          if ! gh workflow run build-repo.yml -R LegendsOfTheGame/legendmemoria --ref main; then
+            echo "::warning::Could not start the legendmemoria rebuild. legendmemoria.org updates on its own schedule."
+          fi
