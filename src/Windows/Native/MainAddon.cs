@@ -1329,6 +1329,8 @@ public unsafe class MainAddon : NativeAddon
       reading.HeldLeves == 0 ? "You hold no leves. Leves you accept appear here."
       : reading.DeliveryLeves == 0 ? "None of your held leves asks for items."
       : lines == 0 ? "Your bags and armoury chest hold everything your held leves need."
+      : reading.RetainersCached && reading.StoredSource == InventorySource.AllaganTools
+        ? "Still to get — held counts include the saddlebag and retainers (from Allagan Tools)"
       : reading.RetainersCached ? "Still to get — held counts include the saddlebag and retainers"
       : "Still to get — retainer counts show once the game has read your retainers";
 

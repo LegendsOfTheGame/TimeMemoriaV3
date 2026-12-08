@@ -175,6 +175,11 @@ same text once in your own chat log each time the shop opens. Nobody else sees
 the line, and the plugin never types in chat. Both are in Settings and in
 `/tm setup`.
 
+If Allagan Tools is installed, the Held leves tab asks it, through its
+plugin interface, for what your saddlebag and retainers hold. Without it, the
+plugin reads the game's own Search for Item list. Either way, the free company
+chest is not counted.
+
 One network request exists. The News tab downloads one public file,
 `LatestNews.json`, from this project's own
 [ffxiv-latest-news](https://github.com/LegendsOfTheGame/ffxiv-latest-news)

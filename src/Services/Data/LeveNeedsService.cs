@@ -81,7 +81,10 @@ public sealed class LeveNeed
 /// <summary>One item a held leve still needs that the open shop sells, and its price there.</summary>
 public sealed record ShopNeed(uint ItemId, string Name, int Count, int Price, uint CurrencyId, string CurrencyName);
 
-public sealed record LeveNeedsReading(int HeldLeves, int DeliveryLeves, int ReadyLeves, List<LeveNeed> Lines, bool RetainersCached);
+/// <param name="RetainersCached">True when any retainer's bags are known.</param>
+/// <param name="StoredSource">Where the saddlebag and retainer counts came from.</param>
+public sealed record LeveNeedsReading(int HeldLeves, int DeliveryLeves, int ReadyLeves, List<LeveNeed> Lines, bool RetainersCached,
+  InventorySource StoredSource);
 
 public interface ILeveNeedsService
 {
@@ -124,9 +127,10 @@ public interface ILeveNeedsService
 ///
 /// Held means the bags and armoury chest (read live; the armoury counts
 /// because the hand-in window offers items from it), then the saddlebag and
-/// every retainer, from ItemFinderModule, the game's Search for Item cache.
-/// That cache is full from login. The live saddlebag and retainer containers
-/// are not used: after login they say they are loaded and hold nothing. NQ
+/// every retainer, from IInventoryService: Allagan Tools when it is
+/// installed, else ItemFinderModule, the game's Search for Item cache.
+/// The live saddlebag and retainer containers are not used: after login they
+/// say they are loaded and hold nothing. NQ
 /// and HQ both count, because a levemete takes either.
 ///
 /// Where to go comes from two places. A gathered item's node comes from the
@@ -140,7 +144,7 @@ public interface ILeveNeedsService
 /// 18 October 2026), so a buy line names the vendor and the price, and no more.
 /// </summary>
 public sealed class LeveNeedsService(IDataManager _dataManager, IDataService _dataService, IGameGui _gameGui,
-  ILogger _logger, IDalamudPluginInterface _pluginInterface) : ILeveNeedsService
+  ILogger _logger, IDalamudPluginInterface _pluginInterface, IInventoryService _inventory) : ILeveNeedsService
 {
   /// <summary>Item ids 2 to 19 are the shards, crystals and clusters.</summary>
   private const uint LastCrystalId = 19;
@@ -163,7 +167,7 @@ public sealed class LeveNeedsService(IDataManager _dataManager, IDataService _da
     List<Types.Quest> held = HeldLeves();
     List<Types.Quest> delivery = [.. held.Where((q) => q.RequiredItems.Count > 0)];
 
-    (Dictionary<uint, int> bags, Dictionary<uint, int> elsewhere, bool cached) = HeldItems(delivery);
+    (Dictionary<uint, int> bags, Dictionary<uint, int> elsewhere, StoredItems stored) = HeldItems(delivery);
 
     Dictionary<uint, LeveNeed> lines = [];
     int ready = 0;
@@ -198,7 +202,7 @@ public sealed class LeveNeedsService(IDataManager _dataManager, IDataService _da
       result.AddRange(inGroup);
     }
 
-    return new LeveNeedsReading(held.Count, delivery.Count, ready, result, cached);
+    return new LeveNeedsReading(held.Count, delivery.Count, ready, result, stored.RetainersKnown, stored.Source);
   }
 
   /// <summary>
@@ -480,10 +484,10 @@ public sealed class LeveNeedsService(IDataManager _dataManager, IDataService _da
 
   /// <summary>
   /// Counts for every item the recipe trees can reach: bags and armoury in one
-  /// pool, saddlebag and retainers in the other. Returns whether the
-  /// retainer cache had any retainer in it.
+  /// pool, saddlebag and retainers in the other, with where the second
+  /// pool came from.
   /// </summary>
-  private unsafe (Dictionary<uint, int> Bags, Dictionary<uint, int> Elsewhere, bool Cached) HeldItems(List<Types.Quest> leves)
+  private unsafe (Dictionary<uint, int> Bags, Dictionary<uint, int> Elsewhere, StoredItems Stored) HeldItems(List<Types.Quest> leves)
   {
     HashSet<uint> wanted = [];
     foreach (Types.Quest leve in leves)
@@ -502,29 +506,13 @@ public sealed class LeveNeedsService(IDataManager _dataManager, IDataService _da
         if (count > 0) bags[id] = count;
       }
 
-    void Add(uint rawId, int count)
-    {
-      // The cache lists carry the high-quality offset on HQ items.
-      uint id = rawId % 1_000_000;
-      if (count > 0 && wanted.Contains(id)) elsewhere[id] = elsewhere.GetValueOrDefault(id) + count;
-    }
+    // The saddlebag and retainers: Allagan Tools when installed, else the
+    // game's cache (InventoryService, 8 Dec 2026).
+    StoredItems stored = _inventory.Stored();
+    foreach (uint id in wanted)
+      if (stored.Counts.TryGetValue(id, out int count) && count > 0) elsewhere[id] = count;
 
-    bool cached = false;
-    ItemFinderModule* finder = ItemFinderModule.Instance();
-    if (finder != null)
-    {
-      for (int i = 0; i < finder->SaddleBagItemIds.Length; i++) Add(finder->SaddleBagItemIds[i], finder->SaddleBagItemCount[i]);
-      for (int i = 0; i < finder->PremiumSaddleBagItemIds.Length; i++) Add(finder->PremiumSaddleBagItemIds[i], finder->PremiumSaddleBagItemCount[i]);
-
-      foreach (var (_, retainer) in finder->RetainerInventories)
-      {
-        if (retainer.Value == null) continue;
-        cached = true;
-        for (int i = 0; i < retainer.Value->ItemIds.Length; i++) Add(retainer.Value->ItemIds[i], retainer.Value->ItemCount[i]);
-      }
-    }
-
-    return (bags, elsewhere, cached);
+    return (bags, elsewhere, stored);
   }
 
   /// <summary>Every item a recipe tree can reach from <paramref name="itemId"/>, crystals left out.</summary>

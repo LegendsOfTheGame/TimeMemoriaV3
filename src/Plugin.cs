@@ -66,6 +66,7 @@ public sealed class Plugin : IAsyncDalamudPlugin
         collection.AddSingleton<IQuestSnapshotService, QuestSnapshotService>();
         collection.AddSingleton<IQuestPatchService, QuestPatchService>();
         collection.AddSingleton<IQuestMapService, QuestMapService>();
+        collection.AddSingleton<IInventoryService, InventoryService>();
         collection.AddSingleton<ILeveNeedsService, LeveNeedsService>();
         collection.AddSingleton<IAchievementService, AchievementService>();
         collection.AddSingleton<IFoodService, FoodService>();
