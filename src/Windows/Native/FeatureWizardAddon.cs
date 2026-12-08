@@ -27,6 +27,7 @@ public unsafe class FeatureWizardAddon : NativeAddon
 
   private const string WelcomePage = "Welcome";
   private const string MainWindowPage = "Main window";
+  private const string GameWindowsPage = "Game windows";
   private const string DonePage = "Done";
   private const float ListWidth = 200.0f;
   private const float ButtonWidth = 100.0f;
@@ -44,6 +45,13 @@ public unsafe class FeatureWizardAddon : NativeAddon
 
   /// <summary>The Main window page: one checkbox per group of the main window (Haven, 7 Dec 2026).</summary>
   private readonly List<(string Group, CheckboxNode Box)> _groupBoxes = [];
+
+  /// <summary>
+  /// The Game windows page: the buttons and the chat line that Tales of
+  /// Milestones adds to game windows (Haven, 8 Dec 2026). Each reads and
+  /// writes its Configuration value.
+  /// </summary>
+  private readonly List<(CheckboxNode Box, Func<bool> Get)> _gameBoxes = [];
   private TextButtonNode? _back;
   private TextButtonNode? _next;
   private string _page = WelcomePage;
@@ -56,6 +64,7 @@ public unsafe class FeatureWizardAddon : NativeAddon
     _featureOf.Clear();
     _pages.Add(WelcomePage);
     _pages.Add(MainWindowPage);
+    _pages.Add(GameWindowsPage);
     foreach (Feature feature in Features.Features)
     {
       _pages.Add(feature.DisplayName);
@@ -117,6 +126,32 @@ public unsafe class FeatureWizardAddon : NativeAddon
       };
       AddNode(box);
       _groupBoxes.Add((group, box));
+    }
+
+    // The Game windows page: one switch per line, under its text.
+    _gameBoxes.Clear();
+    (string Label, Func<bool> Get, Action<bool> Set)[] gameSwitches =
+    [
+      ("Eye on the quest turn-in window (opens /tm food)",
+        () => Config.TurnInFoodEye, (on) => Config.TurnInFoodEye = on),
+      ("Eye on the Currency Exchange window (opens Held leves)",
+        () => Config.ShopLeveEye, (on) => Config.ShopLeveEye = on),
+      ("Chat line at the Currency Exchange window",
+        () => Config.ShopLeveChatLine, (on) => Config.ShopLeveChatLine = on)
+    ];
+    for (int i = 0; i < gameSwitches.Length; i++)
+    {
+      (string label, Func<bool> get, Action<bool> set) = gameSwitches[i];
+      CheckboxNode box = new()
+      {
+        Position = new Vector2(rightX, start.Y + 190.0f + i * 28.0f),
+        Size = new Vector2(rightWidth, 24.0f),
+        String = label,
+        IsVisible = false,
+        OnChecked = (on) => { set(on); Config.Save(); }
+      };
+      AddNode(box);
+      _gameBoxes.Add((box, get));
     }
 
     _commands = Text(new Vector2(rightX, start.Y + 244.0f), new Vector2(rightWidth, 60.0f),
@@ -196,7 +231,24 @@ public unsafe class FeatureWizardAddon : NativeAddon
       box.IsVisible = mainWindow;
     }
 
-    if (mainWindow)
+    bool gameWindows = page == GameWindowsPage;
+    foreach ((CheckboxNode box, Func<bool> get) in _gameBoxes)
+    {
+      box.SetValueSilent(get());
+      box.IsVisible = gameWindows;
+    }
+
+    if (gameWindows)
+    {
+      _switch.IsVisible = false;
+      _commands.String = "";
+      _body.String = "Tales of Milestones can add a button to some game windows. Each button is an eye. "
+        + "It shows only when it has something to show, and it opens the main window only when you click it.\n\n"
+        + "At the Currency Exchange, it can also print one line in your own chat log: "
+        + "what your held leves still need from that shop, and the cost. Nobody else sees the line.\n\n"
+        + "Your choice is saved at once. You can also change it in Settings.";
+    }
+    else if (mainWindow)
     {
       _switch.IsVisible = false;
       _commands.String = "";
@@ -247,6 +299,7 @@ public unsafe class FeatureWizardAddon : NativeAddon
     _heading = _body = _commands = null;
     _switch = null;
     _groupBoxes.Clear();
+    _gameBoxes.Clear();
     _back = _next = null;
     base.OnFinalize(addon);
   }

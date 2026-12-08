@@ -71,15 +71,19 @@ FFXIV Wiki (consolegameswiki)
 =============================
 
 Files: data/duty-shorthands.json (duty shorthands, such as TEA, A8S and DRS)
+       data/item-sources.json (which enemy drops a crafting material, and
+       which vendor sells it)
 Source: https://ffxiv.consolegameswiki.com/
 The shorthands come from the redirect page titles on the FFXIV Wiki. The
-duty type and level come from the duty pages on the same wiki. The file
-contains names and numbers only. It contains no article text.
+duty type and level come from the duty pages on the same wiki. The item
+sources come from the drop tables, vendor tables and locations on the
+wiki's enemy and NPC pages. The files contain names and numbers only. They
+contain no article text.
 Licence: the wiki's General disclaimer gives its content under the GNU Free
 Documentation License (GFDL), https://www.gnu.org/copyleft/fdl.html
 (see https://ffxiv.consolegameswiki.com/wiki/FFXIV_Wiki:General_disclaimer,
 read 2 December 2026). The duty names are from Final Fantasy XIV. Final
 Fantasy XIV and its names are trademarks or registered trademarks of Square
 Enix Holdings Co., Ltd.
-tools/Build-DutyShorthands.py makes the file.
+tools/Build-DutyShorthands.py and tools/Build-ItemSources.py make the files.
 Thanks to the editors of the FFXIV Wiki.

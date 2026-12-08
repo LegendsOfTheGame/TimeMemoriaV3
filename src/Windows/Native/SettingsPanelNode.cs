@@ -61,6 +61,8 @@ public class SettingsPanelNode : TabPanelNode
   private readonly CheckboxNode _showLevequestsInOldest;
   private readonly CheckboxNode _companionAlwaysVisible;
   private readonly CheckboxNode _turnInEye;
+  private readonly CheckboxNode _shopEye;
+  private readonly CheckboxNode _shopChat;
   private readonly CheckboxNode _spoiler;
   private readonly CheckboxNode _freeTrial;
   private TextButtonNode _kofi = null!;
@@ -158,6 +160,14 @@ public class SettingsPanelNode : TabPanelNode
     _turnInEye = AddCheckbox("Show an eye on the quest turn-in window that opens /tm food",
       (value) => { Config.TurnInFoodEye = value; Config.Save(); });
     _turnInEye.TextTooltip = "Shown only when a reward is food or an option is gear. Takes effect at the next turn-in.";
+
+    _shopEye = AddCheckbox("Show an eye on the Currency Exchange window that opens Held leves",
+      (value) => { Config.ShopLeveEye = value; Config.Save(); });
+    _shopEye.TextTooltip = "Shown only when the shop sells an item that a held leve still needs. Takes effect when the shop opens next.";
+
+    _shopChat = AddCheckbox("Print a chat line at the Currency Exchange with what held leves need",
+      (value) => { Config.ShopLeveChatLine = value; Config.Save(); });
+    _shopChat.TextTooltip = "One line in your own chat log, once each time the shop opens, only when the shop sells an item that a held leve still needs. Nobody else sees it.";
 
     _spoiler = AddCheckbox("Spoiler Mode (show expansions you have not reached)",
       (value) => { Config.SpoilerMode = value; Config.Save(); });
@@ -396,6 +406,8 @@ public class SettingsPanelNode : TabPanelNode
     Sync(_showLevequestsInOldest, Config.ShowLevequestsInOldest);
     Sync(_companionAlwaysVisible, Config.CompanionAlwaysVisible);
     Sync(_turnInEye, Config.TurnInFoodEye);
+    Sync(_shopEye, Config.ShopLeveEye);
+    Sync(_shopChat, Config.ShopLeveChatLine);
     Sync(_spoiler, Config.SpoilerMode);
     Sync(_freeTrial, Config.FreeTrialMode);
     RefreshJournal();
@@ -447,7 +459,7 @@ public class SettingsPanelNode : TabPanelNode
 
     foreach (CheckboxNode box in
       new[] { _showCount, _showPercentage, _excludeOther, _excludeLeves, _showJobQuestsInOldest,
-        _showLevequestsInOldest, _companionAlwaysVisible, _turnInEye, _spoiler, _freeTrial })
+        _showLevequestsInOldest, _companionAlwaysVisible, _turnInEye, _shopEye, _shopChat, _spoiler, _freeTrial })
       box.Size = new Vector2(Width - 24.0f, RowHeight);
 
     foreach ((_, CheckboxNode box, _) in _featureRows)

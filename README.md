@@ -160,13 +160,20 @@ It does **not**:
 - Automate any in-game interaction
 - Transmit your data anywhere — the clipboard export is local and user-initiated
 
-One button sits in a game window. When a quest reward is food, or when
+Two game windows can show an eye button. When a quest reward is food, or when
 a reward option is gear, the quest turn-in window shows an eye beside "Reward".
 A click opens `/tm food`, which lists the food your accepted quests give and the
 role each meal suits. For gear, it shows how each option changes the bonuses that
 your current class uses, and marks the largest total gain "Most improved". The eye
 opens nothing by itself and changes nothing in the game window, and it can be
 turned off in Settings.
+
+When a Currency Exchange window sells an item that your held leves still need,
+that window shows an eye. Its tooltip gives the count and the cost, and a click
+opens Levequests, Held leves. An optional setting (off by default) prints the
+same text once in your own chat log each time the shop opens. Nobody else sees
+the line, and the plugin never types in chat. Both are in Settings and in
+`/tm setup`.
 
 One network request exists. The News tab downloads one public file,
 `LatestNews.json`, from this project's own

@@ -68,7 +68,8 @@ public class HelpPanelNode : TextLinesPanelNode
     [
       "No damage meters, combat logs or duty results.\nNo automation, and no commands issued on your behalf.\nNo toasts or overlays interrupting your play.\nNo reading of other characters' data.",
       "This plugin only tracks quest progress. This plugin does not rank your performance. The maintainer declines any feature request that needs an action listed above.",
-      "One button sits in a game window. When a quest reward is food, or when a reward option is gear, the quest turn-in window shows an eye beside \"Reward\". Click the eye to open /tm food. For gear, that window shows how each option changes the bonuses that your current class uses. The option with the largest total gain is marked \"Most improved\". The eye opens nothing by itself, and it changes nothing in the game window. You can turn it off in Settings."
+      "Two game windows can show an eye button. When a quest reward is food, or when a reward option is gear, the quest turn-in window shows an eye beside \"Reward\". Click the eye to open /tm food. For gear, that window shows how each option changes the bonuses that your current class uses. The option with the largest total gain is marked \"Most improved\". The eye opens nothing by itself, and it changes nothing in the game window. You can turn it off in Settings.",
+      "When a Currency Exchange window sells an item that your held leves still need, that window shows an eye. Its tooltip gives the count and the cost. Click the eye to open Levequests, Held leves. If you turn on the chat line in Settings, the same text prints once in your own chat log each time the shop opens. Nobody else sees it. The plugin never types in chat. You can turn each one off or on in Settings, or with /tm setup."
     ])
     // "Something wrong, or missing?" is the footer beside the issue button,
     // not an entry here.

@@ -156,6 +156,22 @@ public class Configuration : IPluginConfiguration
   public bool TurnInFoodEye { get; set; } = true;
 
   /// <summary>
+  /// The eye button on the Currency Exchange window (ShopExchangeCurrency)
+  /// that opens Levequests, Held leves. Shown only when the shop sells
+  /// something a held leve still needs. On by default, like
+  /// <see cref="TurnInFoodEye"/>. Prime Directive amendment of 8 Dec 2026.
+  /// </summary>
+  public bool ShopLeveEye { get; set; } = true;
+
+  /// <summary>
+  /// One local chat line when the Currency Exchange window opens: what the
+  /// held leves still need from that shop, and the cost. IChatGui.Print
+  /// only, never a chat command. Off by default: the player chooses chat
+  /// text. Prime Directive amendment of 8 Dec 2026.
+  /// </summary>
+  public bool ShopLeveChatLine { get; set; } = false;
+
+  /// <summary>
   /// "auto", or a language code ("en", "de", "fr", "ja"). Stored as a code
   /// rather than an enum index so adding a language never shifts saved values.
   /// See <see cref="TimeMemoria.Services.LanguageService"/>.

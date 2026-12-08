@@ -24,6 +24,13 @@ public unsafe class MainAddon : NativeAddon
   public required IQuestMapService MapService { get; init; }
   public required IAchievementService Achievements { get; init; }
   public required DutyShorthands Duties { get; init; }
+  public required ILeveNeedsService LeveNeeds { get; init; }
+
+  /// <summary>The Levequests category's third tab (TMv4 plan P10). Only that row has it.</summary>
+  private const string NeedsTabLabel = "Held leves";
+
+  /// <summary>The needs list is read again this often while it shows: items move as you craft and buy.</summary>
+  private const int NeedsRefreshSeconds = 2;
 
   // For the News, Active Events and What's New rows. Each row shows one part of
   // the /tm News panel (Haven, 6 Dec 2026: three separate tabs again).
@@ -150,6 +157,33 @@ public unsafe class MainAddon : NativeAddon
   private NestableTreeListNode<QuestData, CategoryTreeItemNode>? _tree;
   private TextNode? _heading;
   private TabBarNode? _detailTabs;
+
+  // The Levequests row's tab bar: Progress, Quests and the needs list. A second
+  // bar rather than a third entry that comes and goes, so each bar keeps its
+  // own selected tab.
+  private TabBarNode? _leveTabs;
+  private ListNode<LeveNeed, LeveNeedItemNode>? _needsList;
+
+  /// <summary>Shows or hides the quest list.</summary>
+  private bool ListVisible
+  {
+    set
+    {
+      if (_list is not null) _list.IsVisible = value;
+    }
+  }
+
+  /// <summary>Shows or hides the needs list.</summary>
+  private bool NeedsVisible
+  {
+    set
+    {
+      if (_needsList is not null) _needsList.IsVisible = value;
+    }
+  }
+  private bool _needsTab;
+  private string _needsSignature = "";
+  private long _needsReadSecond;
   private TextNode? _bigCount;
   private TextNode? _summary;
   private TextNode? _listHeading;
@@ -199,6 +233,7 @@ public unsafe class MainAddon : NativeAddon
     QuestListItemNode.DataService = DataService;
     QuestListItemNode.PatchService = PatchService;
     QuestListItemNode.MapService = MapService;
+    LeveNeedItemNode.LeveNeeds = LeveNeeds;
     CategoryTreeItemNode.IsDimmed = (row) => _notCounted.Contains(row);
     CategoryTreeItemNode.FiguresOf = FiguresOf;
 
@@ -294,6 +329,19 @@ public unsafe class MainAddon : NativeAddon
     };
     _detailTabs.AttachNode(_pane);
 
+    _leveTabs = new TabBarNode
+    {
+      Size = new Vector2(rightWidth, BarHeight),
+      IsVisible = false,
+      InitialEntries =
+      [
+        new TabBarEntry { Label = "Progress", OnClick = () => { _questsTab = false; _needsTab = false; SyncTabs(); ShowDetail(); } },
+        new TabBarEntry { Label = "Quests", OnClick = () => { _questsTab = true; _needsTab = false; SyncTabs(); ShowDetail(); } },
+        new TabBarEntry { Label = NeedsTabLabel, OnClick = () => { _needsTab = true; _needsSignature = ""; ShowDetail(); } }
+      ]
+    };
+    _leveTabs.AttachNode(_pane);
+
     _bigCount = Text(Vector2.Zero, new Vector2(rightWidth, 30.0f), "", FontType.Axis, 20, AlignmentType.Center);
     _summary = Text(Vector2.Zero, new Vector2(rightWidth, 22.0f), "", FontType.Axis, NativeTheme.BodyFontSize, AlignmentType.Center);
     _listHeading = Text(Vector2.Zero, new Vector2(rightWidth, 24.0f), "", NativeTheme.HeadingFont,
@@ -320,6 +368,15 @@ public unsafe class MainAddon : NativeAddon
       Options = []
     };
     _list.AttachNode(_pane);
+
+    _needsList = new ListNode<LeveNeed, LeveNeedItemNode>
+    {
+      Size = new Vector2(rightWidth, BarHeight),
+      IsVisible = false,
+      ShowPlaceholderString = false,
+      Options = []
+    };
+    _needsList.AttachNode(_pane);
 
     SubAreaItemNode.LabelOf = AreaLabel;
     _areaList = new ListNode<QuestData, SubAreaItemNode>
@@ -453,6 +510,11 @@ public unsafe class MainAddon : NativeAddon
     // hidden Hunting Log panel at the top-left of the pane took the click and
     // Back did nothing (seen in game, 7 Dec 2026: no click in the log).
     _backButton.AttachNode(_pane);
+
+    foreach (NodeBase list in new NodeBase[] { _list, _needsList, _areaList, _gearList })
+      _mouseCatchers.Add((list, list));
+    foreach (TabPanelNode panel in _panels.Values.Concat(_featurePanels.Values).Append(_overview))
+      _mouseCatchers.Add((panel, panel.CollisionNode));
 
     // Opens on Overall rather than an empty pane: there is always something to read.
     _selected = _kinds.Keys.FirstOrDefault();
@@ -757,7 +819,7 @@ public unsafe class MainAddon : NativeAddon
 
     float y = PlaceSummary(withTabs: false);
     _filterTabs!.IsVisible = false;
-    _list!.IsVisible = false;
+    ListVisible = false;
     _list.Options = [];
     _listHeading!.String = "";
     _summary!.String = "";
@@ -842,7 +904,7 @@ public unsafe class MainAddon : NativeAddon
   {
     float y = PlaceSummary(withTabs: false);
     _filterTabs!.IsVisible = false;
-    _list!.IsVisible = false;
+    ListVisible = false;
     _list.Options = [];
     _listHeading!.String = "";
 
@@ -1084,15 +1146,40 @@ public unsafe class MainAddon : NativeAddon
   /// <summary>
   /// An expansion's row on the Quests tab, filtered to To Do: /tm arr, /tm hw
   /// and the other expansion keywords (the "every unfinished quest" list of
-  /// the tabbed window before TMv4). SelectTab runs the tab's own click.
+  /// the tabbed window before TMv4). SelectTab only lights a tab (see
+  /// ShowHeldLeves), so the state is set here and the view shown after.
   /// </summary>
   public void ShowExpansionToDo(uint expansionId) => ShowRow(
     () => _sections.FirstOrDefault((s) => s.Header.ToString() == "Expansions")?
       .Entries.FirstOrDefault((r) => r.EnglishTitle != "Overall" && r.SortKey == expansionId),
     () =>
     {
-      _detailTabs?.SelectTab("Quests");
+      _questsTab = true;
+      _needsTab = false;
+      _filter = 2;
+      SyncTabs();
       _filterTabs?.SelectTab("To Do");
+      ShowDetail();
+    });
+
+  /// <summary>
+  /// The Levequests row on its Held leves tab. The eye on the Currency
+  /// Exchange window comes here (amendment of 8 Dec 2026).
+  ///
+  /// KamiToolKit's TabBarNode.SelectTab only lights the tab. It does not run
+  /// the tab's OnClick (read in lib/KamiToolKit, 8 Dec 2026). So the state is
+  /// set here, and SyncTabs lights the tab. The eye once lit Held leves over
+  /// the Progress view, and a click on the lit tab then did nothing.
+  /// </summary>
+  public void ShowHeldLeves() => ShowRow(
+    () => _sections.SelectMany((s) => s.Entries)
+      .FirstOrDefault((r) => r.EnglishTitle == "Levequests" && _kinds.TryGetValue(r, out RowKind kind) && kind == RowKind.Quests),
+    () =>
+    {
+      _needsTab = true;
+      _needsSignature = "";
+      SyncTabs();
+      ShowDetail();
     });
 
   private void SelectPendingRow()
@@ -1158,6 +1245,7 @@ public unsafe class MainAddon : NativeAddon
 
   private void OnRowSelected(QuestData? node)
   {
+
     // A click on a row ends the search. While a search was active, every row
     // showed the search results, so the right pane did not change on a click
     // and the highlight moved alone (seen in game, 6 Dec 2026; the click log
@@ -1178,7 +1266,91 @@ public unsafe class MainAddon : NativeAddon
 
     _selected = node;
     _drill.Clear();
+
+    // Leaving the Levequests row leaves its third tab too.
+    if (!IsLeveRow) _needsTab = false;
+    SyncTabs();
     ShowDetail();
+  }
+
+  /// <summary>
+  /// The Levequests category row itself, with no search and no sub-area open:
+  /// the only place the needs list shows.
+  /// </summary>
+  private bool IsLeveRow =>
+    _query.Length == 0
+    && _drill.Count == 0
+    && _selected is not null
+    && _kinds.TryGetValue(_selected, out RowKind kind) && kind == RowKind.Quests
+    && _selected.EnglishTitle == "Levequests";
+
+  /// <summary>Both tab bars light the tab that is showing.</summary>
+  private void SyncTabs()
+  {
+    string label = _needsTab ? NeedsTabLabel : _questsTab ? "Quests" : "Progress";
+    _leveTabs?.SelectTab(label);
+    if (!_needsTab) _detailTabs?.SelectTab(label);
+  }
+
+  /// <summary>Shows the tab bar this row uses at <paramref name="y"/>, and hides the other.</summary>
+  private void PlaceTabs(float y)
+  {
+    bool leve = IsLeveRow;
+    TabBarNode shown = leve ? _leveTabs! : _detailTabs!;
+    TabBarNode hidden = leve ? _detailTabs! : _leveTabs!;
+
+    hidden.IsVisible = false;
+    shown.IsVisible = true;
+    shown.Position = new Vector2(_rightX, y);
+  }
+
+  /// <summary>
+  /// The needs list: what the held delivery leves still need, read fresh. The
+  /// list is only handed new rows when something in it changed, so it keeps
+  /// its scroll position between reads.
+  /// </summary>
+  private void ShowNeeds()
+  {
+    float y = PlaceSummary(withTabs: true);
+    _filterTabs!.IsVisible = false;
+    ListVisible = false;
+    _list!.Options = [];
+
+    LeveNeedsReading reading = LeveNeeds.Read();
+    _needsReadSecond = Environment.TickCount64 / 1000;
+
+    _bigCount!.String = reading.HeldLeves == 1 ? "1 leve held" : $"{reading.HeldLeves} leves held";
+    _summary!.String = reading.DeliveryLeves == 0
+      ? ""
+      : $"Delivery leves {reading.DeliveryLeves}      Items in bags or armoury for {reading.ReadyLeves}";
+
+    int lines = reading.Lines.Count((l) => l.Heading is null);
+    _listHeading!.String =
+      reading.HeldLeves == 0 ? "You hold no leves. Leves you accept appear here."
+      : reading.DeliveryLeves == 0 ? "None of your held leves asks for items."
+      : lines == 0 ? "Your bags and armoury chest hold everything your held leves need."
+      : reading.RetainersCached ? "Still to get — held counts include the saddlebag and retainers"
+      : "Still to get — retainer counts show once the game has read your retainers";
+
+    // Position and size only on a change: this runs every two seconds, and
+    // each change makes the addon rebuild its collision list.
+    Vector2 position = new(_rightX, y);
+    Vector2 size = new(_rightWidth, _paneBottom - y);
+    if (_needsList!.Position != position) _needsList.Position = position;
+    if (_needsList.Size != size) _needsList.Size = size;
+    NeedsVisible = true;
+
+    // Never empty, so an empty list after a full one still replaces the rows.
+    string signature = "#" + string.Join(";", reading.Lines.Select((l) => l.Heading is { } h ? $"{h}:{l.HeadingNote}" : $"{l.ItemId}:{l.Held}:{l.Needed}:{l.Group}:{l.BuyNote}"));
+    if (signature == _needsSignature) return;
+
+    bool firstShow = _needsSignature.Length == 0;
+    _needsSignature = signature;
+    _needsList.Options = reading.Lines;
+    if (firstShow) _needsList.ResetScroll();
+
+    // New lines can show rows and buttons that were hidden.
+    RefreshCollision();
   }
 
   /// <summary>
@@ -1274,13 +1446,55 @@ public unsafe class MainAddon : NativeAddon
     if (_query.Length > 0)
     {
       _questsTab = true;
-      _detailTabs?.SelectTab("Quests");
+      _needsTab = false;
+      SyncTabs();
     }
 
     ShowDetail();
   }
 
+  /// <summary>
+  /// Lays out the view for the selected row, then rebuilds the addon's
+  /// collision list.
+  /// </summary>
   private void ShowDetail()
+  {
+    ShowDetailView();
+    RefreshCollision();
+  }
+
+  /// <summary>
+  /// The large nodes of the pane that catch the mouse: each list (for the
+  /// scroll wheel) and each panel (its component frame). See <see cref="RefreshCollision"/>.
+  /// </summary>
+  private readonly List<(NodeBase Node, NodeBase Catcher)> _mouseCatchers = [];
+
+  /// <summary>
+  /// The game finds the node under the mouse without looking at whether the
+  /// node is shown. A hidden list or panel keeps catching the mouse over the
+  /// space it last filled, and the views share that space. A probe in game
+  /// (8 Dec 2026) found the hidden sub-area list under the mouse over the
+  /// quest list and over the Held leves list: no hover, no tooltip, and no
+  /// click on any row or flag. A hidden panel took the Back button's click
+  /// the same way (7 Dec 2026). So a hidden node here loses its collision
+  /// flags, and a shown one gets them back. The addon then rebuilds its
+  /// collision list, because it builds that list only when asked.
+  /// </summary>
+  private void RefreshCollision()
+  {
+    if (InternalAddon is null) return;
+
+    foreach ((NodeBase node, NodeBase catcher) in _mouseCatchers)
+    {
+      if (node.IsVisible) catcher.AddNodeFlags(NodeFlags.HasCollision, NodeFlags.RespondToMouse);
+      else catcher.RemoveNodeFlags(NodeFlags.HasCollision, NodeFlags.RespondToMouse);
+    }
+
+    InternalAddon->UldManager.UpdateDrawNodeList();
+    InternalAddon->UpdateCollisionNodeList(false);
+  }
+
+  private void ShowDetailView()
   {
     if (_heading is null || _bigCount is null || _summary is null || _listHeading is null || _list is null
         || _filterTabs is null)
@@ -1300,6 +1514,7 @@ public unsafe class MainAddon : NativeAddon
     if (_featureOpen is not null) _featureOpen.IsVisible = false;
     if (_areaList is not null) _areaList.IsVisible = false;
     if (_backButton is not null) _backButton.IsVisible = false;
+    NeedsVisible = false;
     PlaceHeading(besideBack: false);
 
     RowKind kind = _selected is not null && _kinds.TryGetValue(_selected, out RowKind k) ? k
@@ -1366,6 +1581,14 @@ public unsafe class MainAddon : NativeAddon
     int done = (int)current.NumComplete;
     int total = (int)current.Total;
 
+    if (_needsTab && IsLeveRow)
+    {
+      ShowNeeds();
+      return;
+    }
+
+    _needsSignature = "";
+
     if (_questsTab)
     {
       List<Types.Quest> quests = [];
@@ -1383,7 +1606,7 @@ public unsafe class MainAddon : NativeAddon
       PlaceSummary(withTabs: true);
       _bigCount.IsVisible = _summary.IsVisible = _listHeading.IsVisible = false;
       _filterTabs.IsVisible = false;
-      _list.IsVisible = false;
+      ListVisible = false;
       _list.Options = [];
 
       float tableTop = _paneTop + BarHeight + Gap;
@@ -1395,7 +1618,7 @@ public unsafe class MainAddon : NativeAddon
     }
 
     _filterTabs.IsVisible = false;
-    _list.IsVisible = true;
+    ListVisible = true;
     PlaceList(PlaceSummary(withTabs: true));
 
     _bigCount.String = $"{done} of {total} quests";
@@ -1408,7 +1631,7 @@ public unsafe class MainAddon : NativeAddon
     List<QuestData> areas = SubAreas(current);
     if (areas.Count > 0 && _areaList is not null)
     {
-      _list.IsVisible = false;
+      ListVisible = false;
       _list.Options = [];
       _listHeading.String = $"Sub-areas — {areas.Count}";
 
@@ -1443,12 +1666,12 @@ public unsafe class MainAddon : NativeAddon
   {
     float y = _paneTop;
 
-    _detailTabs!.IsVisible = withTabs;
     if (withTabs)
     {
-      _detailTabs.Position = new Vector2(_rightX, y);
+      PlaceTabs(y);
       y += BarHeight + Gap;
     }
+    else _detailTabs!.IsVisible = _leveTabs!.IsVisible = false;
 
     _bigCount!.IsVisible = _summary!.IsVisible = _listHeading!.IsVisible = true;
     _bigCount.Position = new Vector2(_rightX, y);
@@ -1461,8 +1684,9 @@ public unsafe class MainAddon : NativeAddon
   /// <summary>The quest list fills the pane from <paramref name="y"/> to the bottom.</summary>
   private void PlaceList(float y)
   {
+    Vector2 size = new(_rightWidth, _paneBottom - y);
     _list!.Position = new Vector2(_rightX, y);
-    _list.Size = new Vector2(_rightWidth, _paneBottom - y);
+    _list.Size = size;
   }
 
   /// <summary>
@@ -1474,8 +1698,7 @@ public unsafe class MainAddon : NativeAddon
     _bigCount!.IsVisible = _summary!.IsVisible = _listHeading!.IsVisible = false;
 
     float y = _paneTop;
-    _detailTabs!.IsVisible = true;
-    _detailTabs.Position = new Vector2(_rightX, y);
+    PlaceTabs(y);
     y += BarHeight + Gap;
 
     // Above the filter: the duties are not quests, so All / Done / To Do does not apply to them.
@@ -1503,7 +1726,7 @@ public unsafe class MainAddon : NativeAddon
     }
 
     PlaceList(y);
-    _list!.IsVisible = true;
+    ListVisible = true;
     _list.Options = quests;
     _list.ResetScroll();
   }
@@ -1516,7 +1739,7 @@ public unsafe class MainAddon : NativeAddon
   {
     float y = PlaceSummary(withTabs: false);
     _filterTabs!.IsVisible = false;
-    _list!.IsVisible = false;
+    ListVisible = false;
     _list.Options = [];
 
     if (kind == RowKind.AchievementTotal)
@@ -1575,7 +1798,7 @@ public unsafe class MainAddon : NativeAddon
     _detailTabs!.IsVisible = false;
     _bigCount!.IsVisible = _summary!.IsVisible = _listHeading!.IsVisible = false;
     _filterTabs!.IsVisible = false;
-    _list!.IsVisible = false;
+    ListVisible = false;
     _list.Options = [];
 
     float top = _paneTop + Gap;
@@ -1668,6 +1891,8 @@ public unsafe class MainAddon : NativeAddon
 
     _list?.Update();
     if (_areaList is { IsVisible: true }) _areaList.Update();
+    if (_needsTab && IsLeveRow && _needsList is { IsVisible: true } && second - _needsReadSecond >= NeedsRefreshSeconds)
+      ShowNeeds();
     _tree?.Update();
     if (_overview is { IsVisible: true }) _overview.Refresh();
     _shownPanel?.Refresh();
@@ -1681,6 +1906,7 @@ public unsafe class MainAddon : NativeAddon
     _notCounted.Clear();
     _panels.Clear();
     _featurePanels.Clear();
+    _mouseCatchers.Clear();
     HuntTargetItemNode.Hunting = null;
     BeastItemNode.Bestiary = null;
     _shownPanel = null;
@@ -1710,8 +1936,12 @@ public unsafe class MainAddon : NativeAddon
     _wiki = null;
     _tree = null;
     _heading = _bigCount = _summary = _listHeading = null;
-    _detailTabs = _filterTabs = null;
+    _detailTabs = _filterTabs = _leveTabs = null;
     _list = null;
+    _needsList = null;
+    _needsTab = false;
+    _needsSignature = "";
+    LeveNeedItemNode.LeveNeeds = null;
     _areaList = null;
     _backButton = null;
     _drill.Clear();

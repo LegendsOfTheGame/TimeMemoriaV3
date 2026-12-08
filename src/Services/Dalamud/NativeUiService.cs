@@ -65,13 +65,14 @@ public class NativeUiService(ILogger _logger, IClassJobProgressService _classJob
   IFoodService _food, IQuestMapService _questMap, IFramework _framework, IFeatureService _features,
   ILanguageService _language, IQuestJournalService _journal,
   IGearRewardService _gearRewards, IDalamudPluginInterface _pluginInterface, ITocService _toc,
-  IActiveBonusService _bonuses, IRestedService _rested)
+  IActiveBonusService _bonuses, IRestedService _rested, ILeveNeedsService _leveNeeds)
   : INativeUiService
 {
   private MainAddon? _window;
   private CompanionAddon? _companion;
   private FeatureWizardAddon? _wizard;
   private TurnInFoodEye? _turnInEye;
+  private CurrencyExchangeNotice? _shopNotice;
 
 #if DEBUG
   private FontTestAddon? _fontTest;
@@ -122,6 +123,7 @@ public class NativeUiService(ILogger _logger, IClassJobProgressService _classJob
       DataService = _dataService,
       PatchService = _questPatch,
       MapService = _questMap,
+      LeveNeeds = _leveNeeds,
       Achievements = _achievements,
       Playtime = _playtime,
       Pacing = _pacing,
@@ -156,6 +158,8 @@ public class NativeUiService(ILogger _logger, IClassJobProgressService _classJob
     // AddonController must be enabled on the main thread; Create may not be on it.
     _turnInEye = new TurnInFoodEye(_configuration, _food, _gearRewards, ShowFood);
     _framework.RunOnFrameworkThread(_turnInEye.Enable);
+    _shopNotice = new CurrencyExchangeNotice(_configuration, _leveNeeds, _logger, () => _window?.ShowHeldLeves());
+    _framework.RunOnFrameworkThread(_shopNotice.Enable);
 
     SettingsPanelNode.OpenWizard = () => OpenFeatureWizard();
 
@@ -327,6 +331,12 @@ public class NativeUiService(ILogger _logger, IClassJobProgressService _classJob
     {
       await _framework.RunOnFrameworkThread(_turnInEye.Dispose);
       _turnInEye = null;
+    }
+
+    if (_shopNotice is not null)
+    {
+      await _framework.RunOnFrameworkThread(_shopNotice.Dispose);
+      _shopNotice = null;
     }
 
     _logger.Debug("[NativeUi] Windows disposed.");
