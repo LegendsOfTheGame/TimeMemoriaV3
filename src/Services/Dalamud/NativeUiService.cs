@@ -20,6 +20,9 @@ public interface INativeUiService : IAsyncDisposable
   /// <summary>Opens the window (if closed) at the Food row: /tm food, /tm eat and the turn-in eye.</summary>
   void ShowFood();
 
+  /// <summary>Opens the window (if closed) at Levequests, Held leves: /tm leve and the Currency Exchange eye.</summary>
+  void ShowHeldLeves();
+
   /// <summary>Shows or hides the small at-a-glance window.</summary>
   void ToggleCompanion();
 
@@ -158,7 +161,7 @@ public class NativeUiService(ILogger _logger, IClassJobProgressService _classJob
     // AddonController must be enabled on the main thread; Create may not be on it.
     _turnInEye = new TurnInFoodEye(_configuration, _food, _gearRewards, ShowFood);
     _framework.RunOnFrameworkThread(_turnInEye.Enable);
-    _shopNotice = new CurrencyExchangeNotice(_configuration, _leveNeeds, _logger, () => _window?.ShowHeldLeves());
+    _shopNotice = new CurrencyExchangeNotice(_configuration, _leveNeeds, _logger, ShowHeldLeves);
     _framework.RunOnFrameworkThread(_shopNotice.Enable);
 
     SettingsPanelNode.OpenWizard = () => OpenFeatureWizard();
@@ -240,6 +243,17 @@ public class NativeUiService(ILogger _logger, IClassJobProgressService _classJob
     }
 
     _window.ShowFood();
+  }
+
+  public void ShowHeldLeves()
+  {
+    if (_window is null)
+    {
+      _logger.Error("[NativeUi] ShowHeldLeves called before the window was created.");
+      return;
+    }
+
+    _window.ShowHeldLeves();
   }
 
   public void ShowExpansionToDo(uint expansionId)

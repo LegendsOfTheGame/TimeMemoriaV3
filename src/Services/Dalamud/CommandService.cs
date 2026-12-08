@@ -61,6 +61,52 @@ public class CommandService(ILogger _logger, IDataService _dataService,
       .Select((pair) => pair.Key)
       .FirstOrDefault();
 
+  /// <summary>
+  /// The words <c>/tm</c> takes. Each one is also a command of its own:
+  /// <c>/tm leve</c> and <c>/tmleve</c> do the same thing (Haven, 8 Dec 2026:
+  /// "every command should be /tm[] and /tm []"). A new word added to the
+  /// switch in OnCommand goes in this list too. The expansion keywords are
+  /// added from their own table. Feature words are not mirrored (see AddMirrors).
+  /// </summary>
+  private static readonly string[] Words =
+    ["help", "setup", "ledger", "progress", "collections", "full", "food", "eat", "leve", "reset", "mini"];
+
+  /// <summary>The <c>/tm&lt;word&gt;</c> commands registered at start, so StopAsync removes exactly those.</summary>
+  private readonly List<string> _mirrors = [];
+
+  /// <summary>
+  /// Registers <c>/tm&lt;word&gt;</c> for every word, as the same command as
+  /// <c>/tm &lt;word&gt;</c>. Skipped when the name is taken: /tmmini is
+  /// registered on its own. Kept out of the /xlhelp list, so the list shows
+  /// /tm and its help, not one line per word.
+  /// </summary>
+  private void AddMirrors()
+  {
+    HashSet<string> taken = new(StringComparer.OrdinalIgnoreCase) { MainCommand, MainAlias, GlanceCommand };
+    foreach (Feature feature in _features.Features)
+      foreach (string slash in feature.SlashCommands) taken.Add(slash);
+
+    // Feature words (bestiary, huntlog, wiki) get no mirror: each feature has
+    // its own command already (/bmap, /hunt, /tmwiki), and a second one such as
+    // /tmbestiary beside /bmap would only confuse (Haven, 8 Dec 2026).
+    IEnumerable<string> words = Words.Concat(ExpansionArgs.Keys);
+
+    foreach (string word in words.Distinct(StringComparer.OrdinalIgnoreCase))
+    {
+      string name = MainAlias + word;
+      if (!taken.Add(name)) continue;
+
+      bool added = _commandManager.AddHandler(name, new CommandInfo((_, arguments) => OnCommand(MainAlias, $"{word} {arguments}"))
+      {
+        HelpMessage = $"Same as {MainAlias} {word}.",
+        ShowInHelp = false
+      });
+
+      if (added) _mirrors.Add(name);
+      else _logger.Debug($"[Commands] {name} is taken by another plugin; {MainAlias} {word} still works.");
+    }
+  }
+
   public Task StartAsync(CancellationToken cancellationToken)
   {
     _commandManager.AddHandler(MainCommand, new CommandInfo(OnCommand)
@@ -81,6 +127,8 @@ public class CommandService(ILogger _logger, IDataService _dataService,
       ShowInHelp = true
     });
 
+    AddMirrors();
+
     return _logger.ServiceLifecycle();
   }
 
@@ -89,6 +137,8 @@ public class CommandService(ILogger _logger, IDataService _dataService,
     _commandManager.RemoveHandler(MainCommand);
     _commandManager.RemoveHandler(MainAlias);
     _commandManager.RemoveHandler(GlanceCommand);
+    foreach (string name in _mirrors) _commandManager.RemoveHandler(name);
+    _mirrors.Clear();
 
     return _logger.ServiceLifecycle();
   }
@@ -134,7 +184,9 @@ public class CommandService(ILogger _logger, IDataService _dataService,
         _logger.Chat($"  {MainCommand} ledger — copy your progress to the clipboard");
         _logger.Chat($"  {MainCommand} collections — copy your collections to the clipboard");
         _logger.Chat($"  {MainCommand} full — copy progress and collections together");
+        _logger.Chat($"  Each word also works joined to {MainAlias}: {MainAlias} leve and {MainAlias}leve are the same.");
         _logger.Chat($"  {MainCommand} food — the best meal you hold for each role, and where it is");
+        _logger.Chat($"  {MainCommand} leve — what your held leves still need (Levequests, Held leves)");
         _logger.Chat($"  {MainCommand} eat dps | tank | healer | battle | craft | gather | all — eat your one meal of that kind, or open the Food row to choose. With no kind, open the Food row");
         _logger.Chat($"  {MainCommand} reset — reset the quest tree");
         _logger.Chat($"  {MainCommand} setup — open the feature setup wizard");
@@ -146,7 +198,15 @@ public class CommandService(ILogger _logger, IDataService _dataService,
           if (feature.SlashCommands.Length > 0)
             _logger.Chat($"  {string.Join(" | ", feature.SlashCommands)} — turn on and open {feature.DisplayName}");
         }
-        _logger.Chat($"  {GlanceCommand} — open the at-a-glance window");
+        _logger.Chat($"  {GlanceCommand} or {MainCommand} mini — open the at-a-glance window");
+        break;
+
+      case "leve":
+        _nativeUi.ShowHeldLeves();
+        break;
+
+      case "mini":
+        _nativeUi.ToggleCompanion();
         break;
 
       // Straight to the clipboard rather than by way of the window. Nothing

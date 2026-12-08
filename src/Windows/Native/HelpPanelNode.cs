@@ -61,7 +61,8 @@ public class HelpPanelNode : TextLinesPanelNode
     ]),
     ("Commands",
     [
-      "/timememoria    open or close this window  (/tm for short)\n/tmmini         playtime, pacing and jobs, in a small window\n/tmwiki         your accepted quests, linked to the wiki\n/tm food        the best meal you hold for each role\n/tm reset       rebuild the quest tree",
+      "/timememoria    open or close this window  (/tm for short)\n/tmmini         playtime, pacing and jobs, in a small window\n/tmwiki         your accepted quests, linked to the wiki\n/tm food        the best meal you hold for each role\n/tm leve        what your held leves still need\n/tm reset       rebuild the quest tree",
+      "Each word after /tm also works as one command: /tm leve and /tmleve are the same. Type /tm help for the full list.",
       "The plugin registers these commands. The plugin never sends a command itself."
     ]),
     ("What this plugin will never do",
