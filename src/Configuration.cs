@@ -78,6 +78,15 @@ public class Configuration : IPluginConfiguration
   public Dictionary<string, StellarMissionReading> StellarMissionReadings { get; set; } = [];
 
   /// <summary>
+  /// Retainer names by retainer id. The game has the names only after a
+  /// summoning bell visit in the session (RetainerManager), and neither the
+  /// Search for Item cache nor Allagan Tools' IPC has them, so they are saved
+  /// whenever the list is ready (InventoryService). Retainer ids are unique,
+  /// so no character key.
+  /// </summary>
+  public Dictionary<ulong, string> RetainerNames { get; set; } = [];
+
+  /// <summary>
   /// Hunting Log per character, keyed the same way playtime is. Persisted so
   /// the export has it in the moment after login before the server's data
   /// arrives; see HuntingLogService.

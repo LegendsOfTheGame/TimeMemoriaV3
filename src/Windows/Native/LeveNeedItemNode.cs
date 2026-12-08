@@ -133,7 +133,9 @@ public class LeveNeedItemNode : ListItemNode<LeveNeed>, IListItemNode
   /// </summary>
   private static (string First, string Second) Lines(LeveNeed need)
   {
-    string elsewhere = need.Elsewhere > 0 ? $"{need.Elsewhere} in the saddlebag or with a retainer" : "";
+    string elsewhere = need.Elsewhere <= 0 ? ""
+      : need.ElsewhereNote is { } where ? $"{need.Elsewhere} to fetch from {where}"
+      : $"{need.Elsewhere} in the saddlebag or with a retainer";
 
     string first = need.Group switch
     {

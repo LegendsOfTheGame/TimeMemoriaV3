@@ -53,6 +53,9 @@ public sealed class LeveNeed
 
   public int Held => InBags + Elsewhere;
 
+  /// <summary>Where <see cref="Elsewhere"/> is: "Oreville", or "Oreville (2), the saddlebag (1)".</summary>
+  public string? ElsewhereNote { get; set; }
+
   /// <summary>Craft lines: the job of the recipe used, "Leatherworker".</summary>
   public string? CraftJob { get; set; }
 
@@ -182,10 +185,14 @@ public sealed class LeveNeedsService(IDataManager _dataManager, IDataService _da
 
     List<LeveNeed> shown = [.. lines.Values.Where(Shown)];
     foreach (LeveNeed line in shown) Describe(line);
+    foreach (LeveNeed line in shown.Where((l) => l.Elsewhere > 0)) line.ElsewhereNote = WhereStored(line.ItemId, stored);
 
     // Gather lines sort by job and zone, so one trip's items sit together.
+    // Fetch comes first: those items are already held and need only a visit
+    // to a retainer or the saddlebag. Last, a long list hid them below the
+    // fold (Haven, 8 Dec 2026, Lime Basil put with a retainer).
     List<LeveNeed> result = [];
-    foreach (LeveNeedGroup group in new[] { LeveNeedGroup.Gather, LeveNeedGroup.Other, LeveNeedGroup.Craft, LeveNeedGroup.Fetch })
+    foreach (LeveNeedGroup group in new[] { LeveNeedGroup.Fetch, LeveNeedGroup.Gather, LeveNeedGroup.Other, LeveNeedGroup.Craft })
     {
       List<LeveNeed> inGroup = [.. shown
         .Where((l) => l.Group == group)
@@ -235,6 +242,21 @@ public sealed class LeveNeedsService(IDataManager _dataManager, IDataService _da
       _ => $"  •  {unsold} items have no vendor"
     };
     return $"To buy all: {string.Join("  •  ", parts)}{rest}";
+  }
+
+  /// <summary>
+  /// The places that hold an item, by retainer name (Haven, 8 Dec 2026: "Can
+  /// we name the retainer"). A retainer whose name was never saved shows as
+  /// "a retainer" until the player visits a summoning bell.
+  /// </summary>
+  private string? WhereStored(uint itemId, StoredItems stored)
+  {
+    if (!stored.Places.TryGetValue(itemId, out List<StoredPlace>? places) || places.Count == 0) return null;
+
+    string Name(StoredPlace place) => place.RetainerId == 0 ? "the saddlebag" : _inventory.RetainerName(place.RetainerId) ?? "a retainer";
+
+    return places.Count == 1 ? Name(places[0])
+      : string.Join(", ", places.OrderByDescending((p) => p.Count).Select((p) => $"{Name(p)} ({p.Count})"));
   }
 
   private static string HeadingFor(LeveNeedGroup group) => group switch
