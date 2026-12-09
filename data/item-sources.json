@@ -101,7 +101,7 @@
     "x": 37.2,
     "y": 17.2,
     "cost": "5 Qitari Compliment",
-    "req": "{{reputation"
+    "req": "Qitari reputation rank 5"
    }
   ]
  },
@@ -257,7 +257,7 @@
     "x": 21.6,
     "y": 17.8,
     "cost": "238 Gil",
-    "req": "{{reputation"
+    "req": "Kobold reputation rank 1"
    }
   ]
  },
@@ -716,6 +716,13 @@
     "x": 31.0,
     "y": 21.0,
     "level": "9"
+   },
+   {
+    "enemy": "Axe Beak",
+    "zone": "Western La Noscea",
+    "x": 23.4,
+    "y": 23.6,
+    "level": "13"
    },
    {
     "enemy": "Axe Beak",
@@ -1875,7 +1882,7 @@
     "x": 24.9,
     "y": 22.7,
     "cost": "33 Gil",
-    "req": "{{reputation"
+    "req": "Ixal reputation rank 1"
    }
   ]
  },
@@ -1914,7 +1921,7 @@
     "x": 24.9,
     "y": 22.7,
     "cost": "43 Gil",
-    "req": "{{reputation"
+    "req": "Ixal reputation rank 1"
    },
    {
     "npc": "Osgyth",
@@ -1990,7 +1997,7 @@
     "x": 23.6,
     "y": 19.0,
     "cost": "2930 Gil",
-    "req": "{{reputation"
+    "req": "Vath reputation rank 5"
    }
   ]
  },
@@ -2003,7 +2010,7 @@
     "x": 15.9,
     "y": 28.5,
     "cost": "879 Gil",
-    "req": "{{reputation"
+    "req": "Moogle reputation rank 6"
    }
   ]
  },
@@ -2682,7 +2689,7 @@
     "x": 21.6,
     "y": 17.8,
     "cost": "7 Gil",
-    "req": "{{reputation"
+    "req": "Kobold reputation rank 1"
    }
   ]
  },
@@ -2867,7 +2874,7 @@
     "x": 7.0,
     "y": 14.3,
     "cost": "980 Gil",
-    "req": "{{reputation"
+    "req": "Vanu vanu reputation rank 2"
    }
   ]
  },
@@ -2892,7 +2899,7 @@
     "x": 7.0,
     "y": 14.3,
     "cost": "468 Gil",
-    "req": "{{reputation"
+    "req": "Vanu vanu reputation rank 3"
    }
   ]
  },
@@ -2966,7 +2973,7 @@
     "x": 23.6,
     "y": 19.0,
     "cost": "400 Gil",
-    "req": "{{reputation"
+    "req": "Vath reputation rank 4"
    }
   ]
  },
@@ -2986,7 +2993,7 @@
     "x": 16.0,
     "y": 22.0,
     "cost": "13 Gil",
-    "req": "{{reputation"
+    "req": "Sahagin reputation rank 1"
    }
   ]
  },
@@ -3086,7 +3093,7 @@
     "x": 21.6,
     "y": 17.8,
     "cost": "128 Gil",
-    "req": "{{reputation"
+    "req": "Kobold reputation rank 1"
    }
   ]
  },
@@ -3178,7 +3185,7 @@
     "x": 21.6,
     "y": 17.8,
     "cost": "82 Gil",
-    "req": "{{reputation"
+    "req": "Kobold reputation rank 1"
    }
   ]
  },
@@ -3482,7 +3489,7 @@
     "x": 23.6,
     "y": 19.0,
     "cost": "103 Gil",
-    "req": "{{reputation"
+    "req": "Vath reputation rank 4"
    }
   ]
  },
@@ -3577,7 +3584,7 @@
     "x": 23.3,
     "y": 14.1,
     "cost": "32 Gil",
-    "req": "{{reputation"
+    "req": "Amal'jaa reputation rank 1"
    },
    {
     "npc": "Smydhaemr",
@@ -3597,7 +3604,7 @@
     "x": 23.3,
     "y": 14.1,
     "cost": "13 Gil",
-    "req": "{{reputation"
+    "req": "Amal'jaa reputation rank 1"
    },
    {
     "npc": "Engerrand",
@@ -3894,7 +3901,7 @@
     "x": 15.9,
     "y": 28.5,
     "cost": "2245 Gil",
-    "req": "{{reputation"
+    "req": "Moogle reputation rank 1"
    }
   ]
  },
@@ -4316,7 +4323,7 @@
     "x": 16.0,
     "y": 22.0,
     "cost": "4 Gil",
-    "req": "{{reputation"
+    "req": "Sahagin reputation rank 1"
    },
    {
     "npc": "Shirakashi",
@@ -4407,7 +4414,7 @@
     "x": 12.1,
     "y": 15.0,
     "cost": "200 Gil",
-    "req": "{{i"
+    "req": "Absolutely Glamourous or Submission Impossible"
    },
    {
     "npc": "Maisenta",
@@ -4436,7 +4443,7 @@
     "x": 22.0,
     "y": 6.7,
     "cost": "200 Gil",
-    "req": "{{i"
+    "req": "Absolutely Glamourous or Submission Impossible"
    },
    {
     "npc": "Tokohana",
@@ -4456,7 +4463,7 @@
     "x": 15.9,
     "y": 28.5,
     "cost": "843 Gil",
-    "req": "{{reputation"
+    "req": "Moogle reputation rank 1"
    }
   ]
  },
@@ -4507,7 +4514,7 @@
     "x": 21.6,
     "y": 17.8,
     "cost": "16 Gil",
-    "req": "{{reputation"
+    "req": "Kobold reputation rank 1"
    },
    {
     "npc": "Tanie",
@@ -5005,7 +5012,7 @@
     "x": 21.6,
     "y": 17.8,
     "cost": "18 Gil",
-    "req": "{{reputation"
+    "req": "Kobold reputation rank 1"
    }
   ]
  },
@@ -5068,7 +5075,7 @@
     "x": 22.3,
     "y": 26.3,
     "cost": "22 Gil",
-    "req": "{{reputation"
+    "req": "Sylph reputation rank 1"
    }
   ]
  },
@@ -5148,7 +5155,7 @@
     "x": 22.3,
     "y": 26.3,
     "cost": "21 Gil",
-    "req": "{{reputation"
+    "req": "Sylph reputation rank 1"
    }
   ]
  },
@@ -5262,7 +5269,7 @@
     "x": 15.9,
     "y": 28.5,
     "cost": "703 Gil",
-    "req": "{{reputation"
+    "req": "Moogle reputation rank 1"
    }
   ]
  },
@@ -5504,7 +5511,7 @@
     "x": 6.9,
     "y": 7.9,
     "cost": "15000 gil",
-    "req": "{{item icon"
+    "req": "Bio-Doma II"
    }
   ]
  },
@@ -5733,7 +5740,7 @@
     "x": 15.9,
     "y": 28.5,
     "cost": "1893 Gil",
-    "req": "{{reputation"
+    "req": "Moogle reputation rank 6"
    },
    {
     "npc": "Pasdevillet",
@@ -6084,7 +6091,7 @@
     "x": 24.9,
     "y": 22.7,
     "cost": "78 Gil",
-    "req": "{{reputation"
+    "req": "Ixal reputation rank 1"
    }
   ]
  },
@@ -6642,7 +6649,7 @@
     "x": 16.0,
     "y": 22.0,
     "cost": "5 Gil",
-    "req": "{{reputation"
+    "req": "Sahagin reputation rank 1"
    }
   ]
  },
@@ -6820,7 +6827,7 @@
     "x": 15.9,
     "y": 28.5,
     "cost": "1378 Gil",
-    "req": "{{reputation"
+    "req": "Moogle reputation rank 6"
    }
   ]
  },
@@ -11445,7 +11452,7 @@
     "x": 23.6,
     "y": 19.0,
     "cost": "2692 Gil",
-    "req": "{{reputation"
+    "req": "Vath reputation rank 5"
    }
   ]
  },
@@ -11458,7 +11465,7 @@
     "x": 15.9,
     "y": 28.5,
     "cost": "807 Gil",
-    "req": "{{reputation"
+    "req": "Moogle reputation rank 1"
    }
   ]
  },
@@ -12278,7 +12285,7 @@
     "x": 23.3,
     "y": 14.1,
     "cost": "68 Gil",
-    "req": "{{reputation"
+    "req": "Amal'jaa reputation rank 1"
    }
   ]
  },
@@ -12375,7 +12382,7 @@
     "x": 23.3,
     "y": 14.1,
     "cost": "157 Gil",
-    "req": "{{reputation"
+    "req": "Amal'jaa reputation rank 1"
    }
   ]
  },
@@ -12388,7 +12395,7 @@
     "x": 23.3,
     "y": 14.1,
     "cost": "73 Gil",
-    "req": "{{reputation"
+    "req": "Amal'jaa reputation rank 1"
    },
    {
     "npc": "Osgyth",
@@ -12544,7 +12551,7 @@
     "x": 21.6,
     "y": 17.8,
     "cost": "24 Gil",
-    "req": "{{reputation"
+    "req": "Kobold reputation rank 1"
    }
   ]
  },
@@ -13020,7 +13027,7 @@
     "x": 22.3,
     "y": 26.3,
     "cost": "186 Gil",
-    "req": "{{reputation"
+    "req": "Sylph reputation rank 1"
    }
   ]
  },
@@ -13291,7 +13298,7 @@
     "x": 24.9,
     "y": 22.7,
     "cost": "6 Gil",
-    "req": "{{reputation"
+    "req": "Ixal reputation rank 1"
    }
   ]
  },
@@ -13372,7 +13379,7 @@
     "x": 24.9,
     "y": 22.7,
     "cost": "9 Gil",
-    "req": "{{reputation"
+    "req": "Ixal reputation rank 1"
    },
    {
     "npc": "O'rhoyod",
@@ -13730,7 +13737,7 @@
     "x": 16.0,
     "y": 22.0,
     "cost": "111 Gil",
-    "req": "{{reputation"
+    "req": "Sahagin reputation rank 1"
    }
   ]
  },
@@ -13994,7 +14001,7 @@
     "x": 13.1,
     "y": 12.7,
     "cost": "500,000 Gil",
-    "req": "{{i"
+    "req": "A Phantom Reborn"
    }
   ]
  },
@@ -14119,7 +14126,7 @@
     "x": 21.6,
     "y": 17.8,
     "cost": "128 Gil",
-    "req": "{{reputation"
+    "req": "Kobold reputation rank 1"
    },
    {
     "npc": "Z'ranmaia",
@@ -14458,7 +14465,7 @@
     "x": 23.3,
     "y": 14.1,
     "cost": "514 Gil",
-    "req": "{{reputation"
+    "req": "Amal'jaa reputation rank 1"
    }
   ]
  },
@@ -14471,7 +14478,7 @@
     "x": 23.3,
     "y": 14.1,
     "cost": "617 Gil",
-    "req": "{{reputation"
+    "req": "Amal'jaa reputation rank 1"
    }
   ]
  },
@@ -14484,7 +14491,7 @@
     "x": 23.3,
     "y": 14.1,
     "cost": "583 Gil",
-    "req": "{{reputation"
+    "req": "Amal'jaa reputation rank 1"
    }
   ]
  },
@@ -14516,7 +14523,7 @@
     "x": 23.6,
     "y": 19.0,
     "cost": "2376 Gil",
-    "req": "{{reputation"
+    "req": "Vath reputation rank 6"
    }
   ]
  },
@@ -14656,7 +14663,7 @@
     "x": 16.0,
     "y": 22.0,
     "cost": "84 Gil",
-    "req": "{{reputation"
+    "req": "Sahagin reputation rank 1"
    }
   ]
  },
@@ -14711,7 +14718,7 @@
     "x": 24.9,
     "y": 22.7,
     "cost": "238 Gil",
-    "req": "{{reputation"
+    "req": "Ixal reputation rank 3"
    }
   ]
  },
@@ -14724,7 +14731,7 @@
     "x": 24.9,
     "y": 22.7,
     "cost": "470 Gil",
-    "req": "{{reputation"
+    "req": "Ixal reputation rank 3"
    }
   ]
  },
@@ -14827,7 +14834,7 @@
     "x": 16.0,
     "y": 22.0,
     "cost": "8 Gil",
-    "req": "{{reputation"
+    "req": "Sahagin reputation rank 1"
    }
   ]
  },
@@ -15700,7 +15707,7 @@
     "x": 21.6,
     "y": 17.8,
     "cost": "4 Gil",
-    "req": "{{reputation"
+    "req": "Kobold reputation rank 1"
    },
    {
     "npc": "O'rhoyod",
@@ -16590,7 +16597,7 @@
     "x": 13.1,
     "y": 12.7,
     "cost": "300,000 Gil",
-    "req": "{{i"
+    "req": "Forging the Phantasmal"
    }
   ]
  },
@@ -16902,7 +16909,7 @@
     "x": 21.6,
     "y": 17.8,
     "cost": "73 Gil",
-    "req": "{{reputation"
+    "req": "Kobold reputation rank 1"
    }
   ]
  },
@@ -16988,7 +16995,7 @@
     "x": 10.4,
     "y": 7.8,
     "cost": "35 Purple Crafters' Scrip",
-    "req": "{{i"
+    "req": "Dance Like Mowen Is Watching"
    }
   ]
  },
@@ -17001,7 +17008,7 @@
     "x": 10.4,
     "y": 7.8,
     "cost": "30 Purple Crafters' Scrip",
-    "req": "{{i"
+    "req": "The Joy of Zoi"
    }
   ]
  },
@@ -17014,7 +17021,7 @@
     "x": 10.4,
     "y": 7.8,
     "cost": "35 Purple Crafters' Scrip",
-    "req": "{{i"
+    "req": "Dance Like Mowen Is Watching"
    }
   ]
  },
@@ -17027,7 +17034,7 @@
     "x": 10.4,
     "y": 7.8,
     "cost": "30 Purple Crafters' Scrip",
-    "req": "{{i"
+    "req": "The Joy of Zoi"
    }
   ]
  },
@@ -17040,7 +17047,7 @@
     "x": 10.4,
     "y": 7.8,
     "cost": "35 Purple Crafters' Scrip",
-    "req": "{{i"
+    "req": "Dance Like Mowen Is Watching"
    }
   ]
  },
@@ -17053,7 +17060,7 @@
     "x": 10.4,
     "y": 7.8,
     "cost": "35 Purple Crafters' Scrip",
-    "req": "{{i"
+    "req": "Dance Like Mowen Is Watching"
    }
   ]
  },
@@ -17066,7 +17073,7 @@
     "x": 10.4,
     "y": 7.8,
     "cost": "30 Purple Crafters' Scrip",
-    "req": "{{i"
+    "req": "The Joy of Zoi"
    }
   ]
  },
@@ -17079,7 +17086,7 @@
     "x": 10.4,
     "y": 7.8,
     "cost": "25 Purple Crafters' Scrip",
-    "req": "{{i"
+    "req": "An Original Improvement"
    }
   ]
  },
@@ -17092,7 +17099,7 @@
     "x": 10.4,
     "y": 7.8,
     "cost": "35 Purple Crafters' Scrip",
-    "req": "{{i"
+    "req": "Dance Like Mowen Is Watching"
    }
   ]
  },
@@ -17105,7 +17112,7 @@
     "x": 10.4,
     "y": 7.8,
     "cost": "30 Purple Crafters' Scrip",
-    "req": "{{i"
+    "req": "The Joy of Zoi"
    }
   ]
  },
@@ -17118,7 +17125,7 @@
     "x": 10.4,
     "y": 7.8,
     "cost": "35 Purple Crafters' Scrip",
-    "req": "{{i"
+    "req": "Dance Like Mowen Is Watching"
    }
   ]
  },
@@ -17131,7 +17138,7 @@
     "x": 10.4,
     "y": 7.8,
     "cost": "35 Purple Crafters' Scrip",
-    "req": "{{i"
+    "req": "Dance Like Mowen Is Watching"
    }
   ]
  },
@@ -17144,7 +17151,7 @@
     "x": 10.4,
     "y": 7.8,
     "cost": "30 Purple Crafters' Scrip",
-    "req": "{{i"
+    "req": "The Joy of Zoi"
    }
   ]
  },
@@ -17157,7 +17164,7 @@
     "x": 10.4,
     "y": 7.8,
     "cost": "25 Purple Crafters' Scrip",
-    "req": "{{i"
+    "req": "An Original Improvement"
    }
   ]
  },
@@ -17170,7 +17177,7 @@
     "x": 10.4,
     "y": 7.8,
     "cost": "25 Purple Crafters' Scrip",
-    "req": "{{i"
+    "req": "An Original Improvement"
    }
   ]
  },
@@ -17183,7 +17190,7 @@
     "x": 10.4,
     "y": 7.8,
     "cost": "25 Purple Crafters' Scrip",
-    "req": "{{i"
+    "req": "An Original Improvement"
    }
   ]
  },
@@ -17196,7 +17203,7 @@
     "x": 10.4,
     "y": 7.8,
     "cost": "35 Purple Crafters' Scrip",
-    "req": "{{i"
+    "req": "Dance Like Mowen Is Watching"
    }
   ]
  },
@@ -17209,7 +17216,7 @@
     "x": 10.4,
     "y": 7.8,
     "cost": "25 Purple Crafters' Scrip",
-    "req": "{{i"
+    "req": "An Original Improvement"
    }
   ]
  },
@@ -17222,7 +17229,7 @@
     "x": 10.4,
     "y": 7.8,
     "cost": "30 Purple Crafters' Scrip",
-    "req": "{{i"
+    "req": "The Joy of Zoi"
    }
   ]
  },
@@ -17235,7 +17242,7 @@
     "x": 10.4,
     "y": 7.8,
     "cost": "25 Purple Crafters' Scrip",
-    "req": "{{i"
+    "req": "An Original Improvement"
    }
   ]
  },
@@ -17248,7 +17255,7 @@
     "x": 10.4,
     "y": 7.8,
     "cost": "25 Purple Crafters' Scrip",
-    "req": "{{i"
+    "req": "An Original Improvement"
    }
   ]
  },
@@ -17261,7 +17268,7 @@
     "x": 10.4,
     "y": 7.8,
     "cost": "30 Purple Crafters' Scrip",
-    "req": "{{i"
+    "req": "The Joy of Zoi"
    }
   ]
  },
@@ -17274,7 +17281,7 @@
     "x": 10.4,
     "y": 7.8,
     "cost": "25 Purple Crafters' Scrip",
-    "req": "{{i"
+    "req": "An Original Improvement"
    }
   ]
  },
@@ -17287,7 +17294,7 @@
     "x": 10.4,
     "y": 7.8,
     "cost": "30 Purple Crafters' Scrip",
-    "req": "{{i"
+    "req": "The Joy of Zoi"
    }
   ]
  },
@@ -17636,7 +17643,7 @@
     "x": 9.4,
     "y": 13.0,
     "cost": "1 Hammered Frogment",
-    "req": "{{reputation"
+    "req": "Dwarf reputation rank 3"
    }
   ]
  },
@@ -17710,7 +17717,7 @@
     "x": 16.0,
     "y": 22.0,
     "cost": "2 Gil",
-    "req": "{{reputation"
+    "req": "Sahagin reputation rank 1"
    }
   ]
  },
@@ -17923,7 +17930,7 @@
     "x": 23.3,
     "y": 14.1,
     "cost": "216 Gil",
-    "req": "{{reputation"
+    "req": "Amal'jaa reputation rank 2"
    },
    {
     "npc": "Eilonwy",
@@ -17945,7 +17952,7 @@
     "x": 24.9,
     "y": 22.7,
     "cost": "216 Gil",
-    "req": "{{reputation"
+    "req": "Ixal reputation rank 3"
    },
    {
     "npc": "Kasumi",
@@ -17960,7 +17967,7 @@
     "x": 21.6,
     "y": 17.8,
     "cost": "216 Gil",
-    "req": "{{reputation"
+    "req": "Kobold reputation rank 2"
    },
    {
     "npc": "Nanabe",
@@ -17975,7 +17982,7 @@
     "x": 16.0,
     "y": 22.0,
     "cost": "216 Gil",
-    "req": "{{reputation"
+    "req": "Sahagin reputation rank 2"
    },
    {
     "npc": "Sundries Vendor",
@@ -17990,7 +17997,7 @@
     "x": 22.3,
     "y": 26.3,
     "cost": "216 Gil",
-    "req": "{{reputation"
+    "req": "Sylph reputation rank 2"
    },
    {
     "npc": "Tokohana",
@@ -18091,7 +18098,7 @@
     "x": 7.0,
     "y": 14.3,
     "cost": "1140 Gil",
-    "req": "{{reputation"
+    "req": "Vanu vanu reputation rank 2"
    }
   ]
  },
@@ -18104,7 +18111,7 @@
     "x": 23.3,
     "y": 14.1,
     "cost": "258 Gil",
-    "req": "{{reputation"
+    "req": "Amal'jaa reputation rank 1"
    }
   ]
  },
@@ -18117,7 +18124,7 @@
     "x": 23.3,
     "y": 14.1,
     "cost": "610 Gil",
-    "req": "{{reputation"
+    "req": "Amal'jaa reputation rank 1"
    }
   ]
  },
@@ -18130,7 +18137,7 @@
     "x": 23.3,
     "y": 14.1,
     "cost": "389 Gil",
-    "req": "{{reputation"
+    "req": "Amal'jaa reputation rank 1"
    }
   ]
  },
@@ -18143,7 +18150,7 @@
     "x": 23.3,
     "y": 14.1,
     "cost": "313 Gil",
-    "req": "{{reputation"
+    "req": "Amal'jaa reputation rank 1"
    }
   ]
  },
@@ -18175,7 +18182,7 @@
     "x": 22.3,
     "y": 26.3,
     "cost": "9 Gil",
-    "req": "{{reputation"
+    "req": "Sylph reputation rank 1"
    }
   ]
  },
@@ -18188,7 +18195,7 @@
     "x": 16.0,
     "y": 22.0,
     "cost": "28 Gil",
-    "req": "{{reputation"
+    "req": "Sahagin reputation rank 1"
    }
   ]
  },
@@ -18253,7 +18260,7 @@
     "x": 16.0,
     "y": 22.0,
     "cost": "4 Gil",
-    "req": "{{reputation"
+    "req": "Sahagin reputation rank 1"
    }
   ]
  },
@@ -18327,7 +18334,7 @@
     "x": 22.3,
     "y": 26.3,
     "cost": "693 Gil",
-    "req": "{{reputation"
+    "req": "Sylph reputation rank 2"
    }
   ]
  },
@@ -18340,7 +18347,7 @@
     "x": 16.0,
     "y": 22.0,
     "cost": "2 Gil",
-    "req": "{{reputation"
+    "req": "Sahagin reputation rank 1"
    }
   ]
  },
@@ -18741,7 +18748,7 @@
     "x": 23.6,
     "y": 19.0,
     "cost": "2692 Gil",
-    "req": "{{reputation"
+    "req": "Vath reputation rank 5"
    }
   ]
  },
@@ -18785,7 +18792,7 @@
   "item": "Tumbleclaw Weeds",
   "drops": [
    {
-    "enemy": "{{PAGENAME}}",
+    "enemy": "Tumbleclaw",
     "zone": "Shaaloani",
     "x": 30.6,
     "y": 34.5,
@@ -18908,7 +18915,7 @@
     "x": 13.1,
     "y": 12.7,
     "cost": "500,000 Gil",
-    "req": "{{i"
+    "req": "Wrought by Hands Phantasmal"
    }
   ]
  },
@@ -18928,7 +18935,7 @@
     "x": 22.3,
     "y": 26.3,
     "cost": "52 Gil",
-    "req": "{{reputation"
+    "req": "Sylph reputation rank 1"
    }
   ]
  },
@@ -19023,7 +19030,7 @@
     "x": 22.3,
     "y": 26.3,
     "cost": "411 Gil",
-    "req": "{{reputation"
+    "req": "Sylph reputation rank 1"
    }
   ]
  },
@@ -19036,7 +19043,7 @@
     "x": 22.3,
     "y": 26.3,
     "cost": "169 Gil",
-    "req": "{{reputation"
+    "req": "Sylph reputation rank 1"
    }
   ]
  },
@@ -19075,7 +19082,7 @@
     "x": 13.8,
     "y": 12.7,
     "cost": "600 Bicolor Gemstone",
-    "req": "{{i"
+    "req": "Keeping the Old Ways Alive"
    }
   ]
  },
@@ -19242,7 +19249,7 @@
     "x": 21.6,
     "y": 17.8,
     "cost": "216 Gil",
-    "req": "{{reputation"
+    "req": "Kobold reputation rank 1"
    }
   ]
  },
@@ -19293,7 +19300,7 @@
     "x": 24.9,
     "y": 22.7,
     "cost": "219 Gil",
-    "req": "{{reputation"
+    "req": "Ixal reputation rank 3"
    }
   ]
  },
@@ -19306,7 +19313,7 @@
     "x": 7.0,
     "y": 14.3,
     "cost": "1235 Gil",
-    "req": "{{reputation"
+    "req": "Vanu vanu reputation rank 3"
    }
   ]
  },
@@ -19404,7 +19411,7 @@
     "x": 22.3,
     "y": 26.3,
     "cost": "259 Gil",
-    "req": "{{reputation"
+    "req": "Sylph reputation rank 2"
    }
   ]
  },
@@ -19808,7 +19815,7 @@
     "x": 24.9,
     "y": 22.7,
     "cost": "60 Gil",
-    "req": "{{reputation"
+    "req": "Ixal reputation rank 1"
    }
   ]
  },
@@ -19821,7 +19828,7 @@
     "x": 24.9,
     "y": 22.7,
     "cost": "108 Gil",
-    "req": "{{reputation"
+    "req": "Ixal reputation rank 1"
    }
   ]
  },
