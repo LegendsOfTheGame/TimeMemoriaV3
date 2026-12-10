@@ -43,7 +43,7 @@ public unsafe class FeatureWizardAddon : NativeAddon
   private TextNode? _commands;
   private CheckboxNode? _switch;
 
-  /// <summary>The Main window page: one checkbox per group of the main window (Haven, 7 Dec 2026).</summary>
+  /// <summary>The Main window page: one checkbox per group of the main window, one ticked at a time (Haven, 10 Dec 2026).</summary>
   private readonly List<(string Group, CheckboxNode Box)> _groupBoxes = [];
 
   /// <summary>
@@ -122,7 +122,12 @@ public unsafe class FeatureWizardAddon : NativeAddon
         Size = new Vector2(columnWidth - Gap, 24.0f),
         String = group,
         IsVisible = false,
-        OnChecked = (open) => Config.SetGroupOpenOnLoad(group, open)
+        OnChecked = (on) =>
+        {
+          // One group only. A click on the ticked box changes nothing: ShowPage ticks it again.
+          if (on) Config.SetStartGroup(group);
+          ShowPage(_page);
+        }
       };
       AddNode(box);
       _groupBoxes.Add((group, box));
@@ -227,7 +232,7 @@ public unsafe class FeatureWizardAddon : NativeAddon
     bool mainWindow = page == MainWindowPage;
     foreach ((string group, CheckboxNode box) in _groupBoxes)
     {
-      box.SetValueSilent(Config.IsGroupOpenOnLoad(group));
+      box.SetValueSilent(group == Config.StartGroup());
       box.IsVisible = mainWindow;
     }
 
@@ -252,8 +257,8 @@ public unsafe class FeatureWizardAddon : NativeAddon
     {
       _switch.IsVisible = false;
       _commands.String = "";
-      _body.String = "Select the groups that are open when the main window (/tm) opens. "
-        + "The other groups are closed. You can open them with their headers.\n\n"
+      _body.String = "Select the group that the main window (/tm) opens on. You can select one. "
+        + "Its first row shows on the right. The other groups are closed. You can open them with their headers.\n\n"
         + "Your choice is saved at once. You can also change it in Settings.";
     }
     else if (_featureOf.TryGetValue(page, out Feature? feature))
@@ -276,7 +281,7 @@ public unsafe class FeatureWizardAddon : NativeAddon
       _switch.IsVisible = false;
       _commands.String = "";
       _body.String = page == WelcomePage
-        ? "This wizard sets up Tales of Milestones. First, select which groups of the main window are open when it opens. "
+        ? "This wizard sets up Tales of Milestones. First, select the group that the main window opens on. "
           + "Then turn on the optional features that you want. Each feature adds a window and a command.\n\n"
           + "Each step has a page in the list on the left. Select Next to go through them in order. "
           + "Your choices are saved at once.\n\n"

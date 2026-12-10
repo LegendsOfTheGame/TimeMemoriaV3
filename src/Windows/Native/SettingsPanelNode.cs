@@ -199,7 +199,7 @@ public class SettingsPanelNode : TabPanelNode
 #pragma warning restore CS8602
   }
 
-  /// <summary>The groups of the window that are open when it opens. The setup wizard has the same checkboxes.</summary>
+  /// <summary>The group that the window opens on: one checkbox per group, one ticked at a time. The setup wizard has the same checkboxes.</summary>
   private readonly List<(string Group, CheckboxNode Box)> _groupRows = [];
 
   private void AddGroupRows()
@@ -208,15 +208,28 @@ public class SettingsPanelNode : TabPanelNode
     {
       Size = new Vector2(360.0f, 22.0f),
       FontSize = 14,
-      String = "Groups open when /tm opens",
+      String = "/tm opens on this group (one only)",
       IsVisible = true
     });
 
     foreach (string group in Configuration.MainWindowGroups)
     {
-      CheckboxNode box = AddCheckbox(group, (open) => Config.SetGroupOpenOnLoad(group, open));
+      CheckboxNode box = AddCheckbox(group, (on) =>
+      {
+        // A click on the ticked box changes nothing: SyncGroupRows ticks it again.
+        if (on) Config.SetStartGroup(group);
+        SyncGroupRows();
+      });
+      box.TextTooltip = "The next time that /tm opens, this group is open in the left list and its first row shows on the right. The other groups are closed.";
       _groupRows.Add((group, box));
     }
+  }
+
+  private void SyncGroupRows()
+  {
+    string start = Config.StartGroup();
+    foreach ((string group, CheckboxNode box) in _groupRows)
+      if (box.IsChecked != (group == start)) box.SetValueSilent(group == start);
   }
 
   /// <summary>
@@ -435,7 +448,7 @@ public class SettingsPanelNode : TabPanelNode
     Sync(_freeTrial, Config.FreeTrialMode);
     RefreshJournal();
 
-    foreach ((string group, CheckboxNode box) in _groupRows) Sync(box, Config.IsGroupOpenOnLoad(group));
+    SyncGroupRows();
 
     // A feature switched on or off in either window shows or hides its Open
     // button here; the list then closes the gap and the scroll range follows.

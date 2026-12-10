@@ -129,11 +129,12 @@ public class Configuration : IPluginConfiguration
   public HashSet<string> KnownFeatures { get; set; } = [];
 
   /// <summary>
-  /// The groups of the main window that are open when it opens (Haven,
-  /// 7 Dec 2026). Used only when <see cref="OpenGroupsChosen"/> is true; until
-  /// then only "Expansions" opens. The set starts empty and the default is in
-  /// <see cref="IsGroupOpenOnLoad"/>: a default value in the set would come back
-  /// on every load, because the config loader adds saved values to it.
+  /// The group of the main window that is open when it opens. One group only
+  /// (Haven, 10 Dec 2026); before that, any number could be chosen, so a saved
+  /// config can hold several or none. Read it through <see cref="StartGroup"/>,
+  /// which handles those. Used only when <see cref="OpenGroupsChosen"/> is
+  /// true. The set starts empty: a default value in the set would come back on
+  /// every load, because the config loader adds saved values to it.
   /// </summary>
   public HashSet<string> OpenGroupsOnLoad { get; set; } = [];
 
@@ -145,26 +146,27 @@ public class Configuration : IPluginConfiguration
 
   /// <summary>
   /// The groups of the main window, in order. Settings and the setup wizard
-  /// list them for <see cref="OpenGroupsOnLoad"/>. Keep in step with
+  /// list them for <see cref="StartGroup"/>. Keep in step with
   /// MainAddon.BuildSections.
   /// </summary>
   public static readonly string[] MainWindowGroups =
     ["Expansions", "Categories", "Achievements", "Active Bonuses", "Updates", "Character", "Specialities", "Plugin"];
 
-  public bool IsGroupOpenOnLoad(string group)
-    => OpenGroupsChosen ? OpenGroupsOnLoad.Contains(group) : group == DefaultOpenGroup;
+  /// <summary>
+  /// The one group that /tm opens on. A saved config with several groups, with
+  /// none, or with a name that is no longer a group gives the default.
+  /// A method, not a property, so that it is not written to the config file.
+  /// </summary>
+  public string StartGroup()
+    => OpenGroupsChosen && OpenGroupsOnLoad.Count == 1 && MainWindowGroups.Contains(OpenGroupsOnLoad.First())
+      ? OpenGroupsOnLoad.First()
+      : DefaultOpenGroup;
 
-  /// <summary>The Settings and setup wizard checkboxes both write through this.</summary>
-  public void SetGroupOpenOnLoad(string group, bool open)
+  /// <summary>The Settings and setup wizard checkboxes both write through this. Replaces the group chosen before.</summary>
+  public void SetStartGroup(string group)
   {
-    if (!OpenGroupsChosen)
-    {
-      OpenGroupsOnLoad = [DefaultOpenGroup];
-      OpenGroupsChosen = true;
-    }
-
-    if (open) OpenGroupsOnLoad.Add(group);
-    else OpenGroupsOnLoad.Remove(group);
+    OpenGroupsOnLoad = [group];
+    OpenGroupsChosen = true;
     Save();
   }
 

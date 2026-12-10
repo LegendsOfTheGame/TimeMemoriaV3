@@ -292,6 +292,7 @@ public unsafe class MainAddon : NativeAddon
       // The tree is rebuilt when the Active Bonuses group changes. That must
       // not move the list back to the top under the player's mouse.
       AutoResetScroll = false,
+      SelectedItem = FirstRowOnLoad(),
       Sections = _sections,
       OnOptionSelected = OnRowSelected
     };
@@ -517,8 +518,8 @@ public unsafe class MainAddon : NativeAddon
     foreach (TabPanelNode panel in _panels.Values.Concat(_featurePanels.Values).Append(_overview))
       _mouseCatchers.Add((panel, panel.CollisionNode));
 
-    // Opens on Overall rather than an empty pane: there is always something to read.
-    _selected = _kinds.Keys.FirstOrDefault();
+    // Opens on a row rather than an empty pane: there is always something to read.
+    _selected = _tree.SelectedItem;
     ShowDetail();
   }
 
@@ -1417,10 +1418,10 @@ public unsafe class MainAddon : NativeAddon
   public static string[] GroupNames => Configuration.MainWindowGroups;
 
   /// <summary>
-  /// Only the groups chosen in Settings or the setup wizard are open when the
-  /// window opens; by default only Expansions (Haven, 7 Dec 2026: "so we dont
-  /// have every single one open on load"). The player opens the others with
-  /// their headers. That does not change the setting.
+  /// Only the group chosen in Settings or the setup wizard is open when the
+  /// window opens; by default Expansions (Haven, 7 Dec 2026: "so we dont
+  /// have every single one open on load"; one group only, 10 Dec 2026). The
+  /// player opens the others with their headers. That does not change the setting.
   ///
   /// KamiToolKit is a submodule and NestableTreeListNode has no public way to
   /// set a group closed. It keeps the closed groups in the private list
@@ -1435,13 +1436,25 @@ public unsafe class MainAddon : NativeAddon
       System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
     if (property?.GetValue(_tree) is not List<ReadOnlySeString> closed) return;
 
+    string start = Config.StartGroup();
     foreach (TreeListSection<QuestData> section in _sections)
     {
-      if (Config.IsGroupOpenOnLoad(section.Header.ToString())) closed.Remove(section.Header);
+      if (section.Header.ToString() == start) closed.Remove(section.Header);
       else if (!closed.Contains(section.Header)) closed.Add(section.Header);
     }
 
     _tree.Sections = _sections;
+  }
+
+  /// <summary>
+  /// The row that shows when the window opens: the first one of the chosen
+  /// group. Overall when that group is not there (Categories has no rows
+  /// before the quest data is read).
+  /// </summary>
+  private QuestData? FirstRowOnLoad()
+  {
+    string start = Config.StartGroup();
+    return _sections.FirstOrDefault((s) => s.Header.ToString() == start)?.Entries.FirstOrDefault() ?? _overall;
   }
 
   private void OnSearchChanged(ReadOnlySeString input)
