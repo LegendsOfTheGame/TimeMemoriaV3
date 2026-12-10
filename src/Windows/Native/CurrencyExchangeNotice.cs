@@ -35,11 +35,32 @@ public unsafe class CurrencyExchangeNotice(Configuration _configuration, ILeveNe
   private const int MaxSlots = 60;
 
   /// <summary>
-  /// From the window's right edge, left of its own title-bar buttons. Not
-  /// probed yet: a first guess, to be set in game.
+  /// The eye goes just left of the amount held, in the title bar. At scale 1
+  /// the window is 680 wide and the amount is right-aligned, ending at about
+  /// 597, beside the currency icon (Haven's screenshot, 9 Dec 2026). At 580
+  /// the eye covered the amount, and at 200 it was too far from it, so the
+  /// position follows the length of the number. The amount can only go down
+  /// while the shop is open, so the position at opening stays clear.
   /// </summary>
-  private const float EyeFromRight = 100.0f;
+  private const float AmountRight = 597.0f;
+  private const float CharacterWidth = 9.0f;
+  private const float EyeGap = 8.0f;
+  private const float EyeSize = 28.0f;
   private const float EyeY = 8.0f;
+
+  /// <summary>The amount held, at [86], a UInt (probe, 8 Dec 2026).</summary>
+  private const int CurrencyHeld = 86;
+
+  private static Vector2 EyePosition(AtkUnitBase* addon)
+  {
+    // Room for seven digits when the amount cannot be read.
+    uint held = 9_999_999;
+    if (addon->AtkValuesCount > CurrencyHeld && addon->AtkValues[CurrencyHeld].Type is AtkValueType.UInt or AtkValueType.Int)
+      held = addon->AtkValues[CurrencyHeld].UInt;
+
+    float amountWidth = $"{held:N0}".Length * CharacterWidth;
+    return new Vector2(AmountRight - amountWidth - EyeGap - EyeSize, EyeY);
+  }
 
   private AddonController? _controller;
   private CircleButtonNode? _eye;
@@ -81,18 +102,16 @@ public unsafe class CurrencyExchangeNotice(Configuration _configuration, ILeveNe
 
     if (!_configuration.ShopLeveEye) return;
 
-    float width = addon->RootNode is null ? 400.0f : addon->RootNode->Width;
     _eye = new CircleButtonNode
     {
       Icon = CircleButtonIcon.Eye,
-      Size = new Vector2(28.0f),
-      Position = new Vector2(width - EyeFromRight, EyeY),
+      Size = new Vector2(EyeSize),
+      Position = EyePosition(addon),
       OnClick = _openHeldLeves,
       TextTooltip = $"{text}\nClick to open Levequests, Held leves (/tm)."
     };
 
     _eye.AttachNode(addon);
-    _logger.Debug($"[ShopNeeds] Eye at {_eye.Position} on a window {width} wide.");
   }
 
   private void Detach(AtkUnitBase* _)
