@@ -310,6 +310,25 @@ Motivation) stays ungated rather than gated on an arbitrary one.
 - The reading never goes down: a rank never falls, and a count never falls
   inside the same rank. `asOf` is the time of the last change.
 
+### `collections.nextSteps` — the Next Steps list
+
+Implemented in TMv4 (4.0). The list that the plugin shows in **Next Steps**, in
+the same order, with a maximum of 10 entries. The ledger shows this list and
+does not calculate its own. Each entry has these fields:
+
+| Field | Type | Content |
+|---|---|---|
+| `goal` | string | `MainScenario`, `MentorTank`, `MentorHealer`, `Duty`, `Relic` or `JobQuest` |
+| `kind` | string | The heading, for example "Job quests: Summoner" |
+| `title` | string | The quest, duty or relic stage, in the client language |
+| `ex` | number or null | The expansion (`ExVersion` row). `null` for a relic. |
+| `meta` | string | The journal genre, place and level |
+| `why` | string | One fact, for example "Needs Lv 90. Healer is 72." |
+
+The field is absent when the list is empty, and in exports from older versions.
+The ledger then uses its own rules. A goal that the player turns off in Settings
+is not in the list.
+
 ### Not available from the plugin
 
 `duty`, `tradeCollected`, `tradeMade`, `routines`, `notes`, `custom`,

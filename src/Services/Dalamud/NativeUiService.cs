@@ -68,7 +68,7 @@ public class NativeUiService(ILogger _logger, IClassJobProgressService _classJob
   IFoodService _food, IQuestMapService _questMap, IFramework _framework, IFeatureService _features,
   ILanguageService _language, IQuestJournalService _journal,
   IGearRewardService _gearRewards, IDalamudPluginInterface _pluginInterface, ITocService _toc,
-  IActiveBonusService _bonuses, IRestedService _rested, ILeveNeedsService _leveNeeds)
+  IActiveBonusService _bonuses, IRestedService _rested, ILeveNeedsService _leveNeeds, INextStepsService _nextSteps)
   : INativeUiService
 {
   private MainAddon? _window;
@@ -146,6 +146,7 @@ public class NativeUiService(ILogger _logger, IClassJobProgressService _classJob
       GearRewards = _gearRewards,
       Bonuses = _bonuses,
       Rested = _rested,
+      NextSteps = _nextSteps,
       DataDirectory = dataDirectory,
       OnSwapRequested = SwapToCompanion,
       Duties = DutyShorthands.Load(_logger, dataDirectory)

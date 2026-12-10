@@ -17,7 +17,7 @@ public interface ILedgerExportService
 /// to the export history on disk, nowhere else; the plugin makes no outbound
 /// requests.
 /// </summary>
-public class LedgerExportService(IPluginLog _pluginLog, IPlayerState _playerState, IClassJobProgressService _classJobProgress, IPlaytimeService _playtime, IDataService _dataService, ITocService _tocService, IAlliedSocietyService _societies, IAchievementService _achievements, ICosmicToolProgressService _cosmicTools, IStellarMissionService _stellar, IHuntingLogService _huntingLog, IDataManager _dataManager, IExportHistoryService _history)
+public class LedgerExportService(IPluginLog _pluginLog, IPlayerState _playerState, IClassJobProgressService _classJobProgress, IPlaytimeService _playtime, IDataService _dataService, ITocService _tocService, IAlliedSocietyService _societies, IAchievementService _achievements, ICosmicToolProgressService _cosmicTools, IStellarMissionService _stellar, IHuntingLogService _huntingLog, IDataManager _dataManager, IExportHistoryService _history, INextStepsService _nextSteps)
   : ILedgerExportService
 {
   /// <summary>Master books per crafter, built once: the sheets do not change in a session.</summary>
@@ -288,6 +288,20 @@ public class LedgerExportService(IPluginLog _pluginLog, IPlayerState _playerStat
 
       root["relics"] = BuildRelics(inventory);
 
+      // The Next Steps list as the plugin shows it, so the reader can show the
+      // same one. "why" is a plain fact. Left out when there is nothing in it.
+      IReadOnlyList<NextStep> steps = _nextSteps.GetSteps();
+      if (steps.Count > 0)
+        root["nextSteps"] = new JsonArray([.. steps.Select((s) => (JsonNode)new JsonObject
+        {
+          ["goal"] = s.Goal.ToString(),
+          ["kind"] = s.Kind,
+          ["title"] = s.Title,
+          ["ex"] = s.ExpansionId,
+          ["meta"] = s.Meta,
+          ["why"] = s.Why
+        })]);
+
       return root.ToJsonString();
     }
     catch (Exception ex)
@@ -379,7 +393,18 @@ public class LedgerExportService(IPluginLog _pluginLog, IPlayerState _playerStat
   /// <item>Not covered: what a retainer has equipped, and the Armoire.</item>
   /// </list>
   /// </summary>
-  private static unsafe string BuildRelics(InventoryManager* inventory)
+  private static unsafe string BuildRelics(InventoryManager* inventory) =>
+    string.Join(' ', ReadRelics(inventory)
+      .OrderBy(b => Array.IndexOf(RelicLineOrder, b.Key.Line)).ThenBy(b => b.Key.Job, StringComparer.Ordinal).ThenBy(b => b.Value)
+      .Select(b => $"{b.Key.Line}{b.Key.Job}-{(char)('A' + b.Value)}"));
+
+  /// <summary>The highest stage held of each relic, by line and job. Same places as the export reads.</summary>
+  public static unsafe Dictionary<(string Line, string Job), int> HeldRelics() =>
+    ReadRelics(InventoryManager.Instance())
+      .GroupBy(b => (b.Key.Line, b.Key.Job))
+      .ToDictionary(g => g.Key, g => g.Max(b => b.Value));
+
+  private static unsafe Dictionary<(string Line, string Job, int EveryStage), int> ReadRelics(InventoryManager* inventory)
   {
     Dictionary<(string Line, string Job, int EveryStage), int> best = [];
 
@@ -418,9 +443,7 @@ public class LedgerExportService(IPluginLog _pluginLog, IPlayerState _playerStat
           foreach (uint id in retainer.Value->ItemIds) Add(id);
     }
 
-    return string.Join(' ', best
-      .OrderBy(b => Array.IndexOf(RelicLineOrder, b.Key.Line)).ThenBy(b => b.Key.Job, StringComparer.Ordinal).ThenBy(b => b.Value)
-      .Select(b => $"{b.Key.Line}{b.Key.Job}-{(char)('A' + b.Value)}"));
+    return best;
   }
 
   /// <summary>

@@ -43,6 +43,12 @@ public class Configuration : IPluginConfiguration
   /// </summary>
   public bool ShowLevequestsInOldest { get; set; } = true;
 
+  /// <summary>Whether the Next Steps row is in the main window. Read when the window opens.</summary>
+  public bool ShowNextSteps { get; set; } = true;
+
+  /// <summary>Goals the player turned off in Next Steps. The export leaves them out too.</summary>
+  public HashSet<Services.NextStepGoal> HiddenNextSteps { get; set; } = [];
+
   /// <summary>Show story the character has not reached yet.</summary>
   public bool SpoilerMode { get; set; } = false;
 

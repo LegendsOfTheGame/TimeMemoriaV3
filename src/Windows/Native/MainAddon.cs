@@ -56,6 +56,7 @@ public unsafe class MainAddon : NativeAddon
   public required IGearRewardService GearRewards { get; init; }
   public required IActiveBonusService Bonuses { get; init; }
   public required IRestedService Rested { get; init; }
+  public required INextStepsService NextSteps { get; init; }
 
   /// <summary>The rows at the top of Active Bonuses that always show: Food and Rested EXP.</summary>
   private const int FixedBonusRows = 2;
@@ -655,6 +656,9 @@ public unsafe class MainAddon : NativeAddon
     // Class and job levels, and the ledger export. Its own group: it is about
     // the character, not about quests or the plugin.
     TreeListSection<QuestData> character = new() { Header = "Character" };
+    // Suggestions only: a row like any other, never opened by the plugin.
+    if (Config.ShowNextSteps)
+      AddPanel(character, "Next Steps", new NextStepsPanelNode { Steps = NextSteps, DataService = DataService, IsVisible = false });
     AddPanel(character, "Progression", new ProgressionPanelNode
     {
       ProgressService = ProgressService,

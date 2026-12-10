@@ -77,6 +77,7 @@ public sealed class Plugin : IAsyncDalamudPlugin
         collection.AddSingleton<ICosmicToolProgressService, CosmicToolProgressService>();
         collection.AddSingleton<IHuntingLogService, HuntingLogService>();
         collection.AddSingleton<IStellarMissionService, StellarMissionService>();
+        collection.AddSingleton<INextStepsService, NextStepsService>();
         collection.AddSingleton<ICommandService, CommandService>();
 
         // Optional features, listed in Settings. One line each.

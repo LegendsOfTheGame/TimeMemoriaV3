@@ -63,6 +63,8 @@ public class SettingsPanelNode : TabPanelNode
   private readonly CheckboxNode _turnInEye;
   private readonly CheckboxNode _shopEye;
   private readonly CheckboxNode _shopChat;
+  private readonly CheckboxNode _nextSteps;
+  private readonly List<(NextStepGoal Goal, CheckboxNode Box)> _nextStepGoals = [];
   private readonly CheckboxNode _spoiler;
   private readonly CheckboxNode _freeTrial;
   private TextButtonNode _kofi = null!;
@@ -153,6 +155,25 @@ public class SettingsPanelNode : TabPanelNode
       Config.Save();
       DataService.UpdateQuestData(true);
     });
+
+    _nextSteps = AddCheckbox("Show the Next Steps row", (value) => { Config.ShowNextSteps = value; Config.Save(); });
+    _nextSteps.TextTooltip = "Takes effect the next time this window opens.";
+
+    foreach ((NextStepGoal goal, string label) in new[]
+    {
+      (NextStepGoal.MainScenario, "main scenario"),
+      (NextStepGoal.MentorTank, "Battle Mentor tank role quests"),
+      (NextStepGoal.MentorHealer, "Battle Mentor healer role quests"),
+      (NextStepGoal.Duty, "duties not cleared"),
+      (NextStepGoal.Relic, "relic weapon stages"),
+      (NextStepGoal.JobQuest, "job quests")
+    })
+      _nextStepGoals.Add((goal, AddCheckbox($"Next Steps: {label}", (value) =>
+      {
+        if (value) Config.HiddenNextSteps.Remove(goal);
+        else Config.HiddenNextSteps.Add(goal);
+        Config.Save();
+      })));
 
     _companionAlwaysVisible = AddCheckbox("Keep /tmmini visible when the game hides the UI",
       (value) => { Config.CompanionAlwaysVisible = value; Config.Save(); });
@@ -408,6 +429,8 @@ public class SettingsPanelNode : TabPanelNode
     Sync(_turnInEye, Config.TurnInFoodEye);
     Sync(_shopEye, Config.ShopLeveEye);
     Sync(_shopChat, Config.ShopLeveChatLine);
+    Sync(_nextSteps, Config.ShowNextSteps);
+    foreach ((NextStepGoal goal, CheckboxNode box) in _nextStepGoals) Sync(box, !Config.HiddenNextSteps.Contains(goal));
     Sync(_spoiler, Config.SpoilerMode);
     Sync(_freeTrial, Config.FreeTrialMode);
     RefreshJournal();
@@ -459,10 +482,13 @@ public class SettingsPanelNode : TabPanelNode
 
     foreach (CheckboxNode box in
       new[] { _showCount, _showPercentage, _excludeOther, _excludeLeves, _showJobQuestsInOldest,
-        _showLevequestsInOldest, _companionAlwaysVisible, _turnInEye, _shopEye, _shopChat, _spoiler, _freeTrial })
+        _showLevequestsInOldest, _companionAlwaysVisible, _turnInEye, _shopEye, _shopChat, _nextSteps, _spoiler, _freeTrial })
       box.Size = new Vector2(Width - 24.0f, RowHeight);
 
     foreach ((_, CheckboxNode box, _) in _featureRows)
+      box.Size = new Vector2(Width - 24.0f, RowHeight);
+
+    foreach ((_, CheckboxNode box) in _nextStepGoals)
       box.Size = new Vector2(Width - 24.0f, RowHeight);
 
     foreach ((_, CheckboxNode box) in _groupRows)

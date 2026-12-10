@@ -151,6 +151,18 @@ public class DataService(ILogger _logger, Configuration _configuration, IDataMan
   private readonly List<uint> _maelstromQuests = [66217, 66220, 66237, 66640, 67064, 67100, 67926];
   private readonly List<uint> _immortalFlamesQuests = [66218, 66221, 66238, 66642, 67065, 67101, 67927];
 
+  /// <summary>
+  /// "Shadows Uncast" and "Gilding the Bilious", by GrandCompany sheet row
+  /// (1 Maelstrom, 2 Twin Adder, 3 Immortal Flames). Not in the lists above,
+  /// because a player who transfers can do them in each company, so they stay
+  /// in the totals. Only the suggestions leave out the other companies' copies.
+  /// </summary>
+  private static readonly Dictionary<uint, byte> CompanyRankQuests = new()
+  {
+    [66664] = 1, [66665] = 2, [66666] = 3,
+    [66667] = 1, [66668] = 2, [66669] = 3,
+  };
+
   private readonly List<uint> _arrShenanigansAdded = [];
   private readonly List<List<uint>> _arrShenanigans = [
     [65621, 65659, 65660], [65644, 65645], [66104, 66105, 66106], [65664, 69390], [65842, 69388],
@@ -840,8 +852,11 @@ public class DataService(ILogger _logger, Configuration _configuration, IDataMan
     }
   }
 
-  private void RebuildOldestIncomplete()
+  private unsafe void RebuildOldestIncomplete()
   {
+    var playerState = FFXIVClientStructs.FFXIV.Client.Game.UI.PlayerState.Instance();
+    byte company = playerState is null ? (byte)0 : playerState->GrandCompany;
+
     // Patch, level and path are carried through the scan and only turned into
     // OldestQuest records at the end, so ExpansionName -- a sheet lookup -- runs
     // ten times per rebuild instead of once per incomplete quest.
@@ -867,6 +882,7 @@ public class DataService(ILogger _logger, Configuration _configuration, IDataMan
       {
         if (IsQuestComplete(quest)) continue;
         if (!_configuration.ShowLevequestsInOldest && quest.EnglishSection == LevequestsSection) continue;
+        if (company != 0 && CompanyRankQuests.TryGetValue(quest.Ids[0], out byte owner) && owner != company) continue;
 
         decimal patch = PatchOf(quest);
         int level = quest.Level;
