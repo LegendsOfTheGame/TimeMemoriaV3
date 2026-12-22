@@ -323,6 +323,9 @@ public class HuntingLogPanelNode : TabPanelNode
 
   protected override void Dispose(bool isNativeDestructor)
   {
+    // The game keeps a pointer to an open menu's handler, so close it before
+    // the handler is freed. A click on it would otherwise call freed memory.
+    _gearsetMenu?.Close();
     _gearsetMenu?.Dispose();
     _gearsetMenu = null;
     base.Dispose(isNativeDestructor);
