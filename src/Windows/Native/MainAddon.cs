@@ -364,6 +364,8 @@ public unsafe class MainAddon : NativeAddon
 
     _list = new ListNode<Types.Quest, QuestListItemNode>
     {
+      // Kept on a count refresh; a new view calls ResetScroll itself.
+      AutoResetScroll = false,
       Size = new Vector2(rightWidth, BarHeight),
       IsVisible = true,
       ShowPlaceholderString = false,
@@ -383,6 +385,8 @@ public unsafe class MainAddon : NativeAddon
     SubAreaItemNode.LabelOf = AreaLabel;
     _areaList = new ListNode<QuestData, SubAreaItemNode>
     {
+      // Kept on a count refresh; a new view calls ResetScroll itself.
+      AutoResetScroll = false,
       Size = new Vector2(rightWidth, BarHeight),
       IsVisible = false,
       ShowPlaceholderString = false,
@@ -696,6 +700,7 @@ public unsafe class MainAddon : NativeAddon
   // The rows whose figures come from a recount or an achievement read. The tree
   // keeps the same row objects while the window is open, so the figures are
   // written into them (gap c5: they were copied once, when the window opened).
+  private bool _keepScroll;
   private List<QuestData> _expansionRows = [];
   private List<QuestData> _categoryRows = [];
   private QuestData? _achievementRow;
@@ -1713,7 +1718,7 @@ public unsafe class MainAddon : NativeAddon
       if (_areaList.Size != size) _areaList.Size = size;
       _areaList.Options = areas;
       _areaList.ClearSelection();
-      _areaList.ResetScroll();
+      if (!_keepScroll) _areaList.ResetScroll();
       _areaList.IsVisible = true;
       return;
     }
@@ -1726,7 +1731,7 @@ public unsafe class MainAddon : NativeAddon
       : missing.Count > MissingShown ? $"Still to do — first {MissingShown} of {missing.Count}" : $"Still to do — {missing.Count}";
 
     _list.Options = [.. missing.Take(MissingShown)];
-    _list.ResetScroll();
+    if (!_keepScroll) _list.ResetScroll();
   }
 
   /// <summary>
@@ -1800,7 +1805,7 @@ public unsafe class MainAddon : NativeAddon
     PlaceList(y);
     ListVisible = true;
     _list.Options = quests;
-    _list.ResetScroll();
+    if (!_keepScroll) _list.ResetScroll();
   }
 
   /// <summary>
@@ -1937,7 +1942,13 @@ public unsafe class MainAddon : NativeAddon
     // selected row's figures change.
     (float, float)? before = _selected is null ? null : (_selected.NumComplete, _selected.Total);
     RefreshCounts();
-    if (_selected is not null && before != (_selected.NumComplete, _selected.Total)) ShowDetail();
+    if (_selected is not null && before != (_selected.NumComplete, _selected.Total))
+    {
+      // A finished quest must not send the open list back to the top.
+      _keepScroll = true;
+      ShowDetail();
+      _keepScroll = false;
+    }
 
     // Bonuses start and end as the player plays, so the group is read again
     // each second. The tree is rebuilt only when the bonuses change.
