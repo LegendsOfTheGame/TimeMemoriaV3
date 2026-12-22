@@ -23,6 +23,7 @@ public sealed class Plugin : IAsyncDalamudPlugin
     IPlayerState playerState,
     IClientState clientState,
     IDataManager dataManager,
+    IAetheryteList aetheryteList,
     ICommandManager commandManager,
     IDalamudPluginInterface pluginInterface
   )
@@ -46,6 +47,7 @@ public sealed class Plugin : IAsyncDalamudPlugin
         collection.AddSingleton(playerState);
         collection.AddSingleton(clientState);
         collection.AddSingleton(dataManager);
+        collection.AddSingleton(aetheryteList);
         collection.AddSingleton(commandManager);
         collection.AddSingleton(pluginInterface);
 

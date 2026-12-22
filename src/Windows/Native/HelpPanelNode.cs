@@ -63,11 +63,11 @@ public class HelpPanelNode : TextLinesPanelNode
     [
       "/timememoria    open or close this window  (/tm for short)\n/tmmini         playtime, pacing and jobs, in a small window\n/tmwiki         your accepted quests, linked to the wiki\n/tm food        the best meal you hold for each role\n/tm leve        what your held leves still need\n/tm reset       rebuild the quest tree",
       "Each word after /tm also works as one command: /tm leve and /tmleve are the same. Type /tm help for the full list.",
-      "The plugin registers these commands. The plugin never sends a command itself."
+      "The plugin registers these commands. It sends one command of another plugin, and only on your click: right-click a Gather line in Levequests, Held leves, and select Gather (GatherBuddy). The plugin then sends /gather and the item name to GatherBuddy."
     ]),
     ("What this plugin will never do",
     [
-      "No damage meters, combat logs or duty results.\nNo automation, and no commands issued on your behalf.\nNo toasts or overlays interrupting your play.\nNo reading of other characters' data.",
+      "No damage meters, combat logs or duty results.\nNo automation, and no commands without your click.\nNo toasts or overlays interrupting your play.\nNo reading of other characters' data.",
       "This plugin only tracks quest progress. This plugin does not rank your performance. The maintainer declines any feature request that needs an action listed above.",
       "Two game windows can show an eye button. When a quest reward is food, or when a reward option is gear, the quest turn-in window shows an eye beside \"Reward\". Click the eye to open /tm food. For gear, that window shows how each option changes the bonuses that your current class uses. The option with the largest total gain is marked \"Most improved\". The eye opens nothing by itself, and it changes nothing in the game window. You can turn it off in Settings.",
       "When a Currency Exchange window sells an item that your held leves still need, that window shows an eye. Its tooltip gives the count and the cost. Click the eye to open Levequests, Held leves. If you turn on the chat line in Settings, the same text prints once in your own chat log each time the shop opens. Nobody else sees it. The plugin never types in chat. You can turn each one off or on in Settings, or with /tm setup."

@@ -63,6 +63,9 @@ public sealed class LeveNeed
   public string? GatherNote { get; set; }
   public ItemPlace? GatherPlace { get; set; }
 
+  /// <summary>Gather lines: the aetheryte, its teleport cost and a timed node's clock time.</summary>
+  public string? TripNote { get; set; }
+
   public ItemPlace? HuntPlace { get; set; }
   public ItemPlace? BuyPlace { get; set; }
 
@@ -99,6 +102,15 @@ public interface ILeveNeedsService
 
   /// <summary>Opens the game's map with a flag on the place. Only on a click.</summary>
   void OpenOnMap(ItemPlace place);
+
+  /// <summary>True when GatherBuddy is loaded, so a Gather line can offer it.</summary>
+  bool GatherBuddyLoaded { get; }
+
+  /// <summary>
+  /// Sends "/gather &lt;item&gt;" to GatherBuddy. Only on the player's click
+  /// (Prime Directive amendment of 25 October 2026). Nothing goes to the chat.
+  /// </summary>
+  void Gather(string itemName);
 
   /// <summary>
   /// What the held leves still need that an open Currency Exchange sells.
@@ -147,8 +159,11 @@ public interface ILeveNeedsService
 /// 18 October 2026), so a buy line names the vendor and the price, and no more.
 /// </summary>
 public sealed class LeveNeedsService(IDataManager _dataManager, IDataService _dataService, IGameGui _gameGui,
-  ILogger _logger, IDalamudPluginInterface _pluginInterface, IInventoryService _inventory) : ILeveNeedsService
+  ILogger _logger, IDalamudPluginInterface _pluginInterface, IInventoryService _inventory,
+  IAetheryteList _aetheryteList, IClientState _clientState, ICommandManager _commandManager) : ILeveNeedsService
 {
+  private GatherTripService? _trips;
+
   /// <summary>Item ids 2 to 19 are the shards, crystals and clusters.</summary>
   private const uint LastCrystalId = 19;
 
@@ -333,6 +348,8 @@ public sealed class LeveNeedsService(IDataManager _dataManager, IDataService _da
       line.GatherPlace = gather.Place;
       line.GatherNote = gather.Note;
       if (gather.Place is not null) line.Sources.Add($"Gather: {gather.Place.Label}");
+      _trips ??= new GatherTripService(_dataManager, _aetheryteList, _clientState, _pluginInterface);
+      line.TripNote = _trips.TripLine(line.ItemId, gather.Place);
     }
 
     if (line.Group is LeveNeedGroup.Other or LeveNeedGroup.Gather && Sources().TryGetValue(line.ItemId, out ItemSources? sources))
@@ -406,6 +423,15 @@ public sealed class LeveNeedsService(IDataManager _dataManager, IDataService _da
   public void OpenOnMap(ItemPlace place)
   {
     _gameGui.OpenMapWithMapLink(new MapLinkPayload(place.TerritoryId, place.MapId, place.X, place.Y));
+  }
+
+  public bool GatherBuddyLoaded
+    => _pluginInterface.InstalledPlugins.Any((p) => p.InternalName == "GatherBuddy" && p.IsLoaded);
+
+  public void Gather(string itemName)
+  {
+    // ProcessCommand runs a plugin's command handler. It does not type into the chat.
+    if (GatherBuddyLoaded && itemName.Length > 0) _commandManager.ProcessCommand($"/gather {itemName}");
   }
 
   // ---- At the Currency Exchange (Prime Directive amendment, 8 Dec 2026) ---------
@@ -613,8 +639,8 @@ public sealed class LeveNeedsService(IDataManager _dataManager, IDataService _da
   ///
   /// The node is the first one in sheet order that stands in an open-world
   /// zone; GatherBuddy's plain /gather picks the first node in sheet order too
-  /// (read from its source, 26 Oct 2026). Timed nodes are not told apart yet:
-  /// that is P11, with GatherBuddy's node times.
+  /// (read from its source, 26 Oct 2026). A timed item's clock time comes from
+  /// <see cref="GatherTripService"/>.
   /// </summary>
   private (ItemPlace? Place, string Note)? GatherPlace(uint itemId)
   {

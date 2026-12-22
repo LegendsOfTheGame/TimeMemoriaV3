@@ -1401,7 +1401,7 @@ public unsafe class MainAddon : NativeAddon
     NeedsVisible = true;
 
     // Never empty, so an empty list after a full one still replaces the rows.
-    string signature = "#" + string.Join(";", reading.Lines.Select((l) => l.Heading is { } h ? $"{h}:{l.HeadingNote}" : $"{l.ItemId}:{l.Held}:{l.Needed}:{l.Group}:{l.BuyNote}"));
+    string signature = "#" + string.Join(";", reading.Lines.Select((l) => l.Heading is { } h ? $"{h}:{l.HeadingNote}" : $"{l.ItemId}:{l.Held}:{l.Needed}:{l.Group}:{l.BuyNote}:{l.TripNote}"));
     if (signature == _needsSignature) return;
 
     bool firstShow = _needsSignature.Length == 0;

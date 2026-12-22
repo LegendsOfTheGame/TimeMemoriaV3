@@ -45,7 +45,7 @@ public class BestiaryPanelNode : TabPanelNode
   {
     _count = Text(AlignmentType.Left);
     _status = Text(AlignmentType.Left);
-    _status.TextColor = NativeTheme.Dimmed;
+    _status.TextColor = NativeTheme.Text;
 
     // No TextTooltip on the input: a tooltip stops a TextInputNode receiving
     // clicks (kamitoolkit-node-pitfalls).
@@ -149,7 +149,7 @@ public class BestiaryPanelNode : TabPanelNode
     _count.String = !ready
       ? "Capture state is not loaded yet. Open the Master's Bestiary in game once to load it."
       : $"Captured {beasts.Count(Bestiary!.IsCaptured)} of {beasts.Count}";
-    _count.TextColor = ready ? NativeTheme.Text : NativeTheme.Dimmed;
+    _count.TextColor = NativeTheme.Text;
     Move(_count, new Vector2(0.0f, 0.0f), new Vector2(Width, LineHeight));
     Move(_hideBox, new Vector2(0.0f, LineHeight + 5.0f), _hideBox.Size);
     Move(_search, new Vector2(_hideBox.Width + Gap, LineHeight + 2.0f),
