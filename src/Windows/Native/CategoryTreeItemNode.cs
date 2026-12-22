@@ -59,11 +59,28 @@ public class CategoryTreeItemNode : TreeListItemNode<QuestData>, IListItemNode
   /// <summary>Called by the tree once a second: figures such as Rested EXP change while the row is on screen.</summary>
   public override void Update()
   {
-    if (ItemData is not { } row || FiguresOf?.Invoke(row) is not { } figures) return;
-    if (CountNode.String.ToString() != figures.Count) CountNode.String = figures.Count;
-    if (PercentNode.String.ToString() != figures.Percent) PercentNode.String = figures.Percent;
+    if (ItemData is not { } row) return;
+
+    // Quest totals follow a recount too, not only the rows that have FiguresOf.
+    (string count, string percent) = FiguresOf?.Invoke(row) ?? QuestFigures(row);
+    bool renamed = NameNode.String.ToString() != row.Title;
+    if (!renamed && CountNode.String.ToString() == count && PercentNode.String.ToString() == percent) return;
+
+    NameNode.String = row.Title;
+    CountNode.String = count;
+    PercentNode.String = percent;
     SizeName();
   }
+
+  /// <summary>
+  /// "13/16" and "81%", or blank for a row with no total. Cut down, not rounded,
+  /// the way the Overview tab does it: P0 rounded 1715/2200 to 78% while the
+  /// Overview said 77%, and it could show 100% with quests still left.
+  /// </summary>
+  private static (string Count, string Percent) QuestFigures(QuestData row)
+    => row.Total > 0
+      ? ($"{(int)row.NumComplete}/{(int)row.Total}", $"{(int)(row.NumComplete * 100f / row.Total)}%")
+      : ("", "");
 
   protected override void SetNodeData(QuestData itemData)
   {
@@ -83,18 +100,10 @@ public class CategoryTreeItemNode : TreeListItemNode<QuestData>, IListItemNode
       return;
     }
 
-    // Blank rather than an em dash where there is no percentage to show. The dash
-    // was meant to read as "not applicable", but the only rows without a total are
-    // the synthetic bundles — Oldest unfinished, Job Quests — where a reader is not
-    // wondering about a missing figure in the first place. It just added a column of
-    // marks down a panel whose other rows all carry real numbers.
-    // Cut down, not rounded, the way the Overview tab does it. P0 rounded
-    // 1715/2200 to 78% while the Overview and the TMv4 preview said 77%, and it
-    // could show 100% with quests still left.
-    // Count before percent, as the Overview tab shows them (TMv4 parity, 6 Dec 2026).
-    bool total = itemData.Total > 0;
-    CountNode.String = total ? $"{(int)itemData.NumComplete}/{(int)itemData.Total}" : "";
-    PercentNode.String = total ? $"{(int)(itemData.NumComplete * 100f / itemData.Total)}%" : "";
+    // Blank rather than an em dash where there is no percentage to show: a dash
+    // only adds a column of marks. Count before percent, as the Overview tab
+    // shows them (TMv4 parity, 6 Dec 2026).
+    (CountNode.String, PercentNode.String) = QuestFigures(itemData);
     SizeName();
   }
 

@@ -587,6 +587,7 @@ public unsafe class MainAddon : NativeAddon
       Categories = rows
     };
     _overall = overall;
+    _expansionRows = rows;
     Add(expansions, overall, RowKind.Quests);
 
     foreach (QuestData row in rows) Add(expansions, row, RowKind.Quests);
@@ -594,6 +595,7 @@ public unsafe class MainAddon : NativeAddon
     sections.Add(expansions);
 
     TreeListSection<QuestData> categories = new() { Header = "Categories" };
+    _categoryRows = [];
     foreach (CategoryProgress category in DataService.CategoryProgress)
     {
       QuestData node = new()
@@ -606,6 +608,7 @@ public unsafe class MainAddon : NativeAddon
           .SelectMany((e) => e.Categories)
           .Where((c) => !c.Hide && c.EnglishTitle == category.EnglishName)]
       };
+      _categoryRows.Add(node);
       Add(categories, node, RowKind.Quests);
       if (category.Excluded) _notCounted.Add(node);
     }
@@ -616,14 +619,11 @@ public unsafe class MainAddon : NativeAddon
 
     // The same figure as the Overview tab's Achievements line. Absent until the
     // game's Achievements window has loaded this login, so the row says so.
-    Add(achievements, Achievements.Totals is { } totals
-      ? new QuestData { Title = "Overall", NumComplete = totals.Complete, Total = totals.Total }
-      : new QuestData { Title = "Overall   (not read yet)" }, RowKind.AchievementTotal);
-
-    int groups = Achievements.HuntGroupDefinitions.Count;
-    int finished = Achievements.HuntGroupDefinitions.Count((g) =>
-      Achievements.HuntGroups.TryGetValue(g.AchievementId, out HuntGroupReading? r) && r.Count >= g.Size);
-    Add(achievements, new QuestData { Title = "A and S rank hunt groups", NumComplete = finished, Total = groups }, RowKind.HuntGroups);
+    _achievementRow = new QuestData();
+    _huntRow = new QuestData { Title = "A and S rank hunt groups" };
+    SetAchievementFigures();
+    Add(achievements, _achievementRow, RowKind.AchievementTotal);
+    Add(achievements, _huntRow, RowKind.HuntGroups);
 
     // No total: these counts have no fixed end, so the row shows no percentage.
     Add(achievements, new QuestData { Title = "Gathered collectables", EnglishTitle = "Gathered collectables" }, RowKind.Gathered);
@@ -691,6 +691,59 @@ public unsafe class MainAddon : NativeAddon
     sections.Add(plugin);
 
     return sections;
+  }
+
+  // The rows whose figures come from a recount or an achievement read. The tree
+  // keeps the same row objects while the window is open, so the figures are
+  // written into them (gap c5: they were copied once, when the window opened).
+  private List<QuestData> _expansionRows = [];
+  private List<QuestData> _categoryRows = [];
+  private QuestData? _achievementRow;
+  private QuestData? _huntRow;
+
+  private void SetAchievementFigures()
+  {
+    if (_achievementRow is null || _huntRow is null) return;
+
+    var totals = Achievements.Totals;
+    _achievementRow.Title = totals is null ? "Overall   (not read yet)" : "Overall";
+    _achievementRow.NumComplete = totals?.Complete ?? 0;
+    _achievementRow.Total = totals?.Total ?? 0;
+
+    _huntRow.NumComplete = Achievements.HuntGroupDefinitions.Count((g) =>
+      Achievements.HuntGroups.TryGetValue(g.AchievementId, out HuntGroupReading? r) && r.Count >= g.Size);
+    _huntRow.Total = Achievements.HuntGroupDefinitions.Count;
+  }
+
+  /// <summary>
+  /// Writes the current figures into the rows. The same sources as
+  /// <see cref="BuildSections"/>. A row whose source is missing for a moment
+  /// (a recount in progress) keeps its figures.
+  /// </summary>
+  private void RefreshCounts()
+  {
+    IReadOnlyList<ExpansionProgress> progress = DataService.ExpansionProgress;
+    foreach (QuestData row in _expansionRows)
+    {
+      if (progress.FirstOrDefault((e) => e.Id == row.SortKey) is not { } figures) continue;
+      row.NumComplete = figures.NumComplete;
+      row.Total = figures.Total;
+    }
+
+    if (_overall is not null && progress.Count > 0)
+    {
+      _overall.NumComplete = progress.Sum((e) => e.NumComplete);
+      _overall.Total = progress.Sum((e) => e.Total);
+    }
+
+    foreach (QuestData row in _categoryRows)
+    {
+      if (DataService.CategoryProgress.FirstOrDefault((c) => c.EnglishName == row.EnglishTitle) is not { } category) continue;
+      row.NumComplete = category.NumComplete;
+      row.Total = category.Total;
+    }
+
+    SetAchievementFigures();
   }
 
   /// <summary>
@@ -1880,6 +1933,12 @@ public unsafe class MainAddon : NativeAddon
 
     _refreshedSecond = second;
 
+    // The pane's "N of M" lines are drawn once, so draw them again when the
+    // selected row's figures change.
+    (float, float)? before = _selected is null ? null : (_selected.NumComplete, _selected.Total);
+    RefreshCounts();
+    if (_selected is not null && before != (_selected.NumComplete, _selected.Total)) ShowDetail();
+
     // Bonuses start and end as the player plays, so the group is read again
     // each second. The tree is rebuilt only when the bonuses change.
     // Both groups are read every second, each on its own line so both fill.
@@ -1930,6 +1989,9 @@ public unsafe class MainAddon : NativeAddon
     BeastItemNode.Bestiary = null;
     _shownPanel = null;
     _sections = [];
+    _expansionRows = [];
+    _categoryRows = [];
+    _achievementRow = _huntRow = null;
     _bonusSection = null;
     _bonusRows.Clear();
     _bonusOf.Clear();
