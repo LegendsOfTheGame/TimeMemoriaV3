@@ -1,4 +1,5 @@
 using FFXIVClientStructs.FFXIV.Component.GUI;
+using KamiToolKit.UI.ContextMenu;
 
 namespace TimeMemoria.Windows.Native;
 
@@ -10,7 +11,9 @@ namespace TimeMemoria.Windows.Native;
 /// under it says where the item comes from. The flag button opens the game's
 /// map on the node or the enemy; the second button, which shows the icon of
 /// what the vendor takes, opens it on the vendor. Both act only on a click.
-/// The row's tooltip lists every source the data knows.
+/// The row's tooltip lists every source the data knows. A right-click on a
+/// Gather line opens a menu with "Gather (GatherBuddy)" when GatherBuddy is
+/// loaded (TMv4 plan P12).
 ///
 /// Rows are pooled by <see cref="ListNode{T,TU}"/>, so <see cref="SetNodeData"/>
 /// sets every field each time.
@@ -33,6 +36,7 @@ public class LeveNeedItemNode : ListItemNode<LeveNeed>, IListItemNode
   private RowIconButtonNode FlagButton { get; }
   private RowIconButtonNode BuyButton { get; }
 
+  private ContextMenu? _menu;
   private LeveNeed? _current;
   private string _tooltip = "";
 
@@ -72,6 +76,34 @@ public class LeveNeedItemNode : ListItemNode<LeveNeed>, IListItemNode
       }
     };
     BuyButton.AttachNode(this);
+
+    // The title has a tooltip, so it takes the mouse from the row: both listen.
+    unsafe
+    {
+      AddEvent(AtkEventType.MouseClick, OnRowClick);
+      TitleNode.AddEvent(AtkEventType.MouseClick, OnRowClick);
+    }
+  }
+
+  private bool OffersGather => _current is { Heading: null, Group: LeveNeedGroup.Gather }
+    && LeveNeeds is { GatherBuddyLoaded: true };
+
+  private unsafe void OnRowClick(AtkEventListener* thisPtr, AtkEventType eventType, int eventParam, AtkEvent* atkEvent, AtkEventData* data)
+  {
+    if (!data->IsRightClick || !OffersGather) return;
+
+    string name = _current!.Name;
+    _menu ??= new ContextMenu();
+    _menu.Clear();
+    _menu.AddItem("Gather (GatherBuddy)", () => LeveNeeds?.Gather(name));
+    _menu.Open();
+  }
+
+  protected override void Dispose(bool isNativeDestructor)
+  {
+    _menu?.Dispose();
+    _menu = null;
+    base.Dispose(isNativeDestructor);
   }
 
   protected override void SetNodeData(LeveNeed itemData)
@@ -121,7 +153,9 @@ public class LeveNeedItemNode : ListItemNode<LeveNeed>, IListItemNode
     }
     else BuyButton.TextTooltip = "";
 
-    SetTooltip(itemData.Sources.Count > 0 ? string.Join("\n", itemData.Sources) : "");
+    List<string> tips = [.. itemData.Sources];
+    if (OffersGather) tips.Add("Right-click: Gather (GatherBuddy)");
+    SetTooltip(string.Join("\n", tips));
     Layout();
   }
 

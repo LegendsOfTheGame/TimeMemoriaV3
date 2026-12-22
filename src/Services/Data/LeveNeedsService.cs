@@ -103,6 +103,15 @@ public interface ILeveNeedsService
   /// <summary>Opens the game's map with a flag on the place. Only on a click.</summary>
   void OpenOnMap(ItemPlace place);
 
+  /// <summary>True when GatherBuddy is loaded, so a Gather line can offer it.</summary>
+  bool GatherBuddyLoaded { get; }
+
+  /// <summary>
+  /// Sends "/gather &lt;item&gt;" to GatherBuddy. Only on the player's click
+  /// (Prime Directive amendment of 25 October 2026). Nothing goes to the chat.
+  /// </summary>
+  void Gather(string itemName);
+
   /// <summary>
   /// What the held leves still need that an open Currency Exchange sells.
   /// <paramref name="windowItems"/> is the window's own list (the current tab
@@ -151,7 +160,7 @@ public interface ILeveNeedsService
 /// </summary>
 public sealed class LeveNeedsService(IDataManager _dataManager, IDataService _dataService, IGameGui _gameGui,
   ILogger _logger, IDalamudPluginInterface _pluginInterface, IInventoryService _inventory,
-  IAetheryteList _aetheryteList, IClientState _clientState) : ILeveNeedsService
+  IAetheryteList _aetheryteList, IClientState _clientState, ICommandManager _commandManager) : ILeveNeedsService
 {
   private GatherTripService? _trips;
 
@@ -414,6 +423,15 @@ public sealed class LeveNeedsService(IDataManager _dataManager, IDataService _da
   public void OpenOnMap(ItemPlace place)
   {
     _gameGui.OpenMapWithMapLink(new MapLinkPayload(place.TerritoryId, place.MapId, place.X, place.Y));
+  }
+
+  public bool GatherBuddyLoaded
+    => _pluginInterface.InstalledPlugins.Any((p) => p.InternalName == "GatherBuddy" && p.IsLoaded);
+
+  public void Gather(string itemName)
+  {
+    // ProcessCommand runs a plugin's command handler. It does not type into the chat.
+    if (GatherBuddyLoaded && itemName.Length > 0) _commandManager.ProcessCommand($"/gather {itemName}");
   }
 
   // ---- At the Currency Exchange (Prime Directive amendment, 8 Dec 2026) ---------
