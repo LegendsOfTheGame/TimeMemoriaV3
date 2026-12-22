@@ -37,18 +37,20 @@ internal sealed class GatherTripService
   private readonly IDataManager _dataManager;
   private readonly IAetheryteList _aetherytes;
   private readonly IClientState _clientState;
+  private readonly IPlayerState _playerState;
   private readonly ICallGateSubscriber<uint, byte, IEnumerable<(DateTimeOffset Start, TimeSpan Length)>> _queryUptimes;
 
   private readonly Dictionary<uint, uint> _costs = [];
-  private uint _costsZone;
+  private (uint Zone, ulong Character) _costsFor;
   private readonly Dictionary<(uint Territory, float X, float Y), Aetheryte?> _nearest = [];
 
   public GatherTripService(IDataManager dataManager, IAetheryteList aetherytes, IClientState clientState,
-    IDalamudPluginInterface pluginInterface)
+    IPlayerState playerState, IDalamudPluginInterface pluginInterface)
   {
     _dataManager = dataManager;
     _aetherytes = aetherytes;
     _clientState = clientState;
+    _playerState = playerState;
     _queryUptimes = pluginInterface.GetIpcSubscriber<uint, byte, IEnumerable<(DateTimeOffset Start, TimeSpan Length)>>("GatherBuddy.QueryUptimes");
   }
 
@@ -75,10 +77,11 @@ internal sealed class GatherTripService
 
   private void ReadCosts()
   {
-    uint zone = _clientState.TerritoryType;
-    if (zone == _costsZone && _costs.Count > 0) return;
+    // The character too: another one in the same zone has its own attunements.
+    (uint, ulong) key = (_clientState.TerritoryType, _playerState.ContentId);
+    if (key == _costsFor && _costs.Count > 0) return;
 
-    _costsZone = zone;
+    _costsFor = key;
     _costs.Clear();
     foreach (var entry in _aetherytes)
       if (entry.SubIndex == 0) _costs[entry.AetheryteId] = entry.GilCost;
@@ -131,9 +134,11 @@ internal sealed class GatherTripService
     {
       windows = [.. _queryUptimes.InvokeFunc(itemId, 2)];
     }
-    catch (Dalamud.Plugin.Ipc.Exceptions.IpcError)
+    catch (Exception)
     {
-      return null; // GatherBuddy is not loaded, or has changed its call.
+      // GatherBuddy is not loaded, has changed its call, or failed inside it
+      // (that arrives as TargetInvocationException, not IpcError).
+      return null;
     }
 
     DateTimeOffset now = DateTimeOffset.Now;
