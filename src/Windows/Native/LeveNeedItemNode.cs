@@ -37,6 +37,9 @@ public class LeveNeedItemNode : ListItemNode<LeveNeed>, IListItemNode
   private RowIconButtonNode BuyButton { get; }
 
   private ContextMenu? _menu;
+
+  /// <summary>The row whose menu was opened last.</summary>
+  private static LeveNeedItemNode? _menuOwner;
   private LeveNeed? _current;
   private string _tooltip = "";
 
@@ -96,11 +99,19 @@ public class LeveNeedItemNode : ListItemNode<LeveNeed>, IListItemNode
     _menu ??= new ContextMenu();
     _menu.Clear();
     _menu.AddItem("Gather (GatherBuddy)", () => LeveNeeds?.Gather(name));
+    _menuOwner = this;
     _menu.Open();
   }
 
   protected override void Dispose(bool isNativeDestructor)
   {
+    // The game keeps a pointer to an open menu's handler, so close it before
+    // the handler is freed. A click on it would otherwise call freed memory.
+    if (ReferenceEquals(_menuOwner, this))
+    {
+      _menu?.Close();
+      _menuOwner = null;
+    }
     _menu?.Dispose();
     _menu = null;
     base.Dispose(isNativeDestructor);
