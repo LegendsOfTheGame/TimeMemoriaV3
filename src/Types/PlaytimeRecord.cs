@@ -21,9 +21,36 @@ public class PlaytimeRecord
   /// <summary>When LifetimePlaytime was last refreshed, so its age is knowable.</summary>
   public DateTime? LifetimePlaytimeUpdatedUtc { get; set; }
 
-  /// <summary>Time observed by the plugin since this session began.</summary>
-  [NonSerialized]
-  public TimeSpan SessionPlaytime = TimeSpan.Zero;
+  /// <summary>
+  /// Time observed by the plugin since this session began. Saved, so that a
+  /// plugin update or reload continues the session (TMv4 plan R3).
+  /// </summary>
+  public TimeSpan SessionPlaytime { get; set; } = TimeSpan.Zero;
+
+  /// <summary>
+  /// True from login until the plugin sees the logout. A reload or an unload
+  /// leaves it true, so the next load continues this session.
+  /// </summary>
+  public bool SessionOpen { get; set; }
+
+  /// <summary>
+  /// Quests finished in the open session. The count is saved, not the total at
+  /// login: a new plugin version can count the total differently, and that
+  /// difference is not quests the player finished.
+  /// </summary>
+  public int SessionQuests { get; set; }
+
+  /// <summary>When the quest count of the open session started. Null before that.</summary>
+  public DateTime? SessionCountingSince { get; set; }
+
+  /// <summary>Starts a new session. A method, for the same reason as those below.</summary>
+  public void StartSession()
+  {
+    SessionOpen = true;
+    SessionPlaytime = TimeSpan.Zero;
+    SessionQuests = 0;
+    SessionCountingSince = null;
+  }
 
   /// <summary>Time observed by the plugin across every session it has watched.</summary>
   public TimeSpan ObservedPlaytime { get; set; } = TimeSpan.Zero;

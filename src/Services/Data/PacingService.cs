@@ -127,6 +127,7 @@ public class PacingService(ILogger _logger, IFramework _framework, IClientState 
 
     if (_sessionBaseline is not null)
     {
+      SaveSessionQuests();
       WatchMsqCompletion();
       return;
     }
@@ -159,10 +160,32 @@ public class PacingService(ILogger _logger, IFramework _framework, IClientState 
 
     if (now - _settlingSince < SettleWindow) return;
 
-    _sessionBaseline = total;
-    _countingSince = DateTime.Now;
+    // A session that a reload or update interrupted keeps its count and its
+    // start time. A new session has a count of zero and no start time.
+    PlaytimeRecord? record = _playtime.Current;
+    _sessionBaseline = total - (record?.SessionQuests ?? 0);
+    _countingSince = record?.SessionCountingSince ?? DateTime.Now;
     _anchorDueAt = null;
-    _logger.Debug($"[Pacing] Session anchored at {total} completed.");
+
+    if (record is not null)
+    {
+      record.SessionCountingSince = _countingSince;
+      _playtime.SaveSession();
+    }
+
+    _logger.Debug($"[Pacing] Session anchored at {total} completed, {SessionQuests} already this session.");
+  }
+
+  /// <summary>Saves the session's quest count when it changes, so a reload continues from it.</summary>
+  private void SaveSessionQuests()
+  {
+    if (_playtime.Current is not { SessionOpen: true } record) return;
+
+    int quests = SessionQuests;
+    if (record.SessionQuests == quests) return;
+
+    record.SessionQuests = quests;
+    _playtime.SaveSession();
   }
 
   /// <summary>

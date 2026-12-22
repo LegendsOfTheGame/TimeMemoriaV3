@@ -9,6 +9,9 @@ public interface IPlaytimeService : IHostedService
   /// complete, with <paramref name="msqCount"/> quests done.
   /// </summary>
   void RecordMsqComplete(int msqCount);
+
+  /// <summary>Writes <see cref="Current"/> to disk after a change to the session.</summary>
+  void SaveSession();
 }
 
 /// <summary>
@@ -54,7 +57,8 @@ public class PlaytimeService(
     _clientState.Logout += OnLogout;
     _chatGui.ChatMessage += OnChatMessage;
 
-    if (_clientState.IsLoggedIn) InitialiseCharacter();
+    // Already logged in: this is a reload or an update, not a login.
+    if (_clientState.IsLoggedIn) InitialiseCharacter(isLogin: false);
 
     return _logger.ServiceLifecycle();
   }
@@ -71,16 +75,22 @@ public class PlaytimeService(
     return _logger.ServiceLifecycle();
   }
 
-  private void OnLogin() => InitialiseCharacter();
+  private void OnLogin() => InitialiseCharacter(isLogin: true);
 
   private void OnLogout(int type, int code)
   {
+    if (Current != null) Current.SessionOpen = false;
     Save();
     Current = null;
     _characterId = null;
   }
 
-  private void InitialiseCharacter()
+  /// <summary>
+  /// A login always starts a new session, also when the saved one is still open
+  /// (the game closed without a logout that the plugin saw). A load while logged
+  /// in continues an open session.
+  /// </summary>
+  private void InitialiseCharacter(bool isLogin)
   {
     if (!_playerState.IsLoaded) return;
 
@@ -95,11 +105,11 @@ public class PlaytimeService(
     {
       Current = new PlaytimeRecord { CharacterId = _characterId };
       _configuration.PlaytimeRecords[_characterId] = Current;
-      Save();
     }
 
-    Current.SessionPlaytime = TimeSpan.Zero;
+    if (isLogin || !Current.SessionOpen) Current.StartSession();
     Current.LastTickUtc = DateTime.UtcNow;
+    Save();
   }
 
   private void OnFrameworkUpdate(IFramework framework)
@@ -159,6 +169,8 @@ public class PlaytimeService(
 
     _logger.Debug($"[Playtime] Main Scenario complete at {Current.MsqCompletePlaytime} ({msqCount} quests)");
   }
+
+  public void SaveSession() => Save();
 
   private void Save()
   {
