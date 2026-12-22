@@ -160,7 +160,7 @@ public interface ILeveNeedsService
 /// </summary>
 public sealed class LeveNeedsService(IDataManager _dataManager, IDataService _dataService, IGameGui _gameGui,
   ILogger _logger, IDalamudPluginInterface _pluginInterface, IInventoryService _inventory,
-  IAetheryteList _aetheryteList, IClientState _clientState, ICommandManager _commandManager) : ILeveNeedsService
+  IAetheryteList _aetheryteList, IClientState _clientState, ICommandManager _commandManager, IPlayerState _playerState) : ILeveNeedsService
 {
   private GatherTripService? _trips;
 
@@ -348,7 +348,7 @@ public sealed class LeveNeedsService(IDataManager _dataManager, IDataService _da
       line.GatherPlace = gather.Place;
       line.GatherNote = gather.Note;
       if (gather.Place is not null) line.Sources.Add($"Gather: {gather.Place.Label}");
-      _trips ??= new GatherTripService(_dataManager, _aetheryteList, _clientState, _pluginInterface);
+      _trips ??= new GatherTripService(_dataManager, _aetheryteList, _clientState, _playerState, _pluginInterface);
       line.TripNote = _trips.TripLine(line.ItemId, gather.Place);
     }
 
