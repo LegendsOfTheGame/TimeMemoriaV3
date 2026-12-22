@@ -78,6 +78,7 @@ Each line is a decision that a source says Haven made.
 | 6 Dec 2026 | TMv4 ships as `4.0.0.15` on Dalamud API 15. It does not wait for API 16. The API 16 rebuild (P16) comes after it, when Dalamud releases API 16. | Haven's answer to Q10, 6 Dec 2026 ("Yes, 4.0.0.15") |
 | 6 Dec 2026 | P1 must show at least what the `/tm` Overview tab shows: the full table on the first screen, counts in the list rows, Achievements Overall, dimmed "not counted" rows, and the gear button. | Haven's side-by-side screenshot, 6 Dec 2026 ("there is a lot missing from v4") |
 | 6 Dec 2026 | Active bonuses get their own list (P17), with every bonus the player has active, for example the FC bonus, Road to 90, and crafting and gathering bonuses. Added to the release scope. | Message from Haven, 6 Dec 2026 |
+| 8 Dec 2026 | TMv4 keeps one window apart from the main window: `/tmmini`. This was decided when TM moved to the all-in-one main window, and Haven restated it on 8 Dec. So there is no `/tmleve` window. P10 to P13 become a third tab in the Levequests category, beside Progress and Quests. The rows above that say "`/tmleve`" now mean this tab. | `tmv4-main-window-plus-mini-only.md`, Haven, 8 Dec 2026 |
 
 These are **preferences or proposals, not decisions**:
 
@@ -131,12 +132,12 @@ P18 (feature setup wizard) was added to the release on 6 December 2026 (Haven). 
 | P5 | "What's new" panel that lists the TMv4 changes. | in progress 6 Dec 2026: the "What's New" row in `/tm v4` shows the `release-notes/*.md` files (shipped in `data/release-notes`), 3 versions per page, newest first (`ReleaseNotesPanelNode.cs`). The game's new quests moved to the "Newest Quests" row. Not committed. | session "Artisan design review"; Haven, 6 Dec 2026 | S | P1 |
 | P6 | Native text colours from `UIColor` rows, readable on all 8 game themes. Text in row 1; role shown in words or with the game's glyph icons, not by colour alone (AODA / WCAG 2.0 AA). | not started | `native-ui-follows-game-theme.md` | M | none |
 | P7 | Item-gated quests show their real gate ("Needs 10 HQ Bacon Bread") in place of "Lv 1". The required items are in the Quest sheet. | not started | session "New dd interface" (1 Dec 2026) | M | P1 |
-| P8 | Stellar missions export: `stellar` block (done + gold `WKSMissionUnit` row ids, fmt 3 runs) in the main export. | in progress: `src/Services/Data/StellarMissionService.cs` and edits to 4 files are uncommitted in the working tree on 5 Dec 2026. Not tested in game. | `stellar-missions-tmv4-plan.md`, `stellar-mission-reads.md` | M | none. Lunar reader first. |
+| P8 | Stellar missions export: `stellar` block (done + gold `WKSMissionUnit` row ids, fmt 3 runs) in the main export. | committed 8 Dec 2026 (5268ff4). This file records no in-game test. | `stellar-missions-tmv4-plan.md`, `stellar-mission-reads.md` | M | none. Lunar reader first. |
 | P9 | Stellar Successes reading: counts from the `WKSAchievement` addon AtkValues while the player has it open. | not started (facts probed 5 Dec 2026) | `stellar-missions-tmv4-plan.md` section 4b | M | P8 |
-| P10 | `/tmleve` window, part 1: the Queue. Gather list for accepted craft leves, grouped by zone, with counts from bags, armoury, retainers and saddlebag (ItemFinderModule cache). Never show an unloaded container as "0 held". | not started | `levehelper-handoff-offer.md` | L | none |
-| P11 | `/tmleve` part 2: trip line (zone, aetheryte, cost) and fixed node times from GatherBuddy `QueryUptimes`. Apache-2.0 credit for GatherBuddy. | probes done (`/probe trip`, `/probe uptime`) | `levehelper-handoff-offer.md`, `prime-constraints.md` | L | P10 |
-| P12 | `/tmleve` part 3: right-click "Gather (GatherBuddy)". Help text must change, because it says the plugin never sends a command. | not started | `prime-constraints.md` (25 Oct amendment) | S | P10 |
-| P13 | `/tmleve` part 4: wanted-target presence line and treasure chest line. Presence only, no position field anywhere. | **probe needed** (how the game exposes the spawn). D17 risk: the combat rule. | `levehelper-handoff-offer.md`, Loose Ends `d17-wanted` | M + probe | P10, Q6 |
+| P10 | Levequests tab, part 1: the needs list. A third tab in the Levequests category (beside Progress and Quests) lists what the held leves still need. Craft items are expanded to their materials, minus what is already held at each step. Three groups: Gather, Other (hunt or buy) and Craft (with the crafting job). Counts come from bags, armoury, retainers and saddlebag (ItemFinderModule cache). Never show an unloaded container as "0 held". Each line has a flag button that opens the game map through `QuestMapService`: gather → node (game sheets, as in `/probe trip`); hunt → enemy (wiki drop tables and coordinates, credited; the wiki can give fewer spots than the game has); buy → vendor (shop sheets, for example Tepli, Urqopacha 27.5, 11.7: Silver Lobo Hide for 3 bicolor gemstones, with the count held). A gemstone trader's first-talk unlock is not readable, so a buy line never says "available to you". The flag is set only on a click. | committed 8 Dec 2026 (c56e00a, e0aa8a6): the Held leves tab, with flag buttons. | `levehelper-handoff-offer.md`, `tmv4-main-window-plus-mini-only.md`, `gemstone-trader-unlock-unreadable.md` | L | P1 |
+| P11 | Levequests tab, part 2: trip line on gather lines (zone, aetheryte, cost) and fixed node times from GatherBuddy `QueryUptimes`. Apache-2.0 credit for GatherBuddy. | probes done (`/probe trip`, `/probe uptime`) | `levehelper-handoff-offer.md`, `prime-constraints.md` | L | P10 |
+| P12 | Levequests tab, part 3: right-click "Gather (GatherBuddy)" on gather lines. Help text must change, because it says the plugin never sends a command. | not started | `prime-constraints.md` (25 Oct amendment) | S | P10 |
+| P13 | Levequests tab, part 4: wanted-target presence line and treasure chest line. Presence only, no position field anywhere. | **probe needed** (how the game exposes the spawn). D17 risk: the combat rule. | `levehelper-handoff-offer.md`, Loose Ends `d17-wanted` | M + probe | P10, Q6 |
 | P14 | Shop unlocks: which shops the character has unlocked and what they can buy. Reference: Lalachievements Shops page (not read yet). | **probe needed**. One unlock (gemstone trader) already proved unreadable. | `tmv4-shop-unlocks-idea.md`, `gemstone-trader-unlock-unreadable.md` | XL, unknown | probe |
 | P15 | 4.0 production sheet cards: Ocean Fishing from `IKD*` sheets, quest deep links from the wiki corpus, story-patch numbers. The sheet's claim: "Nothing the plugin shows is guessed at." | not started. Ocean Fishing: **probe needed** (current voyage slot). | `Docs/4.0-checklist.md`, `ocean-fishing-derivation.md`, `ffxiv-wiki-corpus.md` | L each | probes |
 | P16 | Dalamud API 16 (`Dalamud.NET.Sdk` 16, KTK on API 16, replace `SeString` in `Logger.Chat`). Version becomes 4.x.x.16. | blocked: NuGet has `Dalamud.NET.Sdk` 15.0.0 as the newest on 5 Dec 2026. | Loose Ends `d17-api16`, `Docs/4.0-checklist.md` | M | Dalamud release |
@@ -188,6 +189,10 @@ does not depend on TMv4. Each can go into a 4.x update later.
 Source: `tmv4-drops-imgui-classic.md`, plus the code on 5 December 2026.
 Native parity for the main window is complete (`Docs/native-parity.md`:
 "Still missing from Native: Nothing known"). The gaps are the other windows.
+
+Each native home goes inside the main window (a category, a tab or a
+detail pane), not into a window of its own. The only other window is
+`/tmmini` (decision of 8 Dec 2026).
 
 | Classic window | Command | Lines | What a native home must keep | Size |
 |---|---|---|---|---|
@@ -260,8 +265,8 @@ All dates are UTC days. Haven approved this schedule on 6 December 2026
 | Phase | Dates | Work | Exit check |
 |---|---|---|---|
 | 0. Plan | Sat 5 Dec to Sun 13 Dec | Answer Q1 to Q8. Decide the KTK pin (R4). Commit or drop the uncommitted stellar work (P8). | Scope list frozen in this file. |
-| 1. Foundation | Mon 7 Dec to Sun 3 Jan | R4 KTK update first (decided 6 Dec). R3 session survives reload. P1 main layout from the preview. R6 window size control. P8 stellar export. `/tmleve` track: P13 wanted-target probe in MemoriaProbe (early, because it is the only unknown), then P10 Queue. | Native main window works in game with the new KTK. The P13 probe has an answer. |
-| 2. Native homes and features | Mon 21 Dec to Sun 17 Jan | Section 4: Wiki, Food, Bestiary, Hunting Log in Native. P5, P6. `/tmleve` track: P11 trip line and node times, P12 GatherBuddy entry, P13 presence lines. R1 remove Classic. R5 text. | Every Classic feature has a native home. Classic code is gone. `/tmleve` tested in game. |
+| 1. Foundation | Mon 7 Dec to Sun 3 Jan | R4 KTK update first (decided 6 Dec). R3 session survives reload. P1 main layout from the preview. R6 window size control. P8 stellar export. Levequests tab track: P13 wanted-target probe in MemoriaProbe (early, because it is the only unknown), then P10 needs list. | Native main window works in game with the new KTK. The P13 probe has an answer. |
+| 2. Native homes and features | Mon 21 Dec to Sun 17 Jan | Section 4: Wiki, Food, Bestiary, Hunting Log in Native. P5, P6. Levequests tab track: P11 trip line and node times, P12 GatherBuddy entry, P13 presence lines. R1 remove Classic. R5 text. | Every Classic feature has a native home. Classic code is gone. Levequests tab tested in game. |
 | **Feature freeze** | **Sun 17 Jan 2027, 23:59 UTC** | After this date: bug fixes only. A feature that is not complete is moved to a later 4.x. | |
 | 3. Release prep | Mon 18 Jan to Sun 24 Jan | D1 to D7. Final V3 release (D2). TMv4 release candidate built `-c Release` and tested in game. | PR ready to open. |
 | 4. D17 testing | Mon 25 Jan to Sun 14 Feb | D8 PR to testing. Fix review findings until the PR is merged. | TMv4 merged into D17 `testing/live`. This is the release (Q2). |
@@ -282,10 +287,11 @@ test waits until after 8 Dec 10:00 UTC. Other maintenance is announced on
 the Lodestone some days ahead. Add each one here when it is announced. After
 a patch, Dalamud can also stay offline until it is updated.
 
-With `/tmleve` in scope (decided 6 December 2026), phases 1 and 2 have no
+With the Levequests tab in scope (decided 6 December 2026 as `/tmleve`,
+moved into the main window on 8 December 2026), phases 1 and 2 have no
 slack of their own. The feature freeze stays on 17 January. Proposed order
 (not decided) to move items to a later 4.x if work slips: P13 first (it also carries the
-D17 combat-rule risk, Q6), then P12, then P11. P10 (the Queue) stays,
+D17 combat-rule risk, Q6), then P12, then P11. P10 (the needs list) stays,
 because it is the part that improves on LeveHelper.
 
 ---
