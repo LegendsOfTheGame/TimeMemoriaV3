@@ -63,6 +63,9 @@ public sealed class LeveNeed
   public string? GatherNote { get; set; }
   public ItemPlace? GatherPlace { get; set; }
 
+  /// <summary>Gather lines: the aetheryte, its teleport cost and a timed node's clock time.</summary>
+  public string? TripNote { get; set; }
+
   public ItemPlace? HuntPlace { get; set; }
   public ItemPlace? BuyPlace { get; set; }
 
@@ -147,8 +150,11 @@ public interface ILeveNeedsService
 /// 18 October 2026), so a buy line names the vendor and the price, and no more.
 /// </summary>
 public sealed class LeveNeedsService(IDataManager _dataManager, IDataService _dataService, IGameGui _gameGui,
-  ILogger _logger, IDalamudPluginInterface _pluginInterface, IInventoryService _inventory) : ILeveNeedsService
+  ILogger _logger, IDalamudPluginInterface _pluginInterface, IInventoryService _inventory,
+  IAetheryteList _aetheryteList, IClientState _clientState) : ILeveNeedsService
 {
+  private GatherTripService? _trips;
+
   /// <summary>Item ids 2 to 19 are the shards, crystals and clusters.</summary>
   private const uint LastCrystalId = 19;
 
@@ -333,6 +339,8 @@ public sealed class LeveNeedsService(IDataManager _dataManager, IDataService _da
       line.GatherPlace = gather.Place;
       line.GatherNote = gather.Note;
       if (gather.Place is not null) line.Sources.Add($"Gather: {gather.Place.Label}");
+      _trips ??= new GatherTripService(_dataManager, _aetheryteList, _clientState, _pluginInterface);
+      line.TripNote = _trips.TripLine(line.ItemId, gather.Place);
     }
 
     if (line.Group is LeveNeedGroup.Other or LeveNeedGroup.Gather && Sources().TryGetValue(line.ItemId, out ItemSources? sources))
@@ -613,8 +621,8 @@ public sealed class LeveNeedsService(IDataManager _dataManager, IDataService _da
   ///
   /// The node is the first one in sheet order that stands in an open-world
   /// zone; GatherBuddy's plain /gather picks the first node in sheet order too
-  /// (read from its source, 26 Oct 2026). Timed nodes are not told apart yet:
-  /// that is P11, with GatherBuddy's node times.
+  /// (read from its source, 26 Oct 2026). A timed item's clock time comes from
+  /// <see cref="GatherTripService"/>.
   /// </summary>
   private (ItemPlace? Place, string Note)? GatherPlace(uint itemId)
   {

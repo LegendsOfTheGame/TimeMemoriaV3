@@ -146,7 +146,8 @@ public class LeveNeedItemNode : ListItemNode<LeveNeed>, IListItemNode
       _ => ""
     };
 
-    string second = need.Group == LeveNeedGroup.Other && need.BuyNote is { } buy ? $"Buy: {buy}" : "";
+    string second = need.Group == LeveNeedGroup.Other && need.BuyNote is { } buy ? $"Buy: {buy}"
+      : need.Group == LeveNeedGroup.Gather ? need.TripNote ?? "" : "";
 
     // A line left empty takes the next one, so no row shows a gap.
     if (first.Length == 0) (first, second) = (second, "");

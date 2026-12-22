@@ -67,6 +67,17 @@ KamiToolKit.Components was merged into KamiToolKit, so it is no longer a
 separate file.
 
 
+GatherBuddy
+===========
+
+Files: none shipped. The list of zones without an aetheryte and the aetheryte
+used for each (src/Services/Data/GatherTripService.cs) is from GatherBuddy.
+Node times are asked from GatherBuddy at runtime, when it is installed.
+Source: https://github.com/Ottermandias/GatherBuddy
+Copyright (c) Ottermandias
+Licence: Apache License 2.0, https://www.apache.org/licenses/LICENSE-2.0
+
+
 FFXIV Wiki (consolegameswiki)
 =============================
 
