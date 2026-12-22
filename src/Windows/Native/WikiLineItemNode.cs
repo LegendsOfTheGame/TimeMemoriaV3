@@ -29,9 +29,6 @@ public class WikiLineItemNode : ListItemNode<WikiLine>, IListItemNode
 {
   public static float ItemHeight => 22.0f;
 
-  /// <summary>The heading colour of the classic window.</summary>
-  public static readonly Vector4 SectionColour = new(0.5f, 0.8f, 1.0f, 1.0f);
-
   private const float Left = 8.0f;
   private const float IndentWidth = 16.0f;
   private const float ScrollBarWidth = 16.0f;
@@ -54,12 +51,10 @@ public class WikiLineItemNode : ListItemNode<WikiLine>, IListItemNode
   protected override void SetNodeData(WikiLine itemData)
   {
     TextNode.String = itemData.Text;
-    TextNode.TextColor = itemData.Kind switch
-    {
-      WikiLineKind.Section => SectionColour,
-      WikiLineKind.Group => NativeTheme.Dimmed,
-      _ => NativeTheme.Text
-    };
+    // Headings stand out by font and size, groups by their indent. Only the
+    // theme's normal text colour is readable on all eight themes.
+    TextNode.TextColor = NativeTheme.Text;
+    NativeTheme.SetHeadingSize(TextNode, itemData.Kind == WikiLineKind.Section);
 
     _indent = itemData.Indent;
     Layout();

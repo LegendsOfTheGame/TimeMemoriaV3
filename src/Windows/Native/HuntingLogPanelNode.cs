@@ -56,7 +56,7 @@ public class HuntingLogPanelNode : TabPanelNode
     }
 
     _status = Text(AlignmentType.Left);
-    _status.TextColor = NativeTheme.Dimmed;
+    _status.TextColor = NativeTheme.Text;
 
     _currentBox = new CheckboxNode
     {
@@ -241,6 +241,7 @@ public class HuntingLogPanelNode : TabPanelNode
     {
       HuntLogState log = _logs[i];
       string name = Hunting?.ShortName(log) ?? log.Name;
+      if (log.IsCurrent) name = $"▶{name}"; // the current class, marked without colour
       string text = log.IsComplete
         ? $"{name}: complete"
         : $"{name}: rank {log.Rank + 1} of {log.RankCount}, {log.TasksDone}/{log.TasksInRank}";
@@ -249,7 +250,7 @@ public class HuntingLogPanelNode : TabPanelNode
       _summaryLog[used] = log;
       TextNode node = _summary[used++];
       node.String = text;
-      node.TextColor = log.IsCurrent ? HuntTargetItemNode.CurrentColour : NativeTheme.Text;
+      node.TextColor = NativeTheme.Text;
 
       // The gear set click: only a class with a gear set, and not the class worn now.
       List<HuntGearset> sets = log.IsCurrent || Hunting is null ? [] : Hunting.GearsetsFor(log.ClassId);

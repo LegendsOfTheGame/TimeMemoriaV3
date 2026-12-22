@@ -18,9 +18,6 @@ public class HuntTargetItemNode : ListItemNode<HuntTarget>, IListItemNode
   /// <summary>Set by the pane before it fills the list. The flag button and the location text use it.</summary>
   public static HuntingLogFeature? Hunting { get; set; }
 
-  /// <summary>The colour of the current class, as the classic window shows it.</summary>
-  public static readonly Vector4 CurrentColour = new(0.45f, 0.9f, 0.45f, 1.0f);
-
   /// <summary>Column widths, shared with the header row in the pane.</summary>
   public const float ClassLeft = 8.0f;
   // Narrow enough to leave the location room (seen 7 Dec 2026: "Coerthas
@@ -82,8 +79,11 @@ public class HuntTargetItemNode : ListItemNode<HuntTarget>, IListItemNode
   {
     _location = Hunting?.PreferredLocation(itemData);
 
-    ClassNode.String = Hunting?.ClassAbbreviation(itemData.Log) ?? itemData.Log.Name;
-    ClassNode.TextColor = itemData.Log.IsCurrent ? CurrentColour : NativeTheme.Text;
+    // A mark, not a colour, shows the current class: a fixed green was hard to
+    // read on the light themes.
+    string abbreviation = Hunting?.ClassAbbreviation(itemData.Log) ?? itemData.Log.Name;
+    ClassNode.String = itemData.Log.IsCurrent ? $"▶{abbreviation}" : abbreviation;
+    ClassNode.TextColor = NativeTheme.Text;
     TaskNode.String = Hunting?.ShortTask(itemData) ?? itemData.Task;
     TaskNode.TextColor = NativeTheme.Text;
     MonsterNode.String = itemData.Monster;

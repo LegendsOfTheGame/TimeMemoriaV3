@@ -162,7 +162,7 @@ public unsafe class FeatureWizardAddon : NativeAddon
     _commands = Text(new Vector2(rightX, start.Y + 244.0f), new Vector2(rightWidth, 60.0f),
       FontType.Axis, NativeTheme.BodyFontSize, AlignmentType.TopLeft);
     _commands.TextFlags = TextFlags.WordWrap | TextFlags.MultiLine;
-    _commands.TextColor = NativeTheme.Dimmed;
+    _commands.TextColor = NativeTheme.Text;
 
     float x = start.X + size.X - ButtonWidth;
     TextButtonNode close = Button(x, bottom, "Close", Finish);

@@ -33,7 +33,7 @@ public class WikiPanelNode : TabPanelNode
     {
       FontSize = NativeTheme.BodyFontSize,
       AlignmentType = AlignmentType.Left,
-      TextColor = NativeTheme.Dimmed,
+      TextColor = NativeTheme.Text,
       TextFlags = TextFlags.Ellipsis,
       IsVisible = true
     };
