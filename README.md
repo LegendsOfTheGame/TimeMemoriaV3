@@ -151,14 +151,42 @@ Haselnussbomber.
 
 ## Compliance
 
-Time Memoria is strictly a quest progression and pacing tool.
+Tales of Milestones is strictly a quest progression and pacing tool.
+[Docs/PRODUCT.md](Docs/PRODUCT.md) gives the full limits and each exception.
 
 It does **not**:
 
 - Read or display DPS, HPS, deaths, wipes, or duty results
 - Integrate with ACT, FFLogs, or any combat log format
-- Automate any in-game interaction
+- Automate any in-game interaction. It never starts a game action by itself and
+  never repeats one
 - Transmit your data anywhere — the clipboard export is local and user-initiated
+
+A few features act in the game, and only when you click or type a command:
+
+- **Open the map.** A click on a quest, beast, Hunting Log or held leve location
+  opens the game map at that location.
+- **Open the Master's Bestiary.** `/bmap` opens the game's own window beside the
+  plugin's list.
+- **Eat a meal.** An "Eat" button in the Food row, or `/tm eat` with a role, uses
+  one meal from your inventory. The command works only when you hold one kind of
+  meal for that role. If not, the Food row opens and you select the meal. The
+  plugin never eats again when the bonus ends.
+- **Change gear set.** In the Hunting Log, a click on a class name in the summary
+  changes to your gear set for that class. If you have more than one, you select
+  it from a list.
+- **Gather with GatherBuddy.** If GatherBuddy is loaded, a right-click on a Gather
+  line in Held leves shows "Gather (GatherBuddy)". Select it to send `/gather` and
+  the item name to GatherBuddy. The text does not go to the game chat.
+- **Read achievement counts.** "Read achievement counts" and "Read counts, copy
+  everything" ask the game server for 19 achievement counts, one at a time. If
+  the server does not answer, the plugin asks for that count again, up to 3 times
+  in total. The plugin requests no other data from the game server. It never
+  sends these requests at login or on a timer.
+
+The plugin prints in your own chat log to answer a command that you typed. The
+Currency Exchange line below is the only other text that it prints. Other players
+cannot see this text.
 
 Two game windows can show an eye button. When a quest reward is food, or when
 a reward option is gear, the quest turn-in window shows an eye beside "Reward".
@@ -180,8 +208,11 @@ plugin interface, for what your saddlebag and retainers hold. Without it, the
 plugin reads the game's own Search for Item list. Either way, the free company
 chest is not counted.
 
-One network request exists. The News tab downloads one public file,
-`LatestNews.json`, from this project's own
+If GatherBuddy is loaded, the Held leves tab also asks it when a timed gathering
+item is available, and shows a clock time.
+
+The plugin makes one network request outside the game. The News tab downloads
+one public file, `LatestNews.json`, from this project's own
 [ffxiv-latest-news](https://github.com/LegendsOfTheGame/ffxiv-latest-news)
 repository on GitHub. A script in that repository builds the file every 6 hours
 from the Lodestone news that [lodestonenews.com](https://lodestonenews.com)
@@ -195,9 +226,11 @@ Saved data stays on your PC, in the plugin's configuration folder. It is
 limited to:
 
 - Settings.
-- Per character: playtime, the quest journal (quest IDs and the time each
-  quest was completed) with its backups, and the last achievement and Cosmic
-  Exploration tool readings.
+- Per character: playtime and the open pacing session, the quest journal (quest
+  IDs and the time each quest was completed) with its backups, rested EXP
+  readings, the time when each free company action ends, and the last achievement,
+  Hunting Log, Cosmic Exploration tool and stellar mission readings.
+- The names of your retainers, so that Held leves can show where an item is.
 - A snapshot of quest IDs, which What's New compares against, and the IDs of
   seasonal events already seen.
 - The last 5 exports per character, as JSON files in an `exports` folder. Each
