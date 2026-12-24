@@ -54,6 +54,21 @@ replace it. Bump before committing, not after.
    to finish rather than for a fixed time: a slow run would otherwise be pulled
    before the commit exists.
 
+   About 5 minutes after that commit, CI starts the "Build repo.json" workflow
+   in the `legendmemoria` repo. That workflow merges this `repo.json` into
+   `legendmemoria.org/repo.json`. The wait is for the 5-minute cache on
+   `raw.githubusercontent.com`. This step needs the
+   `LEGENDMEMORIA_DISPATCH_TOKEN` secret: a fine-grained token with
+   **Actions: Read and write** on `legendmemoria` only. If the secret is missing
+   or the call fails, the run shows a warning and the site updates on its own
+   6-hour schedule. GitHub starts that schedule late or skips it, so the site
+   can then be 4 to 10 hours behind. To update the site at once, start the
+   workflow by hand:
+
+   ```
+   gh workflow run build-repo.yml -R LegendsOfTheGame/legendmemoria
+   ```
+
    `repo.json` used to be a third push, made by hand after the release existed.
    It has to come after the release: its download links resolve to
    `releases/latest`, so a manifest that goes live first sends updaters the
