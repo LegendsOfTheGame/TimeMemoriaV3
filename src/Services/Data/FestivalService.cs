@@ -176,16 +176,23 @@ public class FestivalService(
     || (_names.TryGetValue(id, out string? name) && name == "Special Event Flag");
 
   /// <summary>
-  /// Festival ids that switch on zone scenery rather than an event, found by
+  /// Festival ids that switch on zone scenery or music rather than an event, found by
   /// reading the zone layout files (LGB) for layers tagged with the id.
   ///
   /// 256: the Unmoored Isle (territory 1365, patch 7.56 MSQ). Phases 1-3 each
   /// swap in a scenery layer and an NPC layer (Alphinaud, Estinien, Visna);
   /// phase 3 adds the world tree. No Excel sheet references it. Checked
-  /// 24 Sep 2026. Kept here rather than in festival-names.json, which
+  /// 24 Sep 2026.
+  ///
+  /// 261: the Starlight music in Lower Jeuno (territory 1264). Its one layer,
+  /// QST_KinGea_Xmas_BGM_share, holds one map range that sets the BGM. The
+  /// Starlight Celebration has its own id, so this one showed as a second,
+  /// unnamed event, "Festival #261". Checked 24 Dec 2026.
+  ///
+  /// Kept here rather than in festival-names.json, which
   /// tools/Convert-FestivalNames.py regenerates from upstream.
   /// </summary>
-  private static readonly HashSet<uint> WorldStateIds = [256];
+  private static readonly HashSet<uint> WorldStateIds = [256, 261];
 
   public unsafe List<ActiveFestival> GetActive()
   {
